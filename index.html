@@ -254,6 +254,49 @@ document.getElementById('work').addEventListener('load',function(e){
       let loop=mesh(a,new T.TorusGeometry(s*.18,s*.043,5,12),goldMat,side*s*.12,s*.98,0);loop.rotation.z=side*.45;loop.scale.y=.66;
     }
   }
+
+  // Re-use just two low-poly shapes for all evergreen foliage and light beads.
+  const pineGeometry=new T.ConeGeometry(1,1,5,1);
+  const puffGeometry=new T.OctahedronGeometry(1,0);
+  const beadGeometry=new T.SphereGeometry(1,6,4);
+  const pineColours=[makeMat(0x21583a,0x0a1e12),makeMat(0x28844a,0x153322),makeMat(0x53ad68,0x10442d),lit(0x78b576)];
+  function pineSprig(parent,pos,direction,size,mat){
+   const o=mesh(parent,pineGeometry,mat,pos.x,pos.y,pos.z);
+   o.scale.set(size*.31,size*.92,size*.29);o.quaternion.setFromUnitVectors(V(0,1,0),direction.clone().normalize());
+   return o;
+  }
+  function puff(parent,pos,mat,sz){
+   const o=mesh(parent,puffGeometry,mat,pos.x,pos.y,pos.z);o.scale.set(sz,sz*.78,sz);
+   return o;
+  }
+  function bead(parent,pos,mat,sz){
+   const o=mesh(parent,beadGeometry,mat,pos.x,pos.y,pos.z);o.scale.setScalar(sz);return o;
+  }
+  function cluster(parent,pos,tangent,outward,j,size=1){
+   let up=V(0,1,0),z=outward.clone(),t=tangent.clone();
+   // Uneven silhouette: dark compact base and 3 outward/endward boughs in different green tones.
+   const centre=pos.clone().addScaledVector(z,.018);
+   puff(parent,centre,pineColours[j%2],.20*size);
+   for(let k=0;k<3;k++){
+    const sign=(k%2)?-1:1;
+    let direction=t.clone().multiplyScalar(.55*sign).addScaledVector(z,.45+.12*k).addScaledVector(up,(k===1?-.48:.32)+.15*Math.sin(j*2+k));
+    const center=centre.clone().addScaledVector(direction,.09*size);
+    pineSprig(parent,center,direction,(.40+.10*Math.sin(j*2.3+k)**2)*size,pineColours[(j+k+1)%pineColours.length]);
+   }
+  }
+  function bauble(parent,at,size,angle=0){
+   let a=group(parent,at.x,at.y-size*.65,at.z);a.rotation.y=angle;
+   bead(a,V(0,0,0),red,size);
+   col(a,goldMat,0,size*.93,0,size*.38,size*.34,size*.33,8);
+   bead(a,V(-size*.33,size*.38,size*.82),redEdge,size*.17);
+  }
+  function bell(parent,at,size,angle=0){
+   const a=group(parent,at.x,at.y-size*.78,at.z);a.rotation.y=angle; a.rotation.z=.16;
+   col(a,goldMat,0,size*.07,0,size*.88,size*1.15,size*.36,10);
+   col(a,amberLight,0,-size*.5,0,size*.92,size*.12,size*.88,10);
+   bead(a,V(0,-size*.65,0),goldLight,size*.23);
+   col(a,goldMat,0,size*.7,0,size*.20,size*.30,size*.20,7);
+  }
   for(let i=0;i<floors.length;i++){
    const r=floors[i].r,y=level(i);
    // Slender snow resting just OUTSIDE the original rim; no covering of floors or walkways.
@@ -264,6 +307,14 @@ document.getElementById('work').addEventListener('load',function(e){
    }
    const pts=Array.from({length:73},(_,j)=>{let a=j*tau/72;return V(Math.sin(a)*(r+.2),-.15-.15*(1-Math.cos(5*a)),Math.cos(a)*(r+.2))});
    ribbon(w,pts,.091,garland);
+   // Small natural pine bunches beside each rim's ribbon; vary spacing and density by floor.
+   const rimClusters=12+(i%3)*3;
+   for(let j=0;j<rimClusters;j++){
+    const a=(j+.12*Math.sin(i*2+j))*tau/rimClusters,rr=r+.20;
+    if((i+j)%5===0)continue;
+    const y=-.17-.11*(1-Math.cos(5*a));
+    cluster(w,V(Math.sin(a)*rr,y,Math.cos(a)*rr),V(Math.cos(a),0,-Math.sin(a)),V(Math.sin(a),0,Math.cos(a)),i*31+j,.58+.12*Math.sin(j+i)**2);
+   }
    const n=Math.round(r*9);
    for(let j=0;j<n;j++){
      let a=j*tau/n,rr=r+.24,yy=-.15-.15*(1-Math.cos(5*a));
@@ -298,21 +349,62 @@ document.getElementById('work').addEventListener('load',function(e){
   mesh(wreath,new T.TorusGeometry(.43,.105,7,28),green,0,0,0);
   for(let j=0;j<12;j++){let a=j*tau/12;ball(wreath,j%3===0?red:goldLight,.43*Math.cos(a),.43*Math.sin(a),.075,.071);}
   bow(wreath,0,.37,.10,.43,0);
-  // Gold ribbon spirals around the outer radius instead of touching any building.
-  const p=[],turns=3.7,steps=240;
-  for(let j=0;j<=steps;j++){
-   let fraction=j/steps,fi=(1-fraction)*9,lo=Math.min(8,Math.floor(fi)),rr=floors[lo].r+(floors[lo+1].r-floors[lo].r)*(fi-lo)+.35;
-   let a=-1.04+fraction*tau*turns;
-   p.push(V(Math.sin(a)*rr,level(9)+fraction*(level(0)-level(9))+.18,Math.cos(a)*rr));
+  // Spruce garland: the front section hangs over a floor's outer rim; ascent
+  // happens through the rear half-circle. No straight diagonal across the facades.
+  const path=[],anchors=[9,7,5,3,1,0];
+  const smooth=t=>t*t*(3-2*t);
+  function radiusAt(f){
+   const n=Math.min(8,Math.floor(f));
+   return floors[n].r+(floors[n+1].r-floors[n].r)*(f-n);
   }
-  // A warm illuminated cable, not a metallic strand: bright core and two soft radiating shells.
-  ribbon(root,p,.18,wideGlow);
-  ribbon(root,p,.13,softLight);
-  ribbon(root,p,.095,amberLight);
-  ribbon(root,p.map(q=>q.clone().multiply(V(1.012,1,1.012))),.055,goldLight);
-  for(let j=0;j<p.length;j+=4){
-   let q=p[j];ball(root,j%12===0?warmWhite:goldLight,q.x,q.y+.085,q.z,.13,.135,.13);
-   if(j%8===0)ball(root,softLight,q.x,q.y+.085,q.z,.21,.21,.21);
+  for(let k=0;k<anchors.length;k++){
+   const f=anchors[k],next=anchors[k+1];
+   const frontSegments=24,backSegments=30;
+   for(let j=0;j<=frontSegments;j++){
+    if(j===0&&k>0)continue;
+    const t=j/frontSegments,a=-Math.PI/2+t*Math.PI+k*tau;
+    const rr=radiusAt(f)+.36+.16*Math.max(0,Math.cos(a))+.055*Math.sin(a*5+k);
+    // A draped scallop, not a taught line.
+    path.push(V(Math.sin(a)*rr,level(f)-.28-.34*Math.sin(Math.PI*t)**2,Math.cos(a)*rr));
+   }
+   if(next===undefined)break;
+   for(let j=1;j<=backSegments;j++){
+    const t=j/backSegments,sideEase=t<.23?.07*t/.23:t>.77?.93+.07*(t-.77)/.23:.07+.86*(t-.23)/.54,a=Math.PI/2+sideEase*Math.PI+k*tau,fi=f+(next-f)*smooth(t);
+    const rr=radiusAt(fi)+.36+.22*Math.sin(Math.PI*t)**2+.045*Math.sin(a*6+k);
+    path.push(V(Math.sin(a)*rr,level(fi)-.28,Math.cos(a)*rr));
+   }
+  }
+  const spruceCurve=new T.CatmullRomCurve3(path);
+  const totalLength=spruceCurve.getLength();
+  // Low-poly matte green core is hidden by clusters, not an exposed gold wire.
+  const core=mesh(root,new T.TubeGeometry(spruceCurve,Math.ceil(totalLength*1.8),.105,5,false),garland,0,0,0);
+  const segments=Math.ceil(totalLength/.43);
+  for(let j=0;j<=segments;j++){
+   const u=j/segments,q=spruceCurve.getPointAt(u),t=spruceCurve.getTangentAt(u),out=V(q.x,0,q.z).normalize();
+   cluster(root,q,t,out,j,1.01+.25*Math.sin(j*1.73)**2);
+  }
+  // Golden lights at variable intervals; each bead has a small, soft halo.
+  const lightsCount=Math.ceil(totalLength/.60);
+  for(let j=0;j<lightsCount;j++){
+   const u=Math.min(1,(j+.20*Math.sin(j*2.3))/lightsCount);
+   const q=spruceCurve.getPointAt(u),out=V(q.x,0,q.z).normalize();
+   const lightPos=q.clone().addScaledVector(out,.25+.035*Math.sin(j*1.9));
+   lightPos.y+=.075*Math.sin(j*2.4);
+   const sz=.077+.023*Math.sin(j*1.21)**2;
+   bead(root,j%6===0?warmWhite:goldLight,lightPos,sz);
+   if(j%2===0)bead(root,softLight,lightPos,sz*1.72);
+  }
+  // Hang a few varied ornaments from the outer sides and ends, not over the middle of a building.
+  let pendant=0;
+  for(let k=0;k<anchors.length;k++){
+   const f=anchors[k],side=k%2===0?-1:1,a=side*(.82+.13*Math.sin(k*2)),rr=radiusAt(f)+.38;
+   const q=V(Math.sin(a)*rr,level(f)-.40,Math.cos(a)*rr),drop=.30+.09*(k%3);
+   bar(root,goldMat,q,V(q.x,q.y-drop,q.z),.015);
+   const end=V(q.x,q.y-drop,q.z);
+   if(pendant%3===0)bauble(root,end,.21,a);
+   else if(pendant%3===1)bell(root,end,.24,a);
+   else star(root,end.x,end.y-.07,end.z,.27,a);
+   pendant++;
   }
   // A very small scattering of golden motes between floors. No particle carpet or snowstorm.
   for(let i=0;i<27;i++){

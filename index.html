@@ -325,10 +325,44 @@ document.getElementById('work').addEventListener('load',function(e){
   bar.addEventListener('scroll',()=>{if(bar.isConnected)state.left=bar.scrollLeft});
   bar.scrollLeft=state.left;show(panels[state.which]?state.which:'',false);state.was=true;
  }
+ // The shared book workspace uses an open shadow root. Restore the volume-specific layout only.
+ const volumeCss=`
+ .seaWorkspace .volumeCard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0;padding:12px}
+ .seaWorkspace .volumeCard>.volumeOpen{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-width:0;width:100%;margin:0;padding:0;border:0;background:transparent;text-align:left;box-shadow:none;white-space:normal}
+ .seaWorkspace .volumeCard>.volumeOpen:hover{background:transparent;color:var(--ice)}
+ .seaWorkspace .volumeCard>.volumeOpen:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+ .seaWorkspace .volumeCard .cover{width:clamp(50px,16vw,68px);flex:none;aspect-ratio:3/4;margin:0 3px 1px 0;min-width:0}
+ .seaWorkspace .volumeCard .cover img{width:100%;height:100%;object-fit:contain}
+ .seaWorkspace .volumeCard .cover .art{width:86%;min-width:0}
+ .seaWorkspace .volumeCard .volumeOpen>span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;overflow-wrap:anywhere}
+ .seaWorkspace .volumeCard .volumeOpen strong{display:block;max-width:100%;font:600 clamp(15px,4.1vw,18px)/1.45 system-ui,"PingFang SC",sans-serif;color:#eef8ff;overflow-wrap:anywhere;white-space:normal}
+ .seaWorkspace .volumeCard .volumeOpen small{display:block;font:13px/1.4 system-ui,sans-serif;color:#b8dbef;white-space:normal}
+ .seaWorkspace .volumeCard>button:not(.volumeOpen){margin:0;flex:none;align-self:center;white-space:nowrap;min-height:40px}
+ .seaWorkspace .volumePanel,.seaWorkspace .volumePanel .fields,.seaWorkspace .volumePanel .frontBlock,.seaWorkspace .volumeIntro{min-width:0;max-width:100%}
+ .seaWorkspace .volumePanel .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .seaWorkspace .volumePanel .frontBlock{display:flex;flex-direction:column;gap:9px;color:#bee7ff}
+ .seaWorkspace .volumePanel .frontBlock>img[data-front]:not([hidden]){display:block;align-self:flex-start;width:auto;height:auto;max-width:min(100%,180px);max-height:min(26dvh,220px);object-fit:contain;border-radius:9px;background:#041d37;box-shadow:0 4px 16px #00102966}
+ .seaWorkspace .volumePanel .frontBlock>img[data-front][hidden],.seaWorkspace .volumePanel [data-remove-front][hidden]{display:none!important}
+ .seaWorkspace .volumePanel .frontBlock>.row{gap:6px;flex-wrap:wrap;max-width:100%;margin:0}
+ .seaWorkspace .volumePanel .fields :is(input,textarea,select){width:100%;max-width:100%;min-width:0}
+ .seaWorkspace .volumePanel .member{min-width:0}
+ .seaWorkspace .volumePanel .member>span{min-width:0;overflow-wrap:anywhere}
+ .seaWorkspace .volumeIntro>img{display:block;width:auto;height:auto;max-width:min(100%,220px);max-height:min(36dvh,280px);object-fit:contain;border-radius:9px;margin:0 auto 12px}
+ .seaWorkspace .volumeIntro>div{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+ .seaWorkspace .volumeButtons{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:7px;bottom:0}
+ @media(max-width:335px){.seaWorkspace .volumeCard{gap:7px;padding:10px}.seaWorkspace .volumeCard>.volumeOpen{gap:9px}.seaWorkspace .volumeCard>button:not(.volumeOpen){padding-inline:8px}}
+ `;
+ function installVolumeCss(doc){
+  for(const host of doc.body?.children||[]){
+   const root=host.shadowRoot;
+   if(!root||!root.querySelector('dialog.seaWorkspace')||root.querySelector('#jyVolumeLayout152'))continue;
+   const style=doc.createElement('style');style.id='jyVolumeLayout152';style.textContent=volumeCss;root.append(style);
+  }
+ }
  function install(frame){
   let doc;try{doc=frame.contentDocument;if(!doc||!frame.contentWindow.diaryReady)return}catch(e){return}
-  if(documents.has(doc))return;documents.add(doc);
-  const apply=()=>{try{enhance(doc)}catch(e){console.error('Writing toolbar layout:',e)}};
+  installVolumeCss(doc);if(documents.has(doc))return;documents.add(doc);
+  const apply=()=>{try{installVolumeCss(doc);enhance(doc)}catch(e){console.error('Writing toolbar layout:',e)}};
   const observer=new doc.defaultView.MutationObserver(apply);
   observer.observe(doc.body,{childList:true,subtree:true});
   apply();

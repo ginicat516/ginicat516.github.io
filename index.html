@@ -206,14 +206,15 @@ document.getElementById('work').addEventListener('load',function(e){
  let decoration=null,originalRender=null,seasonRender=null,enabled=query.get('christmas')!=='off',expiryTimer;
  const active=()=>enabled&&Date.now()>=FROM&&Date.now()<UNTIL;
  const makeMat=(c,em=0,shin=45)=>new T.MeshPhongMaterial({color:c,emissive:em,shininess:shin,specular:0xffe5c2,side:T.DoubleSide});
- const ribbonRed=0xc02a31;
+ const ribbonRed=0xee2637;
  function buildDecoration(){
   const root=new T.Group();root.name='JingyuanChristmas2026';
   // One root, separate from every model and pick target. All decoration geometry is static.
   const snow=makeMat(0xeaf6ff,0x506679),snowTop=lit(0xddebf7),garland=makeMat(0x24583e,0x0b2515),
-   red=makeMat(ribbonRed,0x600d19,95),redEdge=makeMat(0xf7594a,0x6d151a,70),
+   red=makeMat(ribbonRed,0x9b1725,95),redEdge=lit(0xff7974),
    green=makeMat(0x207749,0x15422b),goldMat=makeMat(0xffc45d,0x8a4610,110),
-   goldLight=new T.MeshBasicMaterial({color:0xffe19a}),
+   goldLight=new T.MeshBasicMaterial({color:0xffebad}),
+   amberLight=lit(0xffc254), softLight=new T.MeshBasicMaterial({color:0xffba48,transparent:true,opacity:.19,depthWrite:false}), wideGlow=new T.MeshBasicMaterial({color:0xffb64a,transparent:true,opacity:.085,depthWrite:false}),
    warmWhite=new T.MeshBasicMaterial({color:0xfff3c8});
   const ribbon=(p,pts,r,mat)=>mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts),Math.max(12,pts.length*2),r,5,false),mat,0,0,0);
   const shapeMesh=(p,points,mat,depth=.06)=>{
@@ -257,26 +258,39 @@ document.getElementById('work').addEventListener('load',function(e){
    const r=floors[i].r,y=level(i);
    // Slender snow resting just OUTSIDE the original rim; no covering of floors or walkways.
    const w=group(root,0,y);
-   ring(w,snow,r+.12,.03,.175); ring(w,snowTop,r+.12,.126,.073);
-   for(let j=0;j<22;j++){
-    let a=j*tau/22;ball(w,snow,Math.sin(a)*(r+.075),.115,Math.cos(a)*(r+.075),.25+.09*Math.sin(i*7+j*3)**2,.135,.25);
+   ring(w,snow,r+.12,.035,.215); ring(w,snowTop,r+.12,.168,.088);
+   for(let j=0;j<27;j++){
+    let a=j*tau/27,rr=r+.092;ball(w,j%3===0?snowTop:snow,Math.sin(a)*rr,.146,Math.cos(a)*rr,.27+.11*Math.sin(i*7+j*3)**2,.125+.06*Math.cos(j*1.7+i)**2,.26+.045*Math.sin(j*2)**2);
    }
    const pts=Array.from({length:73},(_,j)=>{let a=j*tau/72;return V(Math.sin(a)*(r+.2),-.15-.15*(1-Math.cos(5*a)),Math.cos(a)*(r+.2))});
    ribbon(w,pts,.091,garland);
    const n=Math.round(r*9);
    for(let j=0;j<n;j++){
      let a=j*tau/n,rr=r+.24,yy=-.15-.15*(1-Math.cos(5*a));
-     ball(w,j%5===0?warmWhite:goldLight,Math.sin(a)*rr,yy-.055,Math.cos(a)*rr,.087,.1,.087);
+     let x=Math.sin(a)*rr,z=Math.cos(a)*rr;
+     ball(w,j%5===0?warmWhite:goldLight,x,yy-.055,z,.107,.115,.107);
+     if(j%4===0)ball(w,softLight,x,yy-.055,z,.17,.17,.17);
    }
    // Bows distributed front/right/left, with a second bow facing away so the back remains festive.
    for(let k=0;k<2;k++){
      let a=[-.82,.64,-.23,1.11,-.67,.38,-.49,.88,-.65,.25][i]+k*Math.PI;let R=r+.28;
-     bow(w,Math.sin(a)*R,-.035,Math.cos(a)*R,i===0?1.05:.94,a);
+     bow(w,Math.sin(a)*R,-.035,Math.cos(a)*R,i===0?1.19:1.14,a);
    }
-   if(i!==9 && i%2===1){
-    let a=i%4===1?1.17:-1.02,rr=r+.32;
-    bar(w,goldMat,V(Math.sin(a)*rr,-.18,Math.cos(a)*rr),V(Math.sin(a)*rr,-.67,Math.cos(a)*rr),.025);
-    star(w,Math.sin(a)*rr,-.78,Math.cos(a)*rr,.34,a);
+   // Alternate star and scarlet bauble at staggered heights, outside the original floor lip.
+   if(i!==9){
+    for(let j=0;j<2;j++){
+     let a=(i%2===0?-.98:1.05)+j*Math.PI,rr=r+.34,drop=.50+.16*((i+j)%3),x=Math.sin(a)*rr,z=Math.cos(a)*rr;
+     bar(w,goldMat,V(x,-.17,z),V(x,-drop,z),.017);
+     if((i+j)%2===0){
+      star(w,x,-drop-.10,z,.31+.045*(i%3),a);
+      ball(w,wideGlow,x,-drop-.10,z,.44,.44,.32);
+     }else{
+      let ornament=group(w,x,-drop-.14,z),size=.19+.035*(i%3);
+      ball(ornament,red,0,0,0,size,size,size);
+      col(ornament,goldMat,0,size*.92,0,size*.36,size*.34,size*.34,8);
+      ball(ornament,redEdge,-size*.36,size*.36,size*.80,size*.18,size*.15,size*.09);
+     }
+    }
    }
   }
   const wreath=group(root,Math.sin(.64)*(floors[1].r+.43),level(1)+1.0,Math.cos(.64)*(floors[1].r+.43));
@@ -291,12 +305,31 @@ document.getElementById('work').addEventListener('load',function(e){
    let a=-1.04+fraction*tau*turns;
    p.push(V(Math.sin(a)*rr,level(9)+fraction*(level(0)-level(9))+.18,Math.cos(a)*rr));
   }
-  ribbon(root,p,.083,goldMat);ribbon(root,p.map(q=>q.clone().multiply(V(1.012,1,1.012))),.036,goldLight);
-  for(let j=0;j<p.length;j+=4){let q=p[j];ball(root,j%12===0?warmWhite:goldLight,q.x,q.y+.08,q.z,.086,.092,.086)}
+  // A warm illuminated cable, not a metallic strand: bright core and two soft radiating shells.
+  ribbon(root,p,.18,wideGlow);
+  ribbon(root,p,.13,softLight);
+  ribbon(root,p,.095,amberLight);
+  ribbon(root,p.map(q=>q.clone().multiply(V(1.012,1,1.012))),.055,goldLight);
+  for(let j=0;j<p.length;j+=4){
+   let q=p[j];ball(root,j%12===0?warmWhite:goldLight,q.x,q.y+.085,q.z,.13,.135,.13);
+   if(j%8===0)ball(root,softLight,q.x,q.y+.085,q.z,.21,.21,.21);
+  }
+  // A very small scattering of golden motes between floors. No particle carpet or snowstorm.
+  for(let i=0;i<27;i++){
+   const a=i*2.39996+.31,fi=(i+.5)*9/27,lo=Math.min(8,Math.floor(fi)),r=floors[lo].r+(floors[lo+1].r-floors[lo].r)*(fi-lo),rr=r+.47+.30*Math.sin(i*5.2)**2;
+   const x=Math.sin(a)*rr,y=level(0)-fi*gap+.50*Math.cos(i*2.3),z=Math.cos(a)*rr;
+   const size=.035+.034*Math.sin(i*1.9)**2;
+   ball(root,i%4===0?warmWhite:amberLight,x,y,z,size,size,size);
+   if(i%5===0)ball(root,wideGlow,x,y,z,size*2.2,size*2.2,size*2.2);
+  }
   // Star and red bow above the council roof, detached from architectural geometry.
   const top=level(0)+4.4;
-  bow(root,0,top+.08,.16,.96,0);
-  star(root,0,top+1.08,0,.94,0,true);
+  bow(root,0,top+.08,.16,1.05,0);
+  const starY=top+1.14;
+  star(root,0,starY,0,1.22,0,true);
+  if(renderer.cpu){
+    ball(root,wideGlow,0,starY,0,1.42,1.42,1.19);
+  }
   // Gifts at the lower external rim, never near the sleeping crystal or memorial centre.
   const bottom=level(9)+.03, r=floors[9].r;
   for(const [a,s,mat,delta] of [[-1.12,1.02,red,0],[-.87,.66,green,.06],[-1.40,.67,redEdge,.06],[1.04,.96,green,.02],[1.32,.64,red,0],[.78,.64,redEdge,.02]]){
@@ -310,6 +343,16 @@ document.getElementById('work').addEventListener('load',function(e){
   bake(root);
   for(const geo of oldGeo)geo.dispose();
   for(const mat of oldMaterials)mat.dispose();
+  if(!renderer.cpu){
+   // A tiny radial emissive billboard gives a genuinely soft halo on WebGL without a global bloom pass.
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=96;
+   const ctx=canvas.getContext('2d'),gr=ctx.createRadialGradient(48,48,4,48,48,48);
+   gr.addColorStop(0,'rgba(255,229,148,0.40)');gr.addColorStop(.3,'rgba(255,194,86,0.27)');gr.addColorStop(.62,'rgba(255,158,45,0.10)');gr.addColorStop(1,'rgba(255,158,45,0)');
+   ctx.fillStyle=gr;ctx.fillRect(0,0,96,96);
+   const tx=new T.CanvasTexture(canvas);
+   const glow=new T.Sprite(new T.SpriteMaterial({map:tx,color:0xffffff,transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending}));
+   glow.position.set(0,starY,0);glow.scale.set(3.8,3.8,1);glow.name='ChristmasStarSoftHalo';glow.renderOrder=2;root.add(glow);
+  }
   return root;
  }
  // Removable little Santa hat for the original blueishell entrance.
@@ -341,7 +384,7 @@ document.getElementById('work').addEventListener('load',function(e){
   syncPhoneHat();
   if(!scene||!floors.every(f=>f.group))return;
   if(!active()){
-   if(decoration){scene.remove(decoration);decoration.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});decoration=null;}
+   if(decoration){scene.remove(decoration);decoration.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}else if(o.isSprite){o.material.map?.dispose();o.material.dispose()}});decoration=null;}
    if(originalRender&&renderer.render===seasonRender){renderer.render=originalRender;originalRender=null;seasonRender=null;}
    return;
   }
@@ -354,7 +397,7 @@ document.getElementById('work').addEventListener('load',function(e){
     if(decoration?.visible&&current===-1&&innerWidth<innerHeight&&scale<=1.02){
      const w=camera.right-camera.left,h=camera.top-camera.bottom,mx=(camera.right+camera.left)/2,my=(camera.top+camera.bottom)/2;
      camera.left=mx-w*.56;camera.right=mx+w*.56;
-     camera.top=my+h*.59;camera.bottom=my-h*.53;
+     camera.top=my+h*.60;camera.bottom=my-h*.52;
      camera.updateProjectionMatrix();
     }
     return originalRender.call(this,world,camera);

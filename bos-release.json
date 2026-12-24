@@ -1,9 +1,9 @@
 {
-  "version": "v143-permanent-tribute",
+  "version": "v144-christmas-glow",
   "files": {
     "index.html": {
-      "before": "e40020d77938e657a14aa71feb3ba59b3961a06a37cfa64ab78b884b0ec46f9a",
-      "after": "f5f176d581d292a7999524b745d6e6428eb790eb4ac127376a572aa097666371"
+      "before": "f5f176d581d292a7999524b745d6e6428eb790eb4ac127376a572aa097666371",
+      "after": "f7964ad4e9cf9fcf61dd6dad1a21ba7f86f8c3ee030bcbe2f988d97fde5344f4"
     }
   }
 }

@@ -1,13 +1,13 @@
 {
-    "version": "v140",
-    "files": {
-        "assets/shell.js": {
-            "before": "4c4347723463bf1971d8d7d25d066ea0f9bfe9a955d02b3fef8effd279d47b40",
-            "after": "b16dc3f283b93a6c391f78a107b887c952c7bb79c00d747cd55f3e4626e0bc6f"
-        },
-        "index.html": {
-            "before": "0da92d946af90d7435b218a16e39a80d0b995f17f02a7e91997884fc378559d6",
-            "after": "c3ab8e0c4eb5d7586c8efcf12dbe8536c0345ec6a4582f181d55ca019f338d00"
-        }
+  "version": "v140",
+  "files": {
+    "assets/shell.js": {
+      "before": "4c4347723463bf1971d8d7d25d066ea0f9bfe9a955d02b3fef8effd279d47b40",
+      "after": "b16dc3f283b93a6c391f78a107b887c952c7bb79c00d747cd55f3e4626e0bc6f"
+    },
+    "index.html": {
+      "before": "0da92d946af90d7435b218a16e39a80d0b995f17f02a7e91997884fc378559d6",
+      "after": "c3ab8e0c4eb5d7586c8efcf12dbe8536c0345ec6a4582f181d55ca019f338d00"
     }
+  }
 }

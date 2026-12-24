@@ -1,19 +1,19 @@
 name: 镜渊城 BOS 安全部署
 on:
   push:
-    branches: [dot-bos-relay]
+    branches: [dot−bos−relay]
     paths: [bos-release.json]
 permissions:
   contents: read
 concurrency:
-  group: jingyuan-bos-production
+  group: jingyuan-bos−production
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.repository == 'ginicat516/ginicat516.github.io' && github.ref == 'refs/heads/dot-bos-relay'
+    if: github.repository == 'ginicat516/ginicat516.github.io' && github.ref == 'refs/heads/dot−bos−relay'
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    environment: bos-production
+    environment: bos−production
     steps:
       - name: Checkout exact release revision
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683

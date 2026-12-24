@@ -102,7 +102,7 @@ def deploy(client, root, prefix):
 def main():
     logging.disable(logging.CRITICAL)
     require(os.environ.get('GITHUB_REPOSITORY')=='ginicat516/ginicat516.github.io','Wrong repository')
-    require(os.environ.get('GITHUB_REF')=='refs/heads/dot-bos-relay','Wrong branch')
+    require(os.environ.get('GITHUB_REF')=='refs/heads/dot−bos−relay','Wrong branch')
     require(os.environ.get('GITHUB_EVENT_NAME')=='push','Wrong event')
     sha=os.environ.get('GITHUB_SHA','')
     run=os.environ.get('GITHUB_RUN_ID','')

@@ -1,9 +1,9 @@
 {
-  "version": "v141-christmas",
+  "version": "v142-christmas-hat",
   "files": {
     "index.html": {
-      "before": "c3ab8e0c4eb5d7586c8efcf12dbe8536c0345ec6a4582f181d55ca019f338d00",
-      "after": "cd7f75d85899f8ba9ebb2c5d29d092ead249c93291bcb9347deb09e07bcce568"
+      "before": "cd7f75d85899f8ba9ebb2c5d29d092ead249c93291bcb9347deb09e07bcce568",
+      "after": "e40020d77938e657a14aa71feb3ba59b3961a06a37cfa64ab78b884b0ec46f9a"
     }
   }
 }

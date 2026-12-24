@@ -310,7 +310,33 @@ document.getElementById('work').addEventListener('load',function(e){
   for(const mat of oldMaterials)mat.dispose();
   return root;
  }
+ // Removable little Santa hat for the original blueishell entrance.
+ function syncPhoneHat(){
+  const button=document.getElementById('call');
+  if(!button)return;
+  const old=button.querySelector('#jingyuanSantaHat2026');
+  if(!active()||current!==-1){old?.remove();return;}
+  if(old)return;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.id='jingyuanSantaHat2026';svg.setAttribute('viewBox','0 0 120 74');svg.setAttribute('aria-hidden','true');
+  svg.style.cssText='position:absolute;z-index:3;width:109%;max-width:100px;height:auto;right:-12%;top:0;transform:translateY(-69%);pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 2px #24152888);';
+  svg.innerHTML=`<defs>
+   <linearGradient id="jSantaVelvet" x1=".1" y1=".05" x2=".85" y2=".95"><stop stop-color="#ff7873"/><stop offset=".35" stop-color="#e52c37"/><stop offset=".72" stop-color="#ac1126"/><stop offset="1" stop-color="#741630"/></linearGradient>
+   <linearGradient id="jSantaFur" x1=".3" y1="0" x2=".6" y2="1"><stop stop-color="#fffef8"/><stop offset=".5" stop-color="#fffbf4"/><stop offset="1" stop-color="#c7d4e4"/></linearGradient>
+   <radialGradient id="jSantaPom" cx=".31" cy=".23" r=".85"><stop stop-color="#fffefa"/><stop offset=".62" stop-color="#f7f7f4"/><stop offset="1" stop-color="#b9c8db"/></radialGradient>
+  </defs>
+  <path d="M13 43 C18 25 30 10 49 7 C75 2 93 15 101 34 C107 47 103 55 105 59 L91 61 C86 49 80 41 69 39 C50 35 32 40 23 47 Z" fill="url(#jSantaVelvet)" stroke="#8c2331" stroke-width="1.1"/>
+  <path d="M21 36 C30 19 42 13 56 12 C70 12 80 17 87 24" fill="none" stroke="#ffc0ba" stroke-opacity=".74" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M70 15 C87 22 92 34 94 45 C97 49 101 51 105 55 C98 52 94 49 91 42 C88 32 84 24 70 15Z" fill="#710e26" opacity=".52"/>
+  <path d="M9 43 C12 39 18 40 22 40 C41 34 66 39 85 50 C89 51 91 54 90 58 C90 62 86 64 82 62 C61 51 40 47 23 51 C18 52 16 54 11 52 C7 51 6 47 9 43 Z" fill="url(#jSantaFur)" stroke="#ecf2fb" stroke-width="1.2"/>
+  <path d="M9 46 Q17 42 23 44 T37 43 T51 45 T66 49 T84 57" fill="none" stroke="white" stroke-width="2" opacity=".72" stroke-linecap="round"/>
+  <path d="M96 53 C98 49 102 50 105 49 C109 48 111 51 113 54 C117 56 116 61 115 63 C114 68 110 69 106 69 C101 70 97 66 95 63 C93 59 94 56 96 53 Z" fill="url(#jSantaPom)" stroke="#ecf2fb" stroke-width="1"/>
+  <path d="M99 55 Q103 51 107 53" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+  `;
+  button.append(svg);
+ }
  function sync(){
+  syncPhoneHat();
   if(!scene||!floors.every(f=>f.group))return;
   if(!active()){
    if(decoration){scene.remove(decoration);decoration.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}});decoration=null;}

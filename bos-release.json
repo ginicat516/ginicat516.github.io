@@ -1,9 +1,9 @@
 {
-  "version": "v149-diary-direct-tools",
+  "version": "v150-diary-bottom-dock",
   "files": {
     "index.html": {
-      "before": "b7939216c86eef0067af481e2736503ed49da1b0bb9826c497fa600b5e293c28",
-      "after": "b5e4aba779bb1c3e1663546c5a442bde63051139198339680a63abeedeb1eb04"
+      "before": "b5e4aba779bb1c3e1663546c5a442bde63051139198339680a63abeedeb1eb04",
+      "after": "864b9c2c390bed13a9ce02ddfeeabd628a2e1edb57eb071980ff705e6841e2d7"
     }
   }
 }

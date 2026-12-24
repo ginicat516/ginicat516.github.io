@@ -1,9 +1,9 @@
 {
-  "version": "v148-diary-toolbar",
+  "version": "v149-diary-direct-tools",
   "files": {
     "index.html": {
-      "before": "71115f245c17580c34dd51ba664792d408b225b1f9c7c450a10a60d2ea66e008",
-      "after": "b7939216c86eef0067af481e2736503ed49da1b0bb9826c497fa600b5e293c28"
+      "before": "b7939216c86eef0067af481e2736503ed49da1b0bb9826c497fa600b5e293c28",
+      "after": "b5e4aba779bb1c3e1663546c5a442bde63051139198339680a63abeedeb1eb04"
     }
   }
 }

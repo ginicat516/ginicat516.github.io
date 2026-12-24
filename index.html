@@ -235,7 +235,7 @@ document.getElementById('work').addEventListener('load',function(e){
  '字体':'M4 7V4h16v3M12 4v16M8 20h8',
  '排版':'M4 5h16M4 10h11M4 15h16M4 20h11',
  '光标插图':'M3 3h18v18H3zM3 17l6-6 5 5 3-3 4 4M16 7a1.5 1.5 0 1 0 .1 0',
- '更多操作':'M4 12h.1M12 12h.1M20 12h.1'
+ '撤销':'M9 5L3 11l6 6M3 11h11a6 6 0 0 1 6 6','重做':'M15 5l6 6-6 6M21 11H10a6 6 0 0 0-6 6','新增手账页':'M5 2h10l4 4v16H5zM12 9v8M8 13h8'
  };
  function enhance(doc){
   if(!doc||!doc.body)return;
@@ -270,7 +270,7 @@ document.getElementById('work').addEventListener('load',function(e){
   // Keep all original form controls and event listeners. Move only the layout row.
   const layoutRow=rows[1];panel('字体',format);panel('排版',layoutRow);
   panel('光标插图',insert,...artworkRows);
-  panel('更多操作',more);
+  const directTools=Array.from(more.querySelectorAll('button'));
   function show(name){
    state.which=name||'';
    drawer.hidden=!name;
@@ -282,9 +282,10 @@ document.getElementById('work').addEventListener('load',function(e){
   importBtn.type='button';renderButton(importBtn,'导入 TXT');bar.append(importBtn);buttons['导入 TXT']=importBtn;
   if(hint){hint.className='jySrOnly';hint.id='jyTxtHint';bar.append(hint);importBtn.setAttribute('aria-describedby',hint.id);importBtn.title=hint.textContent}
   txt.remove();
-  for(const name of ['分类','字体','排版','光标插图','更多操作']){
+  for(const name of ['分类','字体','排版','光标插图']){
    const b=renderButton(make('button','',bar),name);b.type='button';buttons[name]=b;b.setAttribute('aria-expanded','false');b.onclick=()=>show(state.which===name?'':name);
   }
+  for(const b of directTools){const name=b.textContent.trim();renderButton(b,name);b.type='button';if(name==='新增手账页')b.style.flexBasis='90px';bar.append(b);buttons[name]=b}more.remove();
   // Native touch horizontal scrolling like the handjournal, plus mouse drag.
   let drag=null,blocked=false;
   bar.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)drag={x:e.clientX,left:bar.scrollLeft,id:e.pointerId}});

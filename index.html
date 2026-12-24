@@ -197,6 +197,121 @@ document.getElementById('work').addEventListener('load',function(e){
 },true);
 </script>
 <script src="assets/gallery/three.js"></script><script src="assets/places.js?v=44-memorial-credit-date"></script><script src="assets/renderer101.js"></script><script src="assets/common.js"></script><script src="assets/strata.js?v=1223-memorial"></script><script src="assets/town.js"></script><script src="assets/town-rebuild-v5.js?v=1222-crystal-noaxis"></script><script src="assets/floors.js?v=1223-memorial-rounded"></script><script src="assets/kun.js"></script><script src="assets/apps.js?v=138-companion"></script><script src="assets/phone.js?v=85"></script><script src="assets/tide.js"></script><script src="assets/motifs.js"></script><script src="assets/wash.js"></script><script src="assets/city.js?v=69-town"></script><script src="assets/archive.js?v=118-video"></script><script src="assets/versions.js?v=81"></script><link rel="stylesheet" href="assets/culture.css?v=20261218-49"><link rel="stylesheet" href="assets/shell.css?v=42"><link rel="stylesheet" href="assets/ocean.css?v=64"><script src="assets/shell-core.js?v=132-restore-art-card"></script><link rel="stylesheet" href="assets/orbits.css?v=86"><script src="assets/mood-clock/data.js?v=124"></script><script src="assets/mood-clock/shared.js?v=124"></script><script src="assets/mood-clock/bridge.js?v=134-heart-up"></script><script src="assets/orbits.js?v=139-orbit-order"></script><link rel="stylesheet" href="assets/counter.css?v=92"><script src="assets/counter-v99.js?v=100"></script><script src="assets/theater-launch.js?v=10-dystopia"></script><script src="assets/shell.js?v=147-wordsea-entry"></script>
+<!-- JINGYUAN-WRITING-TOOLBAR-BEGIN -->
+<script>
+;(()=>{
+ const dockStates=new WeakMap(),frames=new WeakSet(),documents=new WeakSet();
+ const css=`
+ #journal .writing[data-jy-tidy] .jacketPicker{display:flex;flex-direction:column;gap:9px;align-items:center;margin:0 0 18px}
+ #journal .writing[data-jy-tidy] .jacketPicker>.cover{width:clamp(72px,23vw,96px);margin:0 auto 2px}
+ #journal .writing[data-jy-tidy] .jacketPicker>small{text-align:center;width:100%;line-height:1.55;margin:0;font-size:13px}
+ #journal .writing[data-jy-tidy] .jacketTools{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;width:100%}
+ #journal .writing[data-jy-tidy] .jacketGrid{width:100%}
+ #journal .writing[data-jy-tidy] .jacketTools summary{border:1px solid var(--line);border-radius:12px;min-height:41px;box-sizing:border-box;display:flex;align-items:center;gap:5px;background:var(--ed-button)}
+ #journal .writing[data-jy-tidy] .jacketTools summary::before{content:"▸";font-size:12px}
+ #journal .writing[data-jy-tidy] .jacketTools details[open] summary::before{content:"▾"}
+ #journal .writing[data-jy-tidy] .jacketTools summary::-webkit-details-marker{display:none}
+ #journal .writing[data-jy-tidy] #prose{min-width:0}
+ #journal .writing[data-jy-tidy] .jyWritingDock{display:flex;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:thin;gap:5px;padding:6px 5px;margin-top:12px;border:1px solid var(--line);border-radius:16px;background:#041c38d9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-sizing:border-box;max-width:100%;justify-content:safe center}
+ #journal .writing[data-jy-tidy] .jyWritingDock>button{flex:0 0 66px;display:grid;justify-items:center;align-content:center;gap:4px;padding:5px 1px;margin:0;font:13px/1.35 system-ui;white-space:nowrap;min-height:58px;background:transparent;border-color:transparent;color:#edf9ff;touch-action:pan-x}
+ #journal .writing[data-jy-tidy] .jyWritingDock>button[aria-expanded=true]{color:#ffe2a4;background:#225582aa;border-color:#ffe2a477}
+ #journal .writing[data-jy-tidy] .jyWritingDock svg{width:23px;height:23px;fill:none;stroke:#ffe2a4;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+ #journal .writing[data-jy-tidy] .jyWritingDrawer{margin-top:8px;padding:9px;background:#062444b8;border:1px solid var(--line);border-radius:15px;min-width:0}
+ #journal .writing[data-jy-tidy] .jyWritingDrawer[hidden],#journal .writing[data-jy-tidy] .jyWritingPanel[hidden]{display:none!important}
+ #journal .writing[data-jy-tidy] .jyWritingDrawer>button.jyFold{float:right;margin:0 0 6px 5px;font-size:13px;min-height:35px;background:#173e60}
+ #journal .writing[data-jy-tidy] .jyWritingPanel{clear:both;min-width:0}
+ #journal .writing[data-jy-tidy] .jyWritingPanel details{padding:0;border:0;margin:0}
+ #journal .writing[data-jy-tidy] .jyWritingPanel details>summary{display:none!important}
+ #journal .writing[data-jy-tidy] .jyWritingPanel textarea{min-height:100px}
+ #journal .writing[data-jy-tidy] .jyWritingPanel label{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+ #journal .writing[data-jy-tidy] .jyWritingPanel .row{flex-wrap:wrap}
+ #journal .writing[data-jy-tidy] .jyWritingPanel .row img{max-width:47%;height:auto;object-fit:contain}
+ #journal .writing[data-jy-tidy] .jySrOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ @media(pointer:coarse){#journal .writing[data-jy-tidy] .jyWritingDock{scrollbar-width:none}}
+ `;
+ const icons={
+ '导入 TXT':'M5 2h10l4 4v16H5zM12 8v9M8 13l4 4 4-4',
+ '分类':'M3 5h18M3 12h18M3 19h18M8 5v0M8 12v0M8 19v0',
+ '字体':'M4 7V4h16v3M12 4v16M8 20h8',
+ '排版':'M4 5h16M4 10h11M4 15h16M4 20h11',
+ '光标插图':'M3 3h18v18H3zM3 17l6-6 5 5 3-3 4 4M16 7a1.5 1.5 0 1 0 .1 0',
+ '更多操作':'M4 12h.1M12 12h.1M20 12h.1'
+ };
+ function enhance(doc){
+  if(!doc||!doc.body)return;
+  const section=doc.querySelector('#journal section.writing');
+  const txt=section?.querySelector('.txtImport');
+  const state=dockStates.get(doc)||{which:'',left:0,was:false};
+  dockStates.set(doc,state);
+  if(!section){state.which='';state.left=0;state.was=false;return}
+  if(section.dataset.jyTidy||!txt)return; // only the actual text diary, not Skill, handjournal or comic
+  const front=section.querySelector('.jacketPicker'),meta=section.querySelector('#meta'),prose=section.querySelector('#prose');
+  const details=Array.from(section.querySelectorAll('details'));
+  const detail=(name)=>details.find(d=>d.querySelector(':scope>summary')?.textContent.trim()===name);
+  const category=detail('分类、简介与链接'),format=detail('字体与排版'),more=detail('更多操作');
+  const insert=Array.from(prose?.querySelectorAll('button')||[]).find(b=>b.textContent.trim()==='在光标处插图');
+  const textArea=prose?.querySelector('textarea[data-k=text]')||prose?.querySelector('textarea');
+  const importBtn=txt.querySelector('button'),hint=txt.querySelector('small');
+  const rows=format?.querySelectorAll(':scope>.row.format');
+  if(!front||!meta||!prose||!category||!format||!more||!insert||!textArea||!importBtn||rows?.length!==2)return;
+  section.dataset.jyTidy='1';
+  if(!doc.getElementById('jyWritingTidyStyle')){const style=doc.createElement('style');style.id='jyWritingTidyStyle';style.textContent=css;doc.head.append(style)}
+  const coverHint=front.querySelector(':scope>small'),coverTools=front.querySelector(':scope>.jacketTools');
+  if(coverHint&&coverTools)coverTools.before(coverHint);
+  const artworkRows=Array.from(prose.children).filter(n=>n.classList.contains('row')&&Array.from(n.querySelectorAll('button')).some(b=>['移到光标','删除插图'].includes(b.textContent.trim())));
+  const make=(tag,cls,parent)=>{const n=doc.createElement(tag);if(cls)n.className=cls;parent?.append(n);return n};
+  const bar=make('div','jyWritingDock',prose);bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','写作工具');
+  const drawer=make('div','jyWritingDrawer',prose);drawer.hidden=true;
+  const fold=make('button','jyFold',drawer);fold.type='button';fold.textContent='收起';
+  const panels={},buttons={};
+  const panel=(name,...nodes)=>{const n=make('div','jyWritingPanel',drawer);n.dataset.jyPanel=name;n.hidden=true;n.append(...nodes);panels[name]=n;return n};
+  category.open=true;more.open=true;format.open=true;
+  panel('分类',category);
+  // Keep all original form controls and event listeners. Move only the layout row.
+  const layoutRow=rows[1];panel('字体',format);panel('排版',layoutRow);
+  panel('光标插图',insert,...artworkRows);
+  panel('更多操作',more);
+  function show(name){
+   state.which=name||'';
+   drawer.hidden=!name;
+   for(const [key,n] of Object.entries(panels))n.hidden=key!==name;
+   for(const [key,b] of Object.entries(buttons))if(panels[key])b.setAttribute('aria-expanded',String(key===name));
+  }
+  fold.onclick=()=>show('');
+  function renderButton(b,name){const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const path=doc.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',icons[name]);svg.append(path);const span=make('span','');span.textContent=name;b.replaceChildren(svg,span);b.title=name;b.setAttribute('aria-label',name);return b}
+  importBtn.type='button';renderButton(importBtn,'导入 TXT');bar.append(importBtn);buttons['导入 TXT']=importBtn;
+  if(hint){hint.className='jySrOnly';hint.id='jyTxtHint';bar.append(hint);importBtn.setAttribute('aria-describedby',hint.id);importBtn.title=hint.textContent}
+  txt.remove();
+  for(const name of ['分类','字体','排版','光标插图','更多操作']){
+   const b=renderButton(make('button','',bar),name);b.type='button';buttons[name]=b;b.setAttribute('aria-expanded','false');b.onclick=()=>show(state.which===name?'':name);
+  }
+  // Native touch horizontal scrolling like the handjournal, plus mouse drag.
+  let drag=null,blocked=false;
+  bar.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)drag={x:e.clientX,left:bar.scrollLeft,id:e.pointerId}});
+  bar.addEventListener('pointermove',e=>{if(!drag)return;const delta=e.clientX-drag.x;if(Math.abs(delta)>6){blocked=true;bar.setPointerCapture(e.pointerId);bar.scrollLeft=drag.left-delta;e.preventDefault()}});
+  bar.addEventListener('pointerup',()=>{drag=null;setTimeout(()=>blocked=false,0)});
+  bar.addEventListener('pointercancel',()=>{drag=null;blocked=false});
+  bar.addEventListener('click',e=>{if(blocked){e.preventDefault();e.stopImmediatePropagation()}},true);
+  bar.addEventListener('scroll',()=>{if(bar.isConnected)state.left=bar.scrollLeft});
+  bar.scrollLeft=state.left;show(panels[state.which]?state.which:'');state.was=true;
+ }
+ function install(frame){
+  let doc;try{doc=frame.contentDocument;if(!doc||!frame.contentWindow.diaryReady)return}catch(e){return}
+  if(documents.has(doc))return;documents.add(doc);
+  const apply=()=>{try{enhance(doc)}catch(e){console.error('Writing toolbar layout:',e)}};
+  const observer=new doc.defaultView.MutationObserver(apply);
+  observer.observe(doc.body,{childList:true,subtree:true});
+  apply();
+ }
+ function watch(frame){if(!frame)return;if(!frames.has(frame)){frames.add(frame);frame.addEventListener('load',()=>install(frame))}install(frame)}
+ const discover=()=>watch(document.querySelector('#diaryHost iframe'));
+ new MutationObserver(discover).observe(document.body,{subtree:true,childList:true});
+ document.addEventListener('load',e=>{if(e.target?.matches?.('#diaryHost iframe')){watch(e.target);install(e.target)}},true);
+ discover();
+})();
+
+</script>
+<!-- JINGYUAN-WRITING-TOOLBAR-END -->
 <!-- JINGYUAN-CHRISTMAS-2026-BEGIN -->
 <script>
 // Independent seasonal decoration; never modifies floor/transport geometry.

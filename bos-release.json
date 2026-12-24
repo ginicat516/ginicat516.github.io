@@ -1,13 +1,9 @@
 {
-  "version": "v147-wordsea-entry",
+  "version": "v148-diary-toolbar",
   "files": {
-    "assets/shell.js": {
-      "before": "3e5aa8ff5cef774cf52ac1f8be3cd0e1c609bb6c2042f7e11c60e7766c59ca07",
-      "after": "b66e68dad7f4809c4db5c3a4eacd8e251e66ed21bbd77e2703f98d39529c6cc7"
-    },
     "index.html": {
-      "before": "23121fbe813e212535796ca6755ac213c393688163c759aec47113e199ccec92",
-      "after": "71115f245c17580c34dd51ba664792d408b225b1f9c7c450a10a60d2ea66e008"
+      "before": "71115f245c17580c34dd51ba664792d408b225b1f9c7c450a10a60d2ea66e008",
+      "after": "b7939216c86eef0067af481e2736503ed49da1b0bb9826c497fa600b5e293c28"
     }
   }
 }

@@ -202,10 +202,10 @@ document.getElementById('work').addEventListener('load',function(e){
 ;(()=>{
  const dockStates=new WeakMap(),frames=new WeakSet(),documents=new WeakSet();
  const css=`
- #journal .writing[data-jy-tidy] .jacketPicker{display:flex;flex-direction:column;gap:9px;align-items:center;margin:0 0 18px}
- #journal .writing[data-jy-tidy] .jacketPicker>.cover{width:clamp(72px,23vw,96px);margin:0 auto 2px}
- #journal .writing[data-jy-tidy] .jacketPicker>small{text-align:center;width:100%;line-height:1.55;margin:0;font-size:13px}
- #journal .writing[data-jy-tidy] .jacketTools{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;width:100%}
+ #journal .writing[data-jy-tidy] .jacketPicker{display:grid;grid-template-columns:clamp(72px,22vw,88px) minmax(0,1fr);gap:10px 15px;align-items:center;margin:0 0 16px}
+ #journal .writing[data-jy-tidy] .jacketPicker>.cover{grid-column:1;grid-row:1;width:100%;margin:0 3px 2px 0;justify-self:start}
+ #journal .writing[data-jy-tidy] .jacketPicker>small{grid-column:2;grid-row:1;text-align:left;width:100%;line-height:1.65;margin:0;font-size:13px;align-self:center}
+ #journal .writing[data-jy-tidy] .jacketTools{grid-column:1/-1;display:flex;justify-content:flex-start;flex-wrap:wrap;gap:6px;width:100%}
  #journal .writing[data-jy-tidy] .jacketGrid{width:100%}
  #journal .writing[data-jy-tidy] .jacketTools summary{border:1px solid var(--line);border-radius:12px;min-height:41px;box-sizing:border-box;display:flex;align-items:center;gap:5px;background:var(--ed-button)}
  #journal .writing[data-jy-tidy] .jacketTools summary::before{content:"▸";font-size:12px}

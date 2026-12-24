@@ -1,9 +1,9 @@
 {
-  "version": "v150-diary-bottom-dock",
+  "version": "v151-cover-layout",
   "files": {
     "index.html": {
-      "before": "b5e4aba779bb1c3e1663546c5a442bde63051139198339680a63abeedeb1eb04",
-      "after": "864b9c2c390bed13a9ce02ddfeeabd628a2e1edb57eb071980ff705e6841e2d7"
+      "before": "864b9c2c390bed13a9ce02ddfeeabd628a2e1edb57eb071980ff705e6841e2d7",
+      "after": "c87da3efb6572da71ad5ec273c87e9d3987ff118b9a47d6e0bfffe4b978dd038"
     }
   }
 }

@@ -325,6 +325,99 @@ document.getElementById('work').addEventListener('load',function(e){
   bar.addEventListener('scroll',()=>{if(bar.isConnected)state.left=bar.scrollLeft});
   bar.scrollLeft=state.left;show(panels[state.which]?state.which:'',false);state.was=true;
  }
+ const handStates=new WeakMap();
+ const deskCss=`
+ #journal:has(.desk[data-jy-desk])>header{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:max(8px,env(safe-area-inset-top)) 12px 8px;width:min(94%,960px);border-bottom:1px solid var(--line)}
+ #journal:has(.desk[data-jy-desk])>header .jyDeskHead{font:600 clamp(16px,4.5vw,21px)/1.4 "Songti SC",serif;color:#ffedc3;letter-spacing:.04em;margin:0;flex:1;text-align:left}
+ #journal:has(.desk[data-jy-desk])>header .deskTitle{display:none!important}
+ #journal .desk[data-jy-desk]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-columns:minmax(0,1fr);min-height:0;overflow:hidden;padding-inline:5px}
+ #journal .desk[data-jy-desk] .jyDeskScroll{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;overflow-anchor:none;scrollbar-width:thin}
+ #journal .desk[data-jy-desk] .jyDeskMeta{width:min(94%,820px);margin:10px auto 13px;padding:clamp(11px,3vw,18px);border:1px solid var(--line);border-radius:20px;background:var(--ed-glass);box-shadow:var(--ed-rim)}
+ #journal .desk[data-jy-desk] .jacketPicker{display:grid;grid-template-columns:clamp(72px,22vw,88px) minmax(0,1fr);gap:10px 15px;align-items:center;margin:0 0 16px}
+ #journal .desk[data-jy-desk] .jacketPicker>.cover{grid-column:1;grid-row:1;width:100%;margin:0 3px 2px 0;justify-self:start}
+ #journal .desk[data-jy-desk] .jacketPicker>small{grid-column:2;grid-row:1;text-align:left;width:100%;line-height:1.65;margin:0;font-size:13px;align-self:center}
+ #journal .desk[data-jy-desk] .jacketTools{grid-column:1/-1;display:flex;justify-content:flex-start;flex-wrap:wrap;gap:6px;width:100%}
+ #journal .desk[data-jy-desk] .jacketGrid{width:100%;grid-column:1/-1}
+ #journal .desk[data-jy-desk] .jacketTools summary{border:1px solid var(--line);border-radius:12px;min-height:41px;box-sizing:border-box;display:flex;align-items:center;gap:5px;background:var(--ed-button)}
+ #journal .desk[data-jy-desk] .jacketTools summary::before{content:"▸";font-size:12px}
+ #journal .desk[data-jy-desk] .jacketTools details[open] summary::before{content:"▾"}
+ #journal .desk[data-jy-desk] .jacketTools summary::-webkit-details-marker{display:none}
+ #journal .desk[data-jy-desk] #meta label{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+ #journal .desk[data-jy-desk] #meta .by{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #journal .desk[data-jy-desk] #meta .by label{margin:0 0 4px}
+ #journal .desk[data-jy-desk] .jyDeskPage{color:#ffe6af;font:13px/20px system-ui;text-align:center;padding:3px 0}
+ #journal .desk[data-jy-desk] .jyDeskScroll>.area{height:var(--jyDeskAreaHeight,60dvh);width:min(100%,960px);margin:0 auto 4px;min-height:0;container-type:size}
+ #journal .desk[data-jy-desk] .jyDeskScroll>.area .onPaper{width:min(98cqw,calc(98cqh * var(--aspect)));height:auto}
+ #journal .desk[data-jy-desk] .jyDeskMetaDrawer{overflow:auto;max-height:min(26dvh,180px);padding:5px 9px;border:1px solid var(--line);border-radius:15px;background:#062444f2;overscroll-behavior:contain}
+ #journal .desk[data-jy-desk] .jyDeskMetaDrawer[hidden]{display:none!important}
+ #journal .desk[data-jy-desk] .jyDeskMetaDrawer label{display:grid;gap:3px;margin:3px 0;font-size:13px}
+ #journal .desk[data-jy-desk] .jyDeskMetaDrawer input{font-size:14px;padding:5px 7px;min-height:33px}
+ #journal .desk[data-jy-desk] .jyDeskMetaDrawer .foldTools{float:right;margin:0 0 4px 5px;min-height:30px;font-size:12px;padding:4px 8px}
+ #journal:has(#meta) .desk[data-jy-desk] .dock button[data-jy-finish]{color:#ffe2a4;background:#225582aa;border-color:#ffe2a477;flex-basis:86px}
+ `;
+ function enhanceDesk(doc){
+  const section=doc.querySelector('#journal section.desk');
+  const state=handStates.get(doc)||{top:0};
+  handStates.set(doc,state);
+  if(!section){state.top=0;return}
+  if(section.dataset.jyDesk)return;
+  const journal=section.closest('#journal'),head=journal.querySelector('header'),top=head.querySelector('.deskTitle');
+  const meta=top?.querySelector('#meta'),front=meta?.querySelector('.jacketPicker'),area=section.querySelector(':scope>.area'),drawer=section.querySelector(':scope>.drawer'),dock=section.querySelector(':scope>.dock');
+  if(!meta||!front||!area||!drawer||!dock)return;
+  const find=(root,name)=>Array.from(root.querySelectorAll('button')).find(b=>b.textContent.trim()===name);
+  const back=find(head,'返回'),undo=find(head,'撤销'),redo=find(head,'重做'),finish=find(head,'完成'),preview=dock.querySelector('[data-tool="预览"]');
+  const field=k=>meta.querySelector('[data-k="'+k+'"]')?.closest('label');
+  const title=field('title'),author=field('author'),date=field('date'),volume=field('volumeName'),desc=field('desc'),link=field('link');
+  if(!back||!undo||!redo||!finish||!preview||!title||!author||!date||!volume||!desc||!link)return;
+  section.dataset.jyDesk='1';
+  if(!doc.getElementById('jyDeskTidyStyle')){const style=doc.createElement('style');style.id='jyDeskTidyStyle';style.textContent=deskCss;doc.head.append(style)}
+  const make=(tag,cls,parent)=>{const n=doc.createElement(tag);if(cls)n.className=cls;parent?.append(n);return n};
+  const counter=top.querySelector(':scope>button');
+  const scroll=make('div','jyDeskScroll');section.insertBefore(scroll,area);
+  const infoCard=make('div','jyDeskMeta',scroll);infoCard.append(meta);
+  const coverHint=front.querySelector(':scope>small'),coverTools=front.querySelector(':scope>.jacketTools');
+  if(coverHint&&coverTools)coverTools.before(coverHint);
+  const by=make('div','by');by.append(author,date);
+  const unused=make('div','');unused.hidden=true;
+  for(const k of ['type','series','theme']){const el=field(k);if(el)unused.append(el)}
+  const metaDrawer=make('div','jyDeskMetaDrawer');metaDrawer.hidden=true;section.insertBefore(metaDrawer,drawer);
+  const fold=make('button','foldTools',metaDrawer);fold.type='button';fold.textContent='收起';metaDrawer.append(desc,link);
+  meta.replaceChildren(front,title,by,volume,unused);
+  const pageMark=make('div','jyDeskPage',scroll);pageMark.textContent='当前页 · '+(counter?.textContent||'');
+  scroll.append(area);
+  const heading=make('h1','jyDeskHead');heading.textContent='手账编辑室';head.insertBefore(heading,undo);
+  // Original undo/redo/finish callbacks remain the actual original buttons; draft uses the original adjacent event binding.
+  const icons={'简介链接':'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5','撤销':'M9 5L3 11l6 6M3 11h11a6 6 0 0 1 6 6','重做':'M15 5l6 6-6 6M21 11H10a6 6 0 0 0-6 6','存草稿':'M4 3h14l3 3v15H3V3zM7 3v6h10V3M7 21v-8h10v8','本机展示':'M3 4h18v13H3zM8 21h8M12 17v4M10 8l2 2 4-4'};
+  function toolButton(b,name){
+   b.type='button';b.dataset.tool=name;b.setAttribute('aria-label',name);
+   const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+   const path=doc.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',icons[name]);svg.append(path);
+   const span=make('span','');span.textContent=name;b.replaceChildren(svg,span);dock.append(b);return b;
+  }
+  const metaBtn=toolButton(make('button',''),'简介链接');metaBtn.setAttribute('aria-expanded','false');
+  const showMeta=on=>{metaDrawer.hidden=!on;metaBtn.classList.toggle('prime',on);metaBtn.setAttribute('aria-expanded',String(on));if(on)metaDrawer.scrollTop=0};
+  metaBtn.onclick=()=>{const on=metaDrawer.hidden;if(on&&!drawer.hidden)drawer.querySelector('.foldTools')?.click();showMeta(on)};
+  fold.onclick=()=>showMeta(false);
+  toolButton(undo,'撤销');toolButton(redo,'重做');
+  const backId=Number(back.dataset.do),previewId=Number(preview.dataset.do),finishId=Number(finish.dataset.do);
+  if(Number.isInteger(backId)&&previewId===backId+2&&finishId===previewId+1){
+   const draft=make('button','');draft.dataset.do=String(previewId-1);toolButton(draft,'存草稿')
+  }
+  toolButton(finish,'本机展示');finish.dataset.jyFinish='1';
+  const brushHint=drawer.querySelector('.brushHint');
+  if(brushHint)brushHint.textContent=brushHint.textContent.replace('顶部撤销/重做','工具栏撤销/重做');
+  const size=()=>{if(scroll.isConnected)scroll.style.setProperty('--jyDeskAreaHeight',Math.max(160,scroll.clientHeight-27)+'px')};
+  if(doc.defaultView.ResizeObserver){const ro=new doc.defaultView.ResizeObserver(()=>{if(!scroll.isConnected){ro.disconnect();return}size()});ro.observe(scroll)}
+  size();scroll.scrollTop=state.top;
+  scroll.addEventListener('scroll',()=>{if(scroll.isConnected)state.top=scroll.scrollTop});
+  const canvasIntoView=()=>{if(!scroll.isConnected)return;const target=scroll.scrollTop+pageMark.getBoundingClientRect().top-scroll.getBoundingClientRect().top;scroll.scrollTop=Math.max(0,target);state.top=scroll.scrollTop};
+  dock.addEventListener('click',e=>{
+   const btn=e.target.closest('button[data-tool]');if(!btn||btn===metaBtn)return;
+   if(!metaDrawer.hidden)showMeta(false);
+   if(!['预览','导出','存草稿','本机展示','撤销','重做'].includes(btn.dataset.tool)){canvasIntoView();doc.defaultView.requestAnimationFrame(()=>{size();canvasIntoView()})}
+  },true);
+ }
+
  // The shared book workspace uses an open shadow root. Restore the volume-specific layout only.
  const volumeCss=`
  .seaWorkspace .volumeCard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0;padding:12px}
@@ -362,7 +455,7 @@ document.getElementById('work').addEventListener('load',function(e){
  function install(frame){
   let doc;try{doc=frame.contentDocument;if(!doc||!frame.contentWindow.diaryReady)return}catch(e){return}
   installVolumeCss(doc);if(documents.has(doc))return;documents.add(doc);
-  const apply=()=>{try{installVolumeCss(doc);enhance(doc)}catch(e){console.error('Writing toolbar layout:',e)}};
+  const apply=()=>{try{installVolumeCss(doc);enhance(doc);enhanceDesk(doc)}catch(e){console.error('Writing toolbar layout:',e)}};
   const observer=new doc.defaultView.MutationObserver(apply);
   observer.observe(doc.body,{childList:true,subtree:true});
   apply();

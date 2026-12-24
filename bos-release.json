@@ -1,9 +1,9 @@
 {
-  "version": "v152-volume-layout",
+  "version": "v153-handjournal-tidy",
   "files": {
     "index.html": {
-      "before": "c87da3efb6572da71ad5ec273c87e9d3987ff118b9a47d6e0bfffe4b978dd038",
-      "after": "08437558682327d00c8b268d9d9c9533548cd9111b357800bef8202fc7225a79"
+      "before": "08437558682327d00c8b268d9d9c9533548cd9111b357800bef8202fc7225a79",
+      "after": "a5c30618e8130be58bda112811e73c9a243d00eea2c7d51d98a63fe64e8faf1d"
     }
   }
 }

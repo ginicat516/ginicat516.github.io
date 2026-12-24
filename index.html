@@ -418,6 +418,122 @@ document.getElementById('work').addEventListener('load',function(e){
   },true);
  }
 
+ // Preserve the original stroke storage and undo stack, while hardening gesture delivery.
+ const brushSurfaces=new WeakSet(),brushContexts=new WeakSet(),brushSessions=new WeakMap();
+ const brushCss=`
+ #journal .onPaper.brushing,#journal .onPaper.brushing canvas{touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none}
+ #journal .onPaper.brushing>canvas.brushOverlay{pointer-events:auto!important;z-index:12}
+ #journal .desk:has(.onPaper.brushing) .hint{min-height:22px;line-height:22px}
+ `;
+ function enhanceBrush(doc){
+  const surface=doc.querySelector('#journal .desk .onPaper'),overlay=surface?.querySelector('canvas.brushOverlay');
+  let session=brushSessions.get(doc);
+  if(session&&session.overlay!==overlay){session.cleanup();brushSessions.delete(doc);session=null}
+  if(!surface)return;
+  const canvas=surface.querySelector('canvas:not(.brushOverlay)');
+  if(!canvas)return;
+  if(!doc.getElementById('jyBrushGuardStyle154')){const style=doc.createElement('style');style.id='jyBrushGuardStyle154';style.textContent=brushCss;doc.head.append(style)}
+  if(!brushSurfaces.has(surface)){
+   brushSurfaces.add(surface);
+   for(const type of ['pointerdown','pointermove','pointerup','pointercancel','dblclick']){
+    const key='on'+type,original=surface[key];
+    if(typeof original==='function')surface[key]=function(e){if(surface.classList.contains('brushing')){e.stopPropagation();return}return original.call(this,e)}
+   }
+   // Selection outlines are drawn on the canvas itself, not a layer. Suppress only the original dashed selection rectangle during brush mode.
+   const ctx=canvas.getContext('2d');
+   if(ctx&&!brushContexts.has(ctx)){
+    brushContexts.add(ctx);
+    const strokeRect=ctx.strokeRect;
+    ctx.strokeRect=function(...args){if(surface.classList.contains('brushing')&&String(this.strokeStyle).toLowerCase()==='#008dde'&&this.getLineDash().length)return;return strokeRect.apply(this,args)};
+   }
+  }
+  if(!overlay){if(surface.dataset.jyHadBrush){delete surface.dataset.jyHadBrush;canvas.paint?.()}return}
+  if(session)return;
+  surface.dataset.jyHadBrush='1';
+  const win=doc.defaultView;
+  const oldDown=overlay.onpointerdown,oldMove=overlay.onpointermove,oldEnd=overlay.onpointerup;
+  if(typeof oldDown!=='function'||typeof oldMove!=='function'||typeof oldEnd!=='function')return;
+  const controller=new win.AbortController(),signal=controller.signal;
+  let active=null,touchId=null,lastTouch=null,queued=[],raf=0;
+  const stop=e=>{if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()};
+  const point=e=>({clientX:e.clientX,clientY:e.clientY});
+  const shim=(id,pt,type='pointermove',updates=[])=>({pointerId:id,clientX:pt?.clientX||0,clientY:pt?.clientY||0,button:0,type,preventDefault(){},stopPropagation(){},getCoalescedEvents:()=>updates});
+  const release=overlay.releasePointerCapture.bind(overlay);
+  overlay.releasePointerCapture=id=>{try{release(id)}catch{}};
+  function flushMoves(){
+   if(raf){win.cancelAnimationFrame(raf);raf=0}
+   if(!active||!queued.length){queued=[];return}
+   const points=queued;queued=[];
+   try{oldMove.call(overlay,shim(active.id,points[points.length-1],'pointermove',points))}catch(e){console.warn('Brush point recovery',e)}
+  }
+  function add(points){
+   if(!active)return;
+   for(const p of points)if(Number.isFinite(p.clientX)&&Number.isFinite(p.clientY))queued.push(point(p));
+   if(!raf)raf=win.requestAnimationFrame(()=>{raf=0;flushMoves()});
+  }
+  function finish(p,final=false){
+   if(!active)return;
+   flushMoves();const track=active;active=null;
+   try{oldEnd.call(overlay,shim(track.id,p||track.last,final?'pointerup':'pointercancel'))}catch(e){console.warn('Brush gesture recovery',e)}
+  }
+  function start(id,p,kind,pointerType){
+   if(active)finish(active.last,false);
+   active={id,kind,pointerType,last:p,lastPointer:win.performance.now()};
+   try{oldDown.call(overlay,shim(id,p,'pointerdown'))}catch(e){finish(p,false);console.warn('Brush start recovery',e)}
+  }
+  overlay.onpointerdown=e=>{
+   stop(e);
+   if(e.pointerType==='touch'&&active?.kind==='touch')return;
+   if(e.isPrimary===false||e.pointerType==='mouse'&&e.button!==0)return;
+   start(e.pointerId,point(e),'pointer',e.pointerType);
+  };
+  overlay.onpointermove=e=>{
+   if(!active||active.kind!=='pointer'||active.id!==e.pointerId)return;
+   stop(e);active.last=point(e);active.lastPointer=win.performance.now();
+   let coalesced=[];try{coalesced=e.getCoalescedEvents?.()||[]}catch{}
+   add(coalesced.length?coalesced:[e]);
+  };
+  const pointerEnd=e=>{
+   if(!active||active.kind!=='pointer'||active.id!==e.pointerId)return;
+   const wasTouch=active.pointerType==='touch';stop(e);finish(point(e),e.type==='pointerup');
+   if(wasTouch&&e.type==='pointerup'){touchId=null;lastTouch=null}
+  };
+  overlay.onpointerup=overlay.onpointercancel=overlay.onlostpointercapture=pointerEnd;
+  win.addEventListener('pointerdown',e=>{if(active&&e.isPrimary!==false&&!overlay.contains(e.target)){finish(active.last,false);touchId=null;lastTouch=null}},{capture:true,signal});
+  win.addEventListener('pointerup',pointerEnd,{capture:true,signal});
+  win.addEventListener('pointercancel',pointerEnd,{capture:true,signal});
+  // Native touch fallback also survives the Safari cases where pointer capture is interrupted.
+  const touchStart=e=>{
+   stop(e);
+   if(touchId!==null&&Array.from(e.touches).some(t=>t.identifier===touchId))return;
+   const t=e.changedTouches[0];if(!t)return;
+   touchId=t.identifier;lastTouch=point(t);
+   if(!active||active.pointerType!=='touch')start(1000000+t.identifier,lastTouch,'touch','touch');
+  };
+  const touchMove=e=>{
+   if(touchId===null)return;
+   const t=Array.from(e.changedTouches).find(t=>t.identifier===touchId);if(!t)return;
+   stop(e);const pos=point(t),previous=lastTouch;lastTouch=pos;
+   if(!active)start(1000000+t.identifier,previous||pos,'touch','touch');
+   if(active&&(active.kind==='touch'||active.pointerType==='touch'&&win.performance.now()-active.lastPointer>32)){active.last=pos;add([pos])}
+  };
+  const touchEnd=e=>{
+   if(touchId===null)return;
+   const t=Array.from(e.changedTouches).find(t=>t.identifier===touchId);if(!t)return;
+   stop(e);finish(point(t),e.type==='touchend');touchId=null;lastTouch=null;
+  };
+  overlay.addEventListener('touchstart',touchStart,{passive:false,signal});
+  overlay.addEventListener('touchmove',touchMove,{passive:false,signal});
+  win.addEventListener('touchend',touchEnd,{capture:true,passive:false,signal});
+  win.addEventListener('touchcancel',touchEnd,{capture:true,passive:false,signal});
+  for(const name of ['click','dblclick','selectstart','contextmenu','dragstart'])overlay.addEventListener(name,stop,{capture:true,signal});
+  const recover=()=>{finish(active?.last,false);touchId=null;lastTouch=null};
+  win.addEventListener('blur',recover,{signal});
+  doc.addEventListener('visibilitychange',()=>{if(doc.hidden)recover()},{signal});
+  canvas.paint?.();
+  brushSessions.set(doc,{overlay,cleanup(){controller.abort();if(raf)win.cancelAnimationFrame(raf);queued=[];active=null;touchId=null;lastTouch=null}});
+ }
+
  // The shared book workspace uses an open shadow root. Restore the volume-specific layout only.
  const volumeCss=`
  .seaWorkspace .volumeCard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0;padding:12px}
@@ -455,7 +571,7 @@ document.getElementById('work').addEventListener('load',function(e){
  function install(frame){
   let doc;try{doc=frame.contentDocument;if(!doc||!frame.contentWindow.diaryReady)return}catch(e){return}
   installVolumeCss(doc);if(documents.has(doc))return;documents.add(doc);
-  const apply=()=>{try{installVolumeCss(doc);enhance(doc);enhanceDesk(doc)}catch(e){console.error('Writing toolbar layout:',e)}};
+  const apply=()=>{try{installVolumeCss(doc);enhance(doc);enhanceDesk(doc);enhanceBrush(doc)}catch(e){console.error('Writing toolbar layout:',e)}};
   const observer=new doc.defaultView.MutationObserver(apply);
   observer.observe(doc.body,{childList:true,subtree:true});
   apply();

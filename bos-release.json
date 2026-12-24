@@ -1,9 +1,9 @@
 {
-  "version": "v153-handjournal-tidy",
+  "version": "v154-brush-gesture-recovery",
   "files": {
     "index.html": {
-      "before": "08437558682327d00c8b268d9d9c9533548cd9111b357800bef8202fc7225a79",
-      "after": "a5c30618e8130be58bda112811e73c9a243d00eea2c7d51d98a63fe64e8faf1d"
+      "before": "a5c30618e8130be58bda112811e73c9a243d00eea2c7d51d98a63fe64e8faf1d",
+      "after": "fbe0707ab538ac2096f9748f8af59f71da3175461d126800cd01c333ad6582d5"
     }
   }
 }

@@ -1,0 +1,28 @@
+name: 镜渊城 BOS 安全部署
+on:
+  push:
+    branches: [dot-bos-relay]
+    paths: [bos-release.json]
+permissions:
+  contents: read
+concurrency:
+  group: jingyuan-bos-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.repository == 'ginicat516/ginicat516.github.io' && github.ref == 'refs/heads/dot-bos-relay'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: bos-production
+    steps:
+      - name: Checkout exact release revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned official BOS client
+        run: python3 -m venv /tmp/bos-release-venv && /tmp/bos-release-venv/bin/pip install --disable-pip-version-check 'bce-python-sdk==0.9.87'
+      - name: Verify, back up, release, verify again
+        env:
+          BOS_AK: ${{ secrets.BOS_AK }}
+          BOS_SK: ${{ secrets.BOS_SK }}
+        run: /tmp/bos-release-venv/bin/python bos-deploy.py

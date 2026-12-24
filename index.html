@@ -299,8 +299,10 @@ document.getElementById('work').addEventListener('load',function(e){
   star(root,0,top+1.08,0,.94,0,true);
   // Gifts at the lower external rim, never near the sleeping crystal or memorial centre.
   const bottom=level(9)+.03, r=floors[9].r;
-  for(const [a,s,mat,delta] of [[-1.12,.77,red,0],[-.91,.47,green,.05],[-1.36,.48,redEdge,.06],[1.04,.72,green,.02],[1.31,.46,red,0],[.8,.46,redEdge,.02]]){
-    gift(Math.sin(a)*(r+.33+delta),bottom,Math.cos(a)*(r+.33+delta),s,mat,a+.2);
+  for(const [a,s,mat,delta] of [[-1.12,1.02,red,0],[-.87,.66,green,.06],[-1.40,.67,redEdge,.06],[1.04,.96,green,.02],[1.32,.64,red,0],[.78,.64,redEdge,.02]]){
+    const x=Math.sin(a)*(r+.25+delta),z=Math.cos(a)*(r+.25+delta);
+    ball(root,snow,x,bottom-.115,z,s*.68,.13,s*.61);
+    gift(x,bottom,z,s,mat,a+.2);
   }
   // Batch the lightweight static meshes into two draw groups; dispose temporary geometry.
   // Keep a single independent scene root, so the layer can be removed wholesale.
@@ -377,4 +379,78 @@ document.getElementById('work').addEventListener('load',function(e){
 
 </script>
 <!-- JINGYUAN-CHRISTMAS-2026-END -->
+<!-- JINGYUAN-PERMANENT-TRIBUTE-20261224-BEGIN -->
+<script>
+// Permanent memorial offering made on 2026-12-24; not part of the Christmas overlay.
+(()=>{
+ let offering;
+ function addTribute(){
+  const f=floors[9]; if(!f?.group||offering)return;
+  // Beside the original glass bottle, left of the crystal. Its base is
+  // separate from the sealed crystal and the memorial, not a picking target.
+  const g=group(f.group,-2.72,.045,1.34);g.name='MemorialOffering20261224';
+  g.rotation.y=-.13;offering=g;
+  const bronze=0xa38b65, pine=0x194d3d,leaf=[0x326c48,0x40835b,0x175643,0x6d9b60],
+   leafTip=0x92bfc0, ivory=[0xfff2d9,0xfff7ed,0xeacdbd], crimson=[0xa51f3e,0xc43b4d,0xe46865],
+   roseHeart=0xffd5a3;
+  // Quiet, low bronze wire easel. The wreath is offered, not fused into the crystal.
+  bar(g,bronze,V(-.28,.02,.08),V(0,.92,-.13),.025);
+  bar(g,bronze,V(.28,.02,.08),V(0,.92,-.13),.025);
+  bar(g,bronze,V(0,.92,-.13),V(0,.02,-.43),.023);
+  bar(g,bronze,V(-.25,.36,.06),V(.25,.36,.06),.025);
+  const w=group(g,0,.81,.05);w.rotation.x=-.11;
+  mesh(w,new T.TorusGeometry(.46,.085,7,40),pine,0,0,0);
+  // Dense but finely sized overlapping evergreen leaves, pointing around the circle.
+  for(let j=0;j<30;j++){
+   const a=j*tau/30,x=.46*Math.cos(a),y=.46*Math.sin(a);
+   const sprig=group(w,x,y,.015);
+   sprig.rotation.z=a-.9;
+   for(const n of [-1,0,1]){
+    const L=ball(sprig,leaf[(j+n+4)%4],.055*n,.04+n*.01,(n+1)*.028,.068,.156,.032);
+    L.rotation.z=n*.44;
+   }
+   if(j%4===0){
+    const frost=ball(sprig,leafTip,-.025,.09,.055,.026,.079,.022);frost.rotation.z=-.44;
+   }
+  }
+  function blossom(a,r,size,colors){
+    const x=Math.cos(a)*r,y=Math.sin(a)*r;
+    const flower=group(w,x,y,.12);
+    for(let j=0;j<7;j++){
+      let t=j*tau/7+.1;let petal=ball(flower,colors[j%colors.length],Math.cos(t)*size*.49,Math.sin(t)*size*.49,.012,size*.54,size*.40,size*.22);
+      petal.rotation.z=t;
+    }
+    for(let j=0;j<5;j++){
+      let t=j*tau/5+.4;let petal=ball(flower,colors[(j+1)%colors.length],Math.cos(t)*size*.25,Math.sin(t)*size*.25,.043,size*.34,size*.24,size*.20);
+      petal.rotation.z=t;
+    }
+    ball(flower,roseHeart,0,0,.07,size*.17,size*.17,size*.1);
+  }
+  // Cream roses and deep red flowers, on a festive evergreen wreath.
+  for(const [a,r,sz,c] of [[3.7,.44,.15,ivory],[4.25,.48,.13,crimson],[4.85,.46,.16,ivory],[5.48,.46,.13,crimson],[2.85,.46,.115,ivory],[.52,.46,.12,ivory],[1.05,.47,.12,crimson]]){
+    blossom(a,r,sz,c);
+  }
+  for(const a of [.08,1.75,2.38,3.25,5.95]){
+    let x=.46*Math.cos(a),y=.46*Math.sin(a);
+    for(let k=0;k<3;k++)ball(w,k===1?0xe75053:0xb01b35,x+.038*Math.cos(k*tau/3),y+.038*Math.sin(k*tau/3),.103,.040,.041,.039);
+  }
+  // A restrained, softly curved burgundy ribbon across the upper ring.
+  const bow=group(w,0,.50,.12);
+  for(const sign of [-1,1]){
+   const petal=ball(bow,0xbd273d,sign*.15,.015,.025,.17,.088,.042);petal.rotation.z=sign*-.29;
+   const tail=box(bow,0xa71c31,sign*.065,-.13,.02,.075,.23,.035);tail.rotation.z=sign*.24;
+   let gleam=ball(bow,0xf18c83,sign*.14,.035,.061,.09,.018,.018);gleam.rotation.z=sign*-.29;
+  }
+  ball(bow,0xe3595b,0,0,.07,.06,.055,.04);
+  // Keep ornament geometry batched, without touching original architecture.
+  const geos=new Set(),mats=new Set();g.traverse(o=>{if(o.isMesh){geos.add(o.geometry);mats.add(o.material)}});
+  bake(g);for(const o of geos)o.dispose();for(const o of mats)o.dispose();
+ }
+ const previous=focusFloor;
+ focusFloor=function(i){const result=previous(i);addTribute();return result;};
+ addTribute();
+})();
+
+</script>
+<!-- JINGYUAN-PERMANENT-TRIBUTE-20261224-END -->
 </body></html>

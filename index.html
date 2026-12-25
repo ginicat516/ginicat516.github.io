@@ -1186,12 +1186,12 @@ return {crystal}
 
 </script>
 <!-- JINGYUAN-PERMANENT-TRIBUTE-20261224-END -->
-<!-- JINGYUAN-BOOK-SHARE-V161-BEGIN -->
+<!-- JINGYUAN-BOOK-SHARE-V162-BEGIN -->
 <script>
 /* JINGYUAN-BOOK-SHARE-V161: the V160 story archive and byte range stay untouched. */
 ;(()=>{
  const title="桔子、草莓与圣诞节大苹果",bookKey="christmas-apple";
- const targetURL=()=>{let u=new URL("./",location.href);u.searchParams.set("book",bookKey);u.searchParams.set("v","161-book-share");return u};
+ const targetURL=()=>{let u=new URL("index.html",location.href);u.searchParams.set("book",bookKey);u.searchParams.set("v","162-book-share");return u};
  const svg='<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3"/></svg>';
  const css=document.createElement("style");
  css.textContent=`
@@ -1250,7 +1250,7 @@ return {crystal}
  }
  // A dedicated direct-link dialog uses the exact V160 archive, not the miniature
  // pavilion. No second copy of artwork is stored, and the main map does not fetch
- // the story until opening the signed path for this single public exhibition.
+ // the story until opening the explicit route for this single public exhibition.
  async function direct(){
   if(document.getElementById("jy-direct-book"))return;
   const d=document.createElement("dialog");d.id="jy-direct-book";d.setAttribute("aria-label",title);
@@ -1272,5 +1272,5 @@ return {crystal}
 })();
 
 </script>
-<!-- JINGYUAN-BOOK-SHARE-V161-END -->
+<!-- JINGYUAN-BOOK-SHARE-V162-END -->
 </body></html>

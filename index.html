@@ -364,7 +364,7 @@ return {crystal}
  /* JY lazy exhibition: original shell code is retained in this resource and
     mirrored into index.html so visitors do not fetch the book until requested.
     The byte range must be regenerated on any future edit of this shell prefix. */
- const storyUrl="assets/shell.js?v=160-storybook";
+ const storyUrl="assets/shell.js?v=164-storybook";
  const storyOffset=2158317;
  let storyFrame=null,pavilionFrame=null;
  const storyMarker="/* JINGYUAN-BOOK-V20-ARCHIVE-BEGIN\n",storyEnd="\nJINGYUAN-BOOK-V20-ARCHIVE-END */";
@@ -1279,7 +1279,7 @@ return {crystal}
   const back=document.createElement("button");back.type="button";back.className="jy-direct-back";back.setAttribute("aria-label","返回镜渊城");back.textContent="←";back.onclick=()=>d.close();
   d.append(f,back,shareButton());document.body.append(d);d.addEventListener("close",()=>{const u=new URL(location.href);u.searchParams.delete("book");u.searchParams.delete("v");history.replaceState(null,"",u.href);d.remove();bookMeta(false)},{once:true});d.showModal();bookMeta(true);
   try{
-   const response=await fetch("assets/shell.js?v=160-storybook",{headers:{Range:"bytes=2158317-"},cache:"force-cache"});
+   const response=await fetch("assets/shell.js?v=164-storybook",{headers:{Range:"bytes=2158317-"},cache:"force-cache"});
    if(!response.ok)throw Error("绘本资源暂时不可用");
    const txt=await response.text(),marker="/* JINGYUAN-BOOK-V20-ARCHIVE-BEGIN\n",end="\nJINGYUAN-BOOK-V20-ARCHIVE-END */",i=txt.lastIndexOf(marker),j=txt.lastIndexOf(end);
    if(i<0||j<=i)throw Error("绘本内容校验失败");

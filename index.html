@@ -1186,4 +1186,91 @@ return {crystal}
 
 </script>
 <!-- JINGYUAN-PERMANENT-TRIBUTE-20261224-END -->
+<!-- JINGYUAN-BOOK-SHARE-V161-BEGIN -->
+<script>
+/* JINGYUAN-BOOK-SHARE-V161: the V160 story archive and byte range stay untouched. */
+;(()=>{
+ const title="桔子、草莓与圣诞节大苹果",bookKey="christmas-apple";
+ const targetURL=()=>{let u=new URL("./",location.href);u.searchParams.set("book",bookKey);u.searchParams.set("v","161-book-share");return u};
+ const svg='<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3"/></svg>';
+ const css=document.createElement("style");
+ css.textContent=`
+ #work:has(>iframe[data-pavilion-book])>button.jy-book-share,#work>button.jy-book-share,#jy-direct-book>button.jy-book-share{position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));right:14px;left:auto;transform:none;margin:0;width:40px;height:40px;min-width:40px;padding:0;border-radius:50%;display:grid;place-items:center;color:#e6e7ed;border:1px solid #85cce277;background:#142c43b8;box-shadow:none;font:16px/1 system-ui;touch-action:manipulation;cursor:pointer}
+ #work>button.jy-book-share::after,#jy-direct-book>button.jy-book-share::after{content:none!important}
+ #jy-direct-book{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;border-radius:0;background:#081c32;overflow:hidden}
+ #jy-direct-book::backdrop{background:#081c32}
+ #jy-direct-book>iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#081c32}
+ #jy-direct-book>.jy-direct-back{position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));left:14px;width:40px;height:40px;margin:0;padding:0;border:1px solid #85cce277;border-radius:50%;color:#e6e7ed;background:#142c43b8;font:23px/1 system-ui;cursor:pointer}
+ `;
+ document.head.append(css);
+ function openShare(button){
+  if(document.getElementById("jy-book-share-host"))return;
+  const url=targetURL(),host=document.createElement("div"),root=host.attachShadow({mode:"open"});
+  host.id="jy-book-share-host";
+  root.innerHTML=`<style>
+   dialog{box-sizing:border-box;width:min(345px,92vw);max-height:88dvh;padding:20px;border:1px solid #95dfff55;border-radius:24px;background:linear-gradient(145deg,#124464,#041732 75%);color:#fff;font:15px/1.5 system-ui;box-shadow:0 16px 56px #00102488}
+   dialog::backdrop{background:#000e26a6;backdrop-filter:blur(5px)}
+   header,article{display:flex;align-items:center;gap:14px}
+   header{justify-content:space-between;color:#ffe0a2;letter-spacing:2px}
+   article{margin:18px 0;overflow-wrap:anywhere}
+   strong{display:block;font:600 20px/1.45 serif}
+   small,p{color:#c3ddee;font-size:13px}p{margin:12px 0 0}
+   button,input{box-sizing:border-box;width:100%;padding:11px;border:1px solid #a3dafa54;border-radius:14px;background:#ffffff0b;color:#ffdfa3;font:inherit;cursor:pointer}
+   button[hidden],input[hidden]{display:none}
+   header button{width:36px;padding:4px;border-radius:50%}
+   #send{background:linear-gradient(110deg,#ffefbf,#efc482);color:#072242;font-weight:600;margin-bottom:9px}
+   input{margin-top:10px;color:white;font-size:16px}
+  </style><dialog aria-label="分享立体书"><header>分享立体书<button aria-label="关闭" type="button">×</button></header>
+  <article><div><strong></strong><small>2026.12.25 · 镜渊城立体书系列 第一册</small></div></article>
+  <button id="send" type="button">打开系统分享</button><button id="copy" type="button">复制绘本链接</button>
+  <input hidden readonly aria-label="绘本链接"><p role="status"></p></dialog>`;
+  const q=s=>root.querySelector(s),panel=q("dialog"),hint=q("p"),send=q("#send"),copy=q("#copy");
+  q("strong").textContent=title;
+  const data={title,url:url.href};
+  const online=["http:","https:"].includes(url.protocol);
+  send.hidden=!online||!navigator.share||!!(navigator.canShare&&!navigator.canShare(data));
+  copy.disabled=!online;
+  hint.textContent=!online?"本地预览不能分享；部署后可分享。":send.hidden?"复制链接后，粘贴到微信聊天即可。":"在系统分享面板中选择微信，或复制链接发给好友。";
+  send.onclick=async()=>{try{await navigator.share(data);panel.close()}catch(e){if(e.name!=="AbortError")hint.textContent="当前浏览器无法打开系统分享，请复制链接发到微信。"}};
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(url.href);hint.textContent="已复制，可以粘贴到微信聊天了。"}catch{const input=q("input");input.hidden=false;input.value=url.href;input.focus();input.select();hint.textContent="请长按上方链接复制。"}};
+  q("header button").onclick=()=>panel.close();
+  panel.onclose=()=>{host.remove();if(button?.isConnected)button.focus({preventScroll:true})};
+  document.body.append(host);panel.showModal();
+ }
+ function shareButton(){
+  const b=document.createElement("button");b.type="button";b.className="jy-book-share";b.title="分享立体书";b.setAttribute("aria-label","分享《"+title+"》");b.innerHTML=svg;b.onclick=()=>openShare(b);return b;
+ }
+ // Normal map -> pavilion -> book: attach only once the actual story iframe exists.
+ const work=document.getElementById("work");
+ if(work){
+  const sync=()=>{let s=work.querySelector(":scope > iframe[data-pavilion-story]"),b=work.querySelector(":scope > button.jy-book-share");
+    if(work.open&&s){if(!b)work.append(shareButton())}else if(b)b.remove()};
+  new MutationObserver(sync).observe(work,{childList:true,attributes:true,attributeFilter:["open"]});
+  sync();
+ }
+ // A dedicated direct-link dialog uses the exact V160 archive, not the miniature
+ // pavilion. No second copy of artwork is stored, and the main map does not fetch
+ // the story until opening the signed path for this single public exhibition.
+ async function direct(){
+  if(document.getElementById("jy-direct-book"))return;
+  const d=document.createElement("dialog");d.id="jy-direct-book";d.setAttribute("aria-label",title);
+  const f=document.createElement("iframe");f.title=title;f.dataset.directStory="v20";f.setAttribute("sandbox","allow-scripts");f.setAttribute("allow","autoplay");
+  f.srcdoc='<meta charset="utf-8"><body style="background:#081c32;color:#efdcb2;text-align:center;padding-top:38vh;font:16px system-ui">正在打开圣诞立体书…</body>';
+  const back=document.createElement("button");back.type="button";back.className="jy-direct-back";back.setAttribute("aria-label","返回镜渊城");back.textContent="←";back.onclick=()=>d.close();
+  d.append(f,back,shareButton());document.body.append(d);d.addEventListener("close",()=>{const u=new URL(location.href);u.searchParams.delete("book");u.searchParams.delete("v");history.replaceState(null,"",u.href);d.remove()},{once:true});d.showModal();
+  try{
+   const response=await fetch("assets/shell.js?v=160-storybook",{headers:{Range:"bytes=2158317-"},cache:"force-cache"});
+   if(!response.ok)throw Error("绘本资源暂时不可用");
+   const txt=await response.text(),marker="/* JINGYUAN-BOOK-V20-ARCHIVE-BEGIN\n",end="\nJINGYUAN-BOOK-V20-ARCHIVE-END */",i=txt.lastIndexOf(marker),j=txt.lastIndexOf(end);
+   if(i<0||j<=i)throw Error("绘本内容校验失败");
+   const data=Uint8Array.from(atob(txt.slice(i+marker.length,j)),c=>c.charCodeAt(0));
+   const html=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+   if(d.open&&f.isConnected)f.srcdoc=html;
+  }catch(e){if(d.open&&f.isConnected)f.srcdoc='<meta charset="utf-8"><body style="background:#081c32;color:#efdcb2;text-align:center;padding:38vh 15px 0">暂时无法打开绘本，请刷新页面后重试。</body>';console.error("Jingyuan story share",e)}
+ }
+ if(new URL(location.href).searchParams.get("book")===bookKey)direct();
+})();
+
+</script>
+<!-- JINGYUAN-BOOK-SHARE-V161-END -->
 </body></html>

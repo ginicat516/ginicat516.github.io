@@ -1186,12 +1186,32 @@ return {crystal}
 
 </script>
 <!-- JINGYUAN-PERMANENT-TRIBUTE-20261224-END -->
-<!-- JINGYUAN-BOOK-SHARE-V162-BEGIN -->
+<!-- JINGYUAN-BOOK-SHARE-V163-BEGIN -->
 <script>
 /* JINGYUAN-BOOK-SHARE-V161: the V160 story archive and byte range stay untouched. */
 ;(()=>{
  const title="桔子、草莓与圣诞节大苹果",bookKey="christmas-apple";
- const targetURL=()=>{let u=new URL("index.html",location.href);u.searchParams.set("book",bookKey);u.searchParams.set("v","162-book-share");return u};
+ // Browser and native share sheets may use the live tab metadata rather than
+ // Web Share's title string. Scope these fields to the actual book dialog only.
+ const originalTitle=document.title,originalMeta=new Map();
+ let bookMetaActive=false;
+ const metadata={
+  'meta[property="og:title"]':['property','og:title',title],
+  'meta[name="twitter:title"]':['name','twitter:title',title],
+  'meta[property="og:site_name"]':['property','og:site_name','镜渊城立体书系列'],
+  'meta[name="application-name"]':['name','application-name',title],
+  'meta[name="description"]':['name','description','镜渊城立体书系列第一册 · 圣诞特辑']
+ };
+ function bookMeta(active){
+  if(active===bookMetaActive)return;bookMetaActive=active;
+  if(active){document.title=title;
+   for(const [query,[key,name,content]] of Object.entries(metadata)){
+    let e=document.querySelector(query),created=!e;if(!e){e=document.createElement('meta');e.setAttribute(key,name);document.head.append(e)}
+    originalMeta.set(query,{e,created,old:e.getAttribute('content')});e.setAttribute('content',content);
+   }
+  }else{document.title=originalTitle;for(const {e,created,old} of originalMeta.values()){if(created)e.remove();else if(old===null)e.removeAttribute('content');else e.setAttribute('content',old)}originalMeta.clear()}
+ }
+ const targetURL=()=>{let u=new URL("index.html",location.href);u.searchParams.set("book",bookKey);u.searchParams.set("v","163-book-title");return u};
  const svg='<svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3"/></svg>';
  const css=document.createElement("style");
  css.textContent=`
@@ -1226,7 +1246,7 @@ return {crystal}
   <input hidden readonly aria-label="绘本链接"><p role="status"></p></dialog>`;
   const q=s=>root.querySelector(s),panel=q("dialog"),hint=q("p"),send=q("#send"),copy=q("#copy");
   q("strong").textContent=title;
-  const data={title,url:url.href};
+  const data={title,text:"《"+title+"》",url:url.href};
   const online=["http:","https:"].includes(url.protocol);
   send.hidden=!online||!navigator.share||!!(navigator.canShare&&!navigator.canShare(data));
   copy.disabled=!online;
@@ -1244,7 +1264,7 @@ return {crystal}
  const work=document.getElementById("work");
  if(work){
   const sync=()=>{let s=work.querySelector(":scope > iframe[data-pavilion-story]"),b=work.querySelector(":scope > button.jy-book-share");
-    if(work.open&&s){if(!b)work.append(shareButton())}else if(b)b.remove()};
+    if(work.open&&s){bookMeta(true);if(!b)work.append(shareButton())}else{if(b)b.remove();if(!document.getElementById("jy-direct-book"))bookMeta(false)}};
   new MutationObserver(sync).observe(work,{childList:true,attributes:true,attributeFilter:["open"]});
   sync();
  }
@@ -1257,7 +1277,7 @@ return {crystal}
   const f=document.createElement("iframe");f.title=title;f.dataset.directStory="v20";f.setAttribute("sandbox","allow-scripts");f.setAttribute("allow","autoplay");
   f.srcdoc='<meta charset="utf-8"><body style="background:#081c32;color:#efdcb2;text-align:center;padding-top:38vh;font:16px system-ui">正在打开圣诞立体书…</body>';
   const back=document.createElement("button");back.type="button";back.className="jy-direct-back";back.setAttribute("aria-label","返回镜渊城");back.textContent="←";back.onclick=()=>d.close();
-  d.append(f,back,shareButton());document.body.append(d);d.addEventListener("close",()=>{const u=new URL(location.href);u.searchParams.delete("book");u.searchParams.delete("v");history.replaceState(null,"",u.href);d.remove()},{once:true});d.showModal();
+  d.append(f,back,shareButton());document.body.append(d);d.addEventListener("close",()=>{const u=new URL(location.href);u.searchParams.delete("book");u.searchParams.delete("v");history.replaceState(null,"",u.href);d.remove();bookMeta(false)},{once:true});d.showModal();bookMeta(true);
   try{
    const response=await fetch("assets/shell.js?v=160-storybook",{headers:{Range:"bytes=2158317-"},cache:"force-cache"});
    if(!response.ok)throw Error("绘本资源暂时不可用");
@@ -1272,5 +1292,5 @@ return {crystal}
 })();
 
 </script>
-<!-- JINGYUAN-BOOK-SHARE-V162-END -->
+<!-- JINGYUAN-BOOK-SHARE-V163-END -->
 </body></html>

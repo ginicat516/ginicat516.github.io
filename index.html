@@ -1290,11 +1290,11 @@ function aqueduct(world){
    if(i===0){
     // Keep the authored scales. Put entire landmarks on opposite banks, not on the riverbed.
     if(p.node===f.places.find(v=>v.id==='bonehall')?.node){
-     // Face the existing little bridge. Maintain the original hall dimensions;
+     // Face the default front camera, not the bridge. Preserve hall dimensions;
      // a slightly shorter entrance stair fits wholly on the dry bank.
-     const hu=.42,hv=-1.76,bu=-.95,bv=river.center(bu)
+     const hu=.42,hv=-1.76
      p.node.position.copy(toWorld(hu,.06,hv))
-     p.node.rotation.y=angle+Math.atan2(bu-hu,bv-hv)
+     p.node.rotation.y=0
      let moved=0
      for(const m of p.node.children){
       if(!m.isMesh)continue
@@ -1312,7 +1312,7 @@ function aqueduct(world){
       attr.needsUpdate=true;geo.computeBoundingBox();geo.computeBoundingSphere()
      }
      p.node.userData.entranceStairVertices=moved
-     p.node.userData.doorFacesBridge=true;
+     p.node.userData.doorFacesFront=true;
     }else if(p.node===f.places.find(v=>v.id==='council')?.node){
      p.node.position.copy(toWorld(-1.65,.06,2.32));
     }
@@ -1322,7 +1322,7 @@ function aqueduct(world){
     // Keep the three original landmark meshes and their interaction IDs.
     // Default-view layout: hospital left, news office at rear right, school front.
     const id=f.places.find(v=>v.node===p.node)?.id
-    const loc={hospital:[-1.75,-3.29,1,.34],news:[2.05,-2.65,.9,-.34],college:[1.45,3.10,1]}[id]
+    const loc={hospital:[-1.75,-3.29,1,.34],news:[2.05,-2.65,.9,-.34],college:[1.45,3.10,1,0]}[id]
     if(loc){p.node.position.set(loc[0],.06,loc[1]);p.node.scale.multiplyScalar(loc[2]);if(loc[3]!==undefined)p.node.rotation.y=loc[3];continue}
    }
    const {node,u,v,du,dv}=p;let best=null
@@ -1353,7 +1353,7 @@ function aqueduct(world){
    bake(oldGround)
    const pillars=group(root);pillars.name='深压厅 · 河后柱廊';pillars.userData.positions=[]
    for(let j=0;j<6;j++){
-    const az=3.36+(4.24-3.36)*j/5,u=3.47*Math.cos(az),v=3.47*Math.sin(az),p=toWorld(u,0,v)
+    const az=3.31+(3.86-3.31)*j/5,u=3.55*Math.cos(az),v=3.55*Math.sin(az),p=toWorld(u,0,v)
     col(pillars,0x233044,p.x,.71,p.z,.113,1.42,.093,8)
     col(pillars,0x9d9291,p.x,1.43,p.z,.16,.11)
     pillars.userData.positions.push({u,v,x:p.x,z:p.z})

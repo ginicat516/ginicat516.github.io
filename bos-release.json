@@ -1,9 +1,9 @@
 {
-  "version": "v196-unified-library-directory-mastheads",
+  "version": "v197-skill-restore-and-glass-cards",
   "files": {
     "index.html": {
-      "before": "ca5a3d06e695eceb48d25431d61f4a4e16acac1fa011d5b67faf8c5f3e2f8c2e",
-      "after": "6f00461cb1413c14c4a32dcbfab504571762a8b326057756e8681ec8f01d2f97"
+      "before": "6f00461cb1413c14c4a32dcbfab504571762a8b326057756e8681ec8f01d2f97",
+      "after": "fe81604e4d8273aef417634ec5864a22b9e0a5eff757ca6f9c67f4508245f687"
     }
   }
 }

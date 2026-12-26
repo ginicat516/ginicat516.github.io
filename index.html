@@ -2828,7 +2828,11 @@ return {crystal}
  #journal:has(.skillList)>header>strong{${brand}}
  #journal:has(.skillList)>header>div{display:flex;align-items:center;gap:5px;flex:none}
  #journal:has(.skillList)>header button,#journal:has(.skillList)>header button.prime{${button}}
- #journal:has(.skillList)>header button.prime{color:#ffe1a4}
+ #journal:has(.skillList)>header button.prime,#journal:has(.skillList)>header button.restoreSkill{color:#ffe1a4}
+ #journal:has(.skillList) .skillList .skillLine{background:linear-gradient(#63b9ed26,#3070b20d);border:1px solid #96dcff47;border-radius:12px;box-shadow:none;backdrop-filter:none}
+ #journal:has(.skillList) .skillList .skillLine:hover{background-color:#1d508355;border-color:#9be4ff}
+ @media(max-width:395px){#journal:has(.skillList)>header{gap:3px}#journal:has(.skillList)>header>div{gap:4px}#journal:has(.skillList)>header button,#journal:has(.skillList)>header button.prime{padding-inline:6px}}
+ @media(max-width:340px){#journal:has(.skillList)>header>div{gap:3px}#journal:has(.skillList)>header button,#journal:has(.skillList)>header button.prime{font-size:12px;padding-inline:4px}#journal:has(.skillList)>header>strong{font-size:14px}}
  #journal:has(.skillList)>header button:hover{background-color:#1d5083;border-color:#9be4ff;color:#eef8ff;filter:none}
  #journal:has(.skillList)>header button:focus-visible{outline:2px solid #9be4ff;outline-offset:2px;filter:none}
  #journal:has(.skillList)>header>strong:focus{outline:none}
@@ -2840,7 +2844,14 @@ return {crystal}
    const doc=frame.contentDocument;if(!doc?.head||doc.getElementById('jySkillMast196'))return;
    const style=doc.createElement('style');style.id='jySkillMast196';style.textContent=skillCss;doc.head.append(style);
    const transferFocus=()=>{const heading=doc.querySelector('#journal:has(.skillList)>header>strong');if(!heading)return false;heading.tabIndex=-1;if(doc.activeElement?.matches('#journal:has(.skillList)>header button'))heading.focus({preventScroll:true});return true};
-   if(!transferFocus()){const obs=new doc.defaultView.MutationObserver(()=>{if(transferFocus())obs.disconnect()});obs.observe(doc.body,{childList:true,subtree:true})}
+   let first=true;
+   const arrange=()=>{
+    const journal=doc.querySelector('#journal:has(.skillList)');if(!journal)return;
+    const newButton=journal.querySelector(':scope>header button.prime'),restore=journal.querySelector('.skillList button.restoreSkill');
+    if(newButton&&restore)newButton.after(restore);
+    if(first&&transferFocus())first=false;
+   };
+   const obs=new doc.defaultView.MutationObserver(arrange);obs.observe(doc.body,{childList:true,subtree:true});arrange();
   }catch(e){}
  }
  document.addEventListener('load',e=>{if(e.target?.matches?.('#diaryHost iframe'))applySkill(e.target)},true);

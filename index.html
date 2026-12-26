@@ -1151,7 +1151,7 @@ function addMiniatures(floors){
  // and the existing animation toggle are mapped to the independent city.
 function lingWaterfallTexture(){const i=document.createElement("canvas");i.width=256,i.height=512;const e=i.getContext("2d");if(!e)return new T.CanvasTexture(i);e.clearRect(0,0,i.width,i.height);const t=e.createLinearGradient(0,0,0,i.height);t.addColorStop(0,"rgba(150, 225, 255, 0.8)"),t.addColorStop(.45,"rgba(80, 175, 255, 0.5)"),t.addColorStop(1,"rgba(170, 235, 255, 0.75)"),e.fillStyle=t,e.fillRect(0,0,i.width,i.height);for(let r=0;r<9;r++){const o=16+r*27+r%3*6,a=3+r%3*3;e.fillStyle=`rgba(255, 255, 255, ${.14+r%3*.09})`,e.fillRect(o,0,a,i.height)}for(let r=0;r<46;r++){const o=Math.random()*i.width,a=Math.random()*i.height,c=10+Math.random()*32;e.fillStyle=`rgba(215, 242, 255, ${.12+Math.random()*.22})`,e.fillRect(o,a,2+Math.random()*3,c)}const n=new T.CanvasTexture(i);return n.wrapS=T.RepeatWrapping,n.wrapT=T.RepeatWrapping,n.colorSpace=T.SRGBColorSpace,n.anisotropy=4,n}
 const lingWaterfallRoutes=[
- {angle:Math.PI*.5,fi:1,ti:3,width:.72,speed:1.05,opacity:.46},
+ {angle:Math.PI*.74,fi:1,ti:3,width:.72,speed:1.05,opacity:.46},
  {angle:Math.PI*1.5,fi:3,ti:5,width:.75,speed:.95,opacity:.46},
  {angle:Math.PI*.62,fi:5,ti:7,width:.85,speed:1,opacity:.5},
  {angle:Math.PI*.9,fi:6,ti:7,width:.50,speed:1.12,opacity:.4}

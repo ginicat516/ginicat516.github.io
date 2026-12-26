@@ -1,9 +1,9 @@
 {
-  "version": "v172-creator-card",
+  "version": "v173-contact-concise",
   "files": {
     "index.html": {
-      "before": "277eda41822712055183ced87f1801e44d70454d3deaaa5ea4a0e75d27a75c62",
-      "after": "f655312d9fcb0e705ef35db5021a671129f5c7a5409b74625ec66db0a04b187a"
+      "before": "f655312d9fcb0e705ef35db5021a671129f5c7a5409b74625ec66db0a04b187a",
+      "after": "43b937ff664672762e05239049761373ffaddbf4f5f7bbe818f0f8643298298f"
     }
   }
 }

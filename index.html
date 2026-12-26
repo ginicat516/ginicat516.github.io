@@ -1852,7 +1852,68 @@ stage.onpointerup=e=>{touches.delete(e.pointerId);if(!moved)pick(e)}
 stage.onpointercancel=e=>{touches.delete(e.pointerId);moved=true}
 stage.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.001))}
 
-</script><script>(()=>{const originalFocus=focusFloor;focusFloor=function(i){const result=originalFocus.apply(this,arguments);if(!floors[i])document.querySelector('main>header h1').textContent='深海镜渊城';return result}})();</script><script src="assets/archive.js?v=118-video"></script><script src="assets/versions.js?v=81"></script><link rel="stylesheet" href="assets/culture.css?v=20261218-49"><link rel="stylesheet" href="assets/shell.css?v=42"><link rel="stylesheet" href="assets/ocean.css?v=64"><script src="assets/shell-core.js?v=132-restore-art-card"></script><link rel="stylesheet" href="assets/orbits.css?v=86"><script src="assets/mood-clock/data.js?v=124"></script><script src="assets/mood-clock/shared.js?v=124"></script><script src="assets/mood-clock/bridge.js?v=134-heart-up"></script><script src="assets/orbits.js?v=175-fairytale-phone"></script><link rel="stylesheet" href="assets/counter.css?v=92"><script src="assets/counter-v99.js?v=100"></script><script src="assets/theater-launch.js?v=10-dystopia"></script><style id="phone-fairytale-test">
+</script><script>(()=>{const originalFocus=focusFloor;focusFloor=function(i){const result=originalFocus.apply(this,arguments);if(!floors[i])document.querySelector('main>header h1').textContent='深海镜渊城';return result}})();</script><script src="assets/archive.js?v=118-video"></script><script src="assets/versions.js?v=81"></script><link rel="stylesheet" href="assets/culture.css?v=20261218-49"><link rel="stylesheet" href="assets/shell.css?v=42"><link rel="stylesheet" href="assets/ocean.css?v=64"><script src="assets/shell-core.js?v=132-restore-art-card"></script><link rel="stylesheet" href="assets/orbits.css?v=86"><script src="assets/mood-clock/data.js?v=124"></script><script src="assets/mood-clock/shared.js?v=124"></script><script src="assets/mood-clock/bridge.js?v=134-heart-up"></script><script src="assets/orbits.js?v=175-fairytale-phone"></script><style id="jyFishKeyboard209">
+#screen>#fishCalendarHost{
+ position:absolute!important;inset:4% 2.5% 4.5%!important;
+ width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;
+ z-index:6;margin:0;padding:0;border:0;border-radius:8%/5%;
+ background:#01040e;overflow:hidden;overscroll-behavior:contain;
+}
+#screen>#fishCalendarHost>iframe{
+ position:absolute;left:0;top:0;display:block;border:0;max-width:none;max-height:none;
+ transform-origin:top left;background:#01040e;
+}
+#screen.jyScreenLocked>#fishCalendarHost{visibility:hidden!important}
+</style>
+<script id="jyFishKeyboard209Logic">
+/* Real embedding: calendar frame shares the screen's containing block.
+   No independent top-layer fixed dialog or visual-viewport coordinates. */
+openFishCalendar=function(){
+ if(document.getElementById('fishCalendarHost'))return;
+ tilt(0);
+ const previous=document.activeElement,screen=document.getElementById('screen'),host=document.createElement('section');
+ host.id='fishCalendarHost';host.setAttribute('open','');host.setAttribute('aria-label','深海鱼历');host.setAttribute('role','region');
+ const frame=document.createElement('iframe');
+ frame.title='深海鱼历';frame.src='./assets/fish-calendar/index.html?v=136-document-top-arrow';
+ frame.setAttribute('scrolling','yes');frame.setAttribute('allow','clipboard-write');
+ host.append(frame);
+ const home=Array.from(screen.querySelectorAll(':scope>.brand,:scope>#apps,:scope>.tideStatus'));
+ const prior=home.map(el=>el.hasAttribute('inert'));home.forEach(el=>el.setAttribute('inert',''));
+ screen.append(host);
+ let closed=false,observer;
+ function focusCSS(scale){
+  try{
+   const d=frame.contentDocument;if(!d?.head)return;
+   let style=d.getElementById('jyFishInput209');
+   if(!style){style=d.createElement('style');style.id='jyFishInput209';d.head.append(style)}
+   // iOS auto-zoom on small form controls is avoided without disabling user zoom.
+   const min=Math.max(16,Math.ceil(16/scale));
+   style.textContent='input:not([type]),input:is([type=text],[type=search],[type=email],[type=url],[type=tel],[type=password]),textarea,select,[contenteditable=true]{font-size:max(1em,'+min+'px)!important;scroll-margin-block:16px;min-width:0!important;max-width:100%!important}.modal-card button[aria-label=关闭]{z-index:2;pointer-events:auto}';
+  }catch{}
+ }
+ function fit(){
+  if(closed)return;
+  const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
+  const virtual=Math.max(365,w),scale=w/virtual;
+  Object.assign(frame.style,{width:virtual+'px',height:(h/scale)+'px',transform:'scale('+scale+')'});
+  focusCSS(scale);
+ }
+ function leave(){
+  if(closed)return;closed=true;
+  observer?.disconnect();window.removeEventListener('message',message);device.removeEventListener('close',leave);
+  host.remove();home.forEach((el,i)=>{if(!prior[i])el.removeAttribute('inert')});
+  if(typeof pauseDiary==='function')pauseDiary(false);
+  if(previous?.isConnected&&device.open)previous.focus({preventScroll:true});
+ }
+ function message(e){if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data?.type==='deepsea-fish-calendar-exit')leave()}
+ window.addEventListener('message',message);
+ device.addEventListener('close',leave,{once:true});
+ frame.addEventListener('load',fit);
+ observer=new ResizeObserver(fit);observer.observe(host);
+ fit();
+ if(typeof pauseDiary==='function')pauseDiary(true);
+};
+</script><link rel="stylesheet" href="assets/counter.css?v=92"><script src="assets/counter-v99.js?v=100"></script><script src="assets/theater-launch.js?v=10-dystopia"></script><style id="phone-fairytale-test">
 #jyPhoneGlassOverlay{position:absolute;pointer-events:none;z-index:3;transform-origin:center;overflow:visible}
 #jyPhoneSideControls{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:visible}
 #jyPhoneSideControls .jySideKey{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);padding:0;margin:0;border:0;outline:none;background:transparent;box-shadow:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -3324,25 +3385,7 @@ body:has(#fishCalendarHost[open]) #screen{background:#01040e!important}
 body:has(#fishCalendarHost[open]) #screen>:is(.brand,#apps,.tideStatus){visibility:hidden!important;pointer-events:none!important}
 body:has(#device[open]) #fishCalendarHost::backdrop{background:transparent!important;backdrop-filter:none!important}
 </style>
-<script id="jyFishCalendarFit208Logic">
-(()=>{function fit(){
- if(!device.open)return;
- const h=document.querySelector('#fishCalendarHost');if(!h)return;
- const f=h.querySelector('iframe');if(!f)return;
- const r=screenUI.getBoundingClientRect(),w=r.width*.95,hh=r.height*.915;
- if(!w||!hh)return;
- const virtual=Math.max(365,w),scale=w/virtual;
- const put=(n,v)=>{for(const [k,x] of Object.entries(v))n.style.setProperty(k,x,'important')};
- put(h,{position:'fixed',inset:'auto',left:(r.left+r.width*.025)+'px',top:(r.top+r.height*.04)+'px',width:w+'px',height:hh+'px','max-width':'none','max-height':'none',margin:'0',padding:'0','border-radius':'8%/5%',outline:'none','box-shadow':'none',background:'#01040e'});
- put(f,{position:'absolute',inset:'0 auto auto 0',width:virtual+'px',height:(hh/scale)+'px','max-width':'none','max-height':'none',transform:'scale('+scale+')','transform-origin':'top left'});
-}
-new MutationObserver(fit).observe(document.body,{childList:true});
-new ResizeObserver(fit).observe(screenUI);
-new MutationObserver(fit).observe(screenUI,{attributes:true,attributeFilter:['style']});
-window.addEventListener('resize',fit,{passive:true});
-window.visualViewport?.addEventListener('resize',fit,{passive:true});
-})();
-</script><style id="jyClockFullWallpaper208">
+<style id="jyClockFullWallpaper208">
 body:has(#moodClockHost[open]) #screen{background:#031028 url("assets/mood-clock/heart-background.jpg") center/cover no-repeat!important}
 </style><style id="jyNativeOriginalWall208">
 body:has(#moodClockHost[open]) #moodClockHost,body:has(#moodClockHost[open]) #moodClockHost>iframe{background:transparent!important}

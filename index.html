@@ -1033,6 +1033,15 @@ function aqueduct(world){
   if(i===3)for(let n of f.townLocations||[]){if(!placements.some(p=>p.node===n.node)){let o=footprint(n.node);if(o)placements.push(o)}}
   placements.sort((a,b)=>b.du*b.dv-a.du*a.dv)
   for(let p of placements){
+   if(i===0){
+    // Keep the authored scales. Put entire landmarks on opposite banks, not on the riverbed.
+    if(p.node===f.places.find(v=>v.id==='bonehall')?.node){
+     p.node.position.copy(toWorld(.42,.06,-1.60));p.node.rotation.y=.91;
+    }else if(p.node===f.places.find(v=>v.id==='council')?.node){
+     p.node.position.copy(toWorld(-1.65,.06,2.32));
+    }
+    continue;
+   }
    const {node,u,v,du,dv}=p;let best=null
    for(let scale of [1,.9,.8,.7,.6]){
     for(let x=-f.r+.35;x<f.r-.2;x+=.26)for(let z=-f.r+.35;z<f.r-.2;z+=.26){
@@ -1130,8 +1139,8 @@ function aqueduct(world){
   // A wide, gently winding channel across the full terrace. Ends run straight
   // for the waterfall; widening the ninth floor forms the terminal basin.
   let L=Math.sqrt(r*r-1.05*1.05),dir=i%2?-1:1
-  let center=x=>{let t=x/L;if(Math.abs(t)>.78)return 0;return .64*Math.sin(t*4.8+i*.55)*Math.pow(Math.cos(Math.PI*t/.78/2),2)}
-  let width=x=>{let t=x/L;return .70+.19*Math.max(0,1-t*t)+(i===8?.52*Math.max(0,1-2*t*t):0)}
+  let center=x=>{let t=x/L;if(i===0)return .90*Math.pow(Math.max(0,1-t*t),.65);if(Math.abs(t)>.78)return 0;return .64*Math.sin(t*4.8+i*.55)*Math.pow(Math.cos(Math.PI*t/.78/2),2)}
+  let width=x=>{let t=x/L;if(i===0)return .415+.065*Math.max(0,1-t*t);return .70+.19*Math.max(0,1-t*t)+(i===8?.52*Math.max(0,1-2*t*t):0)}
   const dark=darkFloors.has(i),waterY=dark?-.82:waterHeight
   const river={center,width,L,r,dir,dark,waterY};rivers.push(river)
   if(dark){subterranean(f,river,i,rivers[i-1]);continue}
@@ -1171,14 +1180,15 @@ function aqueduct(world){
    bake(end)
   }
   // Stone bridge above the water, with a clear opening underneath.
-  let u=i%2?.95:-.95,z=center(u),w=width(u)
-  const bridge=group(g,...toWorld(u,0,z).toArray());bridge.rotation.y=angle
+  let u=i===0?-.95:i%2?.95:-.95,z=center(u),w=width(u)
+  const bridge=group(g,...toWorld(u,0,z).toArray());bridge.rotation.y=angle;bridge.name='河桥 '+(i+1)+'F'
+  const small=i===0,margin=small?.20:.35,deck=small?.45:.79,arch=small?.17:.32,half=deck/2
   for(let j=0;j<17;j++){
-   let t=j/16,v=(t-.5)*2*(w+.35),y=.10+.32*Math.sin(t*Math.PI)
-   box(bridge,0x96aabd,0,y,v,.79,.115,(w+.35)/8+.015)
-   for(let s of [-1,1]){box(bridge,0xc0d9e5,s*.395,y+.14,v,.057,.11,(w+.35)/8+.02);if(j%4===0)col(bridge,0xb5d5e9,s*.395,y+.29,v,.045,.26)}
+   let t=j/16,v=(t-.5)*2*(w+margin),y=.10+arch*Math.sin(t*Math.PI)
+   box(bridge,0x96aabd,0,y,v,deck,small?.075:.115,(w+margin)/8+.015)
+   for(let s of [-1,1]){box(bridge,0xc0d9e5,s*half,y+(small?.08:.14),v,small?.038:.057,small?.075:.11,(w+margin)/8+.02);if(j%4===0)col(bridge,0xb5d5e9,s*half,y+(small?.16:.29),v,small?.030:.045,small?.15:.26)}
   }
-  for(let side of [-1,1])box(bridge,0x6a8ead,0,-.1,side*(w+.29),.85,.40,.24)
+  for(let side of [-1,1])box(bridge,0x6a8ead,0,-.1,side*(w+(small?.16:.29)),small?.49:.85,.40,small?.17:.24)
   // Add small faceted crystals and bridge lights at the edges, away from inlet.
   for(let s of [-1,1])for(let x of [-L*.53,L*.53]){
    let p=toWorld(x,.18,center(x)+s*(width(x)+.26));let o=mesh(g,new T.OctahedronGeometry(.16),0x86cde6,...p.toArray());o.scale.y=1.55

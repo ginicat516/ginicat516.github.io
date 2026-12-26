@@ -1292,8 +1292,7 @@ function aqueduct(world){
     if(p.node===f.places.find(v=>v.id==='bonehall')?.node){
      // Face the default front camera, not the bridge. Preserve hall dimensions;
      // a slightly shorter entrance stair fits wholly on the dry bank.
-     const hu=.42,hv=-1.76
-     p.node.position.copy(toWorld(hu,.06,hv))
+     p.node.position.set(0,.06,0)
      p.node.rotation.y=0
      let moved=0
      for(const m of p.node.children){
@@ -1305,7 +1304,7 @@ function aqueduct(world){
        for(let j=0;j<5;j++){
         const sy=.078+j*.077,sz=2.59-j*.21
         if(Math.abs(Math.abs(y-sy)-.0435)<1e-4&&Math.abs(Math.abs(z-sz)-.12)<1e-4){
-         attr.setZ(k,1.63+(z-1.63)*(2.01-1.63)/(2.71-1.63));moved++;break
+         attr.setZ(k,1.63+(z-1.63)*(2.04-1.63)/(2.71-1.63));moved++;break
         }
        }
       }
@@ -1314,7 +1313,7 @@ function aqueduct(world){
      p.node.userData.entranceStairVertices=moved
      p.node.userData.doorFacesFront=true;
     }else if(p.node===f.places.find(v=>v.id==='council')?.node){
-     p.node.position.copy(toWorld(-1.65,.06,2.32));
+     p.node.position.set(-1.85,.06,2.63);p.node.scale.setScalar(.42);p.node.rotation.y=-.61;
     }
     continue;
    }
@@ -1322,7 +1321,7 @@ function aqueduct(world){
     // Keep the three original landmark meshes and their interaction IDs.
     // Default-view layout: hospital left, news office at rear right, school front.
     const id=f.places.find(v=>v.node===p.node)?.id
-    const loc={hospital:[-1.75,-3.29,1,.34],news:[2.05,-2.65,.9,-.34],college:[1.45,3.10,1,0]}[id]
+    const loc={hospital:[-1.75,-3.29,1,.34],news:[2.05,-2.65,.9,-.34],college:[1.45,3.10,1]}[id]
     if(loc){p.node.position.set(loc[0],.06,loc[1]);p.node.scale.multiplyScalar(loc[2]);if(loc[3]!==undefined)p.node.rotation.y=loc[3];continue}
    }
    const {node,u,v,du,dv}=p;let best=null
@@ -1349,16 +1348,16 @@ function aqueduct(world){
    // original proportions/materials in a graceful colonnade behind the river.
    const oldGround=root.children[0]
    oldGround.clear()
-   for(let j=0;j<8;j++)box(oldGround,0x716777,0,.05,j*.39-.3,1.32,.022,.37)
-   bake(oldGround)
-   const pillars=group(root);pillars.name='深压厅 · 河后柱廊';pillars.userData.positions=[]
+   
+   const pillars=group(root);pillars.name='深压厅 · 河后柱廊（左右各三）';pillars.userData.positions=[]
    for(let j=0;j<6;j++){
-    const az=3.31+(3.86-3.31)*j/5,u=3.55*Math.cos(az),v=3.55*Math.sin(az),p=toWorld(u,0,v)
+    const a=-.76+(j%3)*.305,p=V((j<3?-1:1)*3.37*Math.cos(a),0,3.37*Math.sin(a)),[u,v]=toRiver(p)
     col(pillars,0x233044,p.x,.71,p.z,.113,1.42,.093,8)
     col(pillars,0x9d9291,p.x,1.43,p.z,.16,.11)
     pillars.userData.positions.push({u,v,x:p.x,z:p.z})
    }
    bake(pillars)
+   return; // The circular river has its own bank geometry.
   }
   if(i===4){
    // Exactly the authored pavement, school path and left rear fir row.
@@ -1453,6 +1452,53 @@ function aqueduct(world){
    o.scale.set(.70,1.12,.86);o.rotation.z=sign*.34
   }
  }
+
+ // 1F: a real excavated circular moat, with a central dry circular plaza.
+ // Radial outlet connects the original waterfall at the existing coordinates.
+ function ringRiver(f,river){
+  const g=group(f.group);g.name='穿城河道 1F · 环大会堂';f.plinth.visible=false
+  const R=river.r,I=2.20,O=2.76,W=river.width(river.L),N=112
+  const paving=material(colors[0]),crystal=material(0x396794)
+  let polar=(r,y,a)=>toWorld(r*Math.cos(a),y,r*Math.sin(a))
+  function profile(radii,angles,mat,uv){
+   return surface(g,Array.from({length:N+1},(_,j)=>radii.map(([r,y,cut])=>polar(r,y,angles(j,r,cut)))),mat,uv)
+  }
+  const full=j=>j/N*tau,open=(j,r,cut=W)=>{let d=Math.asin(cut/r);return d+(tau-2*d)*j/N}
+  // Central foundation, inner bank slope, actual water/bed, and outer bank.
+  col(g,paving.color.getHex(),0,-.285,0,I,.70,I,96)
+  profile([[I,.065],[I+.10,-.27],[I+.15,bedHeight]],full,bankMat)
+  profile([[I+.15,bedHeight],[O-.15,bedHeight]],full,bedMat)
+  profile([[I+.085,waterHeight],[O-.085,waterHeight]],full,waterMat(false,1),(p,j,k)=>[k,j*.075])
+  profile([[O-.15,bedHeight,W-.08],[O-.085,-.27,W-.03],[O,.065,W]],open,bankMat)
+  profile([[O,.065,W],[R,.065,W]],open,paving)
+  profile([[R,.065,W],[R+.025,-.17,W],[R*.91,-.65,W]],open,crystal)
+  profile([[I,-.65],[R*.91,-.65]],full,crystal)
+  // The radial spillway uses curved junctions on the ring's outer bank.
+  for(let sign of [-1,1]){
+   let rows=Array.from({length:18},(_,j)=>{let t=j/17,x=Math.sqrt(O*O-W*W)+(river.L-Math.sqrt(O*O-W*W))*t;return [toWorld(x,.065,sign*W),toWorld(x,-.27,sign*(W-.085)),toWorld(x,bedHeight,sign*(W-.15))]})
+   surface(g,rows,bankMat)
+  }
+  let branch=Array.from({length:25},(_,j)=>{let t=j/24,x=Math.sqrt((O-.08)**2-W*W)-.025+(river.L-Math.sqrt((O-.08)**2-W*W)+.025)*t;return [toWorld(x,waterHeight,-W+.085),toWorld(x,waterHeight,W-.085)]})
+  surface(g,branch,waterMat(false,1),riverUV(1))
+  let bed=branch.map(row=>row.map(p=>V(p.x,bedHeight,p.z)));surface(g,bed,bedMat)
+  // Fine, restrained rims; do not make the moat a raised hose.
+  ring(g,0x86bed7,I,.077,.025)
+  let edgePts=Array.from({length:N+1},(_,j)=>polar(O,.077,open(j,O)))
+  mesh(g,new T.TubeGeometry(new T.CatmullRomCurve3(edgePts),N,.025,6,false),edgeMat,0,0,0)
+  // Front bridge aligns precisely with the main entrance. Council stays on the front-left bank.
+  const bridge=group(g,0,0,(I+O)/2),half=.32,span=(O-I)/2+.24
+  bridge.name='河心岛正门石桥'
+  for(let j=0;j<=16;j++){
+   let t=j/16,v=(t-.5)*span*2,y=.12+.16*Math.sin(t*Math.PI)
+   box(bridge,0x96aabd,0,y,v,2*half,.075,span/8+.012)
+   for(let side of [-1,1]){box(bridge,0xc0d9e5,side*half,y+.10,v,.04,.075,span/8+.02);if(j%4===0)col(bridge,0xb5d5e9,side*half,y+.17,v,.032,.15)}
+  }
+  for(let side of [-1,1])box(bridge,0x6a8ead,0,-.09,side*span,.68,.39,.17)
+  bake(bridge)
+  // Two small crystals mark the start of the spillway, clear of the colonnades.
+  for(let side of [-1,1]){let p=toWorld(river.L-.16,.155,side*(W+.14));let q=mesh(g,new T.OctahedronGeometry(.10),0x86cde6,...p.toArray());q.scale.y=1.55}
+ }
+
  const rivers=[];falls.userData.rivers=rivers
  for(let i=0;i<9;i++){
   let f=floors[i],r=f.r,root=f.group
@@ -1465,6 +1511,7 @@ function aqueduct(world){
   const river={center,width,L,r,dir,dark,waterY};rivers.push(river)
   if(dark){subterranean(f,river,i,rivers[i-1]);continue}
   placeBuildings(f,river,i)
+  if(i===0){ringRiver(f,river);continue}
   // Replace the entire round slab with two solid banks and a low riverbed.
   const g=group(root);g.name='穿城河道 '+(i+1)+'F';f.plinth.visible=false
   const n=76,rows=Array.from({length:n+1},(_,j)=>{

@@ -72,8 +72,8 @@
     <div class="creator-contact-text"><div class="creator-caption">微信公众号</div><div class="creator-value">蓝帧写作工坊</div></div>
    </div>
    <div class="edition creator-contact-row">
-    <svg class="creator-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
-    <div class="creator-contact-text"><div class="creator-caption">城主邮箱</div><a class="creator-value" href="mailto:542351001@qq.com">542351001@qq.com</a></div>
+    <a class="creator-email-link" href="mailto:542351001@qq.com" aria-label="打开邮件联系城主"><svg class="creator-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+    <div class="creator-contact-text"><div class="creator-caption">城主邮箱</div><span class="creator-value">542351001@qq.com</span></div></a>
     <button type="button" class="creator-copy" aria-label="复制城主邮箱" onclick="copyCreatorEmail()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="3" width="12" height="14" rx="3"/><rect x="3" y="8" width="12" height="13" rx="3" fill="#0b2440"/></svg></button>
    </div>
   </div>
@@ -2086,7 +2086,7 @@ function showWarriors(){
 }
 function companionApps(){
  tilt(0)
- info('同行者应用作品','<p>这里将展示同行者自主创作的网站与 App。</p><p>在建设中，欢迎携带你的作品来与镜渊城联动。</p><p>联系城主：<a href="mailto:542351001@qq.com">542351001@qq.com</a></p>')
+ info('同行者应用作品','<p>这里将展示同行者自主创作的网站与 App。</p><p>在建设中，欢迎携带你的作品来与镜渊城联动。</p>')
 }
 function bulletinBoard(){
  tilt(0)
@@ -2107,7 +2107,7 @@ function bulletinBoard(){
   '<p style="text-align:right;margin:16px 0 0">Gini · 镜渊城城主</p></article>',
   [['前往作品管理投稿',()=>{card.close();diary('manage')}],['查看勇士榜',showWarriors],['同行者应用作品',companionApps]])
 }
-function crystal(){tilt(0);openSkillCounter(core);const returnButton=document.querySelector("#journal:has(.skillShelf)>header button");if(returnButton)returnButton.textContent="返回手机 ×";const holder=document.querySelector('#journal .counterOC'),source=document.querySelector('#screen .jyReferenceOC svg');if(holder&&source){const svg=source.cloneNode(true),clip=svg.querySelector('clipPath'),img=svg.querySelector('image');if(clip&&img){clip.id='jyCounterOCClip';img.setAttribute('clip-path','url(#jyCounterOCClip)')}holder.replaceChildren(svg)}}
+function crystal(){tilt(0);openSkillCounter(core);const returnButton=document.querySelector("#journal:has(.skillShelf)>header button");if(returnButton){returnButton.textContent="×";returnButton.classList.add("x");returnButton.setAttribute("aria-label","关闭小海人儿 Skill 专柜");}const counterTitle=document.querySelector("#journal:has(.skillShelf)>header strong");if(counterTitle){for(const n of counterTitle.childNodes)if(n.nodeType===Node.TEXT_NODE)n.textContent="小海人儿 Skill";}const holder=document.querySelector('#journal .counterOC'),source=document.querySelector('#screen .jyReferenceOC svg');if(holder&&source){const svg=source.cloneNode(true),clip=svg.querySelector('clipPath'),img=svg.querySelector('image');if(clip&&img){clip.id='jyCounterOCClip';img.setAttribute('clip-path','url(#jyCounterOCClip)')}holder.replaceChildren(svg)}}
 mountOrbits([
  ['OC与名片',0,start(profile)],
  ['文化作品集',3,()=>diary('list')],
@@ -2120,7 +2120,7 @@ mountOrbits([
  ['勇士榜','award',showWarriors],
  ['同行者应用作品','shop',companionApps],
  ['同行者Shell',1,publicPage],
- ['镜渊城杂志',2,()=>info('镜渊城杂志','欢迎同行者投稿！城主可能将文字日记选编成杂志，计划每月发刊一期，稿件经城主选编，保留作者署名，不保证每篇刊登。<br>暂无已出版期刊。<br>投稿方式：作品管理 → 投稿 → 确认投稿名片并选择日记。<br>收稿邮箱：542351001@qq.com。',[['前往作品管理',()=>diary('manage')]])],
+ ['镜渊城杂志',2,()=>info('镜渊城杂志','欢迎同行者投稿！城主可能将文字日记选编成杂志，计划每月发刊一期，稿件经城主选编，保留作者署名，不保证每篇刊登。<br>暂无已出版期刊。<br>投稿方式：作品管理 → 投稿 → 确认投稿名片并选择日记。',[['前往作品管理',()=>diary('manage')]])],
  ['地图设置','settings',openPhoneSettings]
 ])
 return {crystal}
@@ -2946,6 +2946,66 @@ return {crystal}
  #journal:has(.skillShelf)>header button{padding-inline:5px}
  #journal:has(.skillShelf) .skillShelf article{padding-inline:12px}
 }
+
+</style>
+<style id="jyCounterEdition199">
+/* V199: use the historical-edition card's original crystal frame and compact cards. */
+#journal[open]:has(.skillShelf){
+ position:fixed;inset:0;width:min(450px,94vw);max-width:calc(100% - 2em - 6px);height:auto;
+ max-height:min(82dvh,720px);margin:auto;padding:clamp(18px,5.5vw,26px);display:flex;flex-direction:column;
+ overflow:hidden;overscroll-behavior:none;border:1px solid #ffc876;outline:1px solid #79d7ff94;outline-offset:-7px;
+ border-radius:34px;box-shadow:0 0 32px #258bff70,inset 0 0 40px #006be184;
+ background:radial-gradient(ellipse at 50% 0,#125a96da,#021643ef 65%);color:#edfaff;text-align:center;
+}
+#journal:has(.skillShelf)>header{
+ position:relative;top:auto;flex:none;display:flex;align-items:center;justify-content:space-between;
+ width:100%;margin:0;padding:10px 34px 12px 0;gap:5px;flex-wrap:nowrap;
+ border:0;border-bottom:1px solid #93dbff40;background:transparent;backdrop-filter:none;box-shadow:none;z-index:2;
+ touch-action:none;pointer-events:auto;text-shadow:0 0 14px #4bcfff;
+}
+#journal:has(.skillShelf)>header>strong{
+ display:flex;align-items:center;justify-content:flex-start;gap:8px;flex:1;min-width:0;margin:0;padding:0;
+ color:#ffe1ac;font:600 clamp(16px,4.6vw,20px)/1.35 system-ui,"PingFang SC",sans-serif;
+ letter-spacing:.025em;white-space:nowrap;
+}
+#journal:has(.skillShelf)>header>strong .counterOC{width:clamp(30px,9vw,42px);margin:0;flex:none}
+#journal:has(.skillShelf)>header>strong .counterOC svg{display:block;width:100%;height:100%}
+#journal:has(.skillShelf)>header>div{display:contents}
+#journal:has(.skillShelf)>header button.x{
+ position:absolute;right:-10px;top:-8px;z-index:4;box-sizing:border-box;display:grid;place-items:center;
+ width:40px;height:40px;min-height:40px;min-width:40px;padding:0;margin:0;border-radius:50%;
+ border:1px solid #f5d59fbd;background:linear-gradient(#154980eb,#021540ed);
+ box-shadow:inset 0 0 9px #54cfff45,0 3px 12px #00103677;color:#edfaff;font:22px/1 system-ui;pointer-events:auto;
+}
+#journal:has(.skillShelf)>header button.x:hover{border-color:#fff;filter:brightness(1.2)}
+#journal:has(.skillShelf)>section{
+ position:static;flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;
+ -webkit-overflow-scrolling:touch;touch-action:pan-y;width:100%;margin:0 auto;
+ padding:0 0 5px;scrollbar-width:thin;scrollbar-color:#93dbff60 transparent;
+}
+#journal:has(.skillShelf) .skillShelf{display:block;min-height:0;padding:0;margin:0;max-width:none}
+#journal:has(.skillShelf) .skillShelf article,#journal:has(.skillShelf) .skillShelf>div{
+ display:block;width:100%;min-width:0;padding:12px;margin:12px 0;
+ background:linear-gradient(125deg,#20649488,#0b204b88);border:1px solid #93dbff60;border-radius:16px;
+ color:#ffebc6;outline:0;box-shadow:none;backdrop-filter:none;text-decoration:none;overflow-wrap:anywhere;
+}
+#journal:has(.skillShelf) .skillShelf h3{font:500 1.05rem/1.5 system-ui;margin:0;color:#ffebc6}
+#journal:has(.skillShelf) .skillShelf small{display:block;color:#bde5ff;font:13px/1.6 system-ui;margin:6px 0}
+#journal:has(.skillShelf) .skillShelf p{font:400 .9rem/1.6 system-ui;color:#dceefa;margin:5px 0 12px}
+#journal:has(.skillShelf) .skillShelf footer{display:flex;gap:6px;flex-wrap:wrap}
+#journal:has(.skillShelf) .skillShelf button{border:1px solid #93dbff60;background:linear-gradient(#63b9ed26,#3070b20d);color:#edfaff;border-radius:12px;font:13px/1.35 system-ui;padding:7px 8px;min-height:36px;margin:0}
+#journal:has(.skillShelf) .skillShelf button.prime{flex:1;color:#ffe1a4;white-space:normal}
+@media(max-width:350px){
+ #journal:has(.skillShelf)>header>strong{font-size:15px;gap:5px}
+ #journal:has(.skillShelf)>header>strong .counterOC{width:28px}
+ #journal:has(.skillShelf)>header button.x{width:36px;height:36px;min-width:36px;min-height:36px}
+ #journal:has(.skillShelf) .skillShelf article{padding:10px}
+}
+#card #creatorContact a.creator-email-link{
+ display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:0;margin:0;border:0;border-radius:0;
+ background:none;box-shadow:none;text-decoration:none;color:inherit;line-height:inherit;
+}
+@media(max-width:350px){#card #creatorContact a.creator-email-link{gap:7px}}
 
 </style>
 </body></html>

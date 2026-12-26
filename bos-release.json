@@ -1,9 +1,9 @@
 {
-  "version": "v198-counter-fixed-transparent-masthead",
+  "version": "v199-counter-history-card-and-contact",
   "files": {
     "index.html": {
-      "before": "fe81604e4d8273aef417634ec5864a22b9e0a5eff757ca6f9c67f4508245f687",
-      "after": "0813b700edf10493aa1f443a4f0d31eb94ce6ac9852d7ed7b8492ed3bb69acc6"
+      "before": "0813b700edf10493aa1f443a4f0d31eb94ce6ac9852d7ed7b8492ed3bb69acc6",
+      "after": "8fad00ce2ae8c660ac936c82631159ea485fa6f4a44816da27d5c530ea5d5fa4"
     }
   }
 }

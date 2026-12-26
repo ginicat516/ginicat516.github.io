@@ -2153,7 +2153,7 @@ function bulletinBoard(){
   '<p style="text-align:right;margin:16px 0 0">Gini · 镜渊城城主</p></article>',
   [['前往作品管理投稿',()=>{card.close();diary('manage')}],['查看勇士榜',showWarriors],['同行者应用作品',companionApps]])
 }
-function crystal(){tilt(0);openSkillCounter(core);const returnButton=document.querySelector("#journal:has(.skillShelf)>header button");if(returnButton){returnButton.textContent="×";returnButton.classList.add("x");returnButton.setAttribute("aria-label","关闭小海人儿 Skill 专柜");}const counterTitle=document.querySelector("#journal:has(.skillShelf)>header strong");if(counterTitle){for(const n of counterTitle.childNodes)if(n.nodeType===Node.TEXT_NODE)n.textContent="小海人儿 Skill";}const holder=document.querySelector('#journal .counterOC'),source=document.querySelector('#screen .jyReferenceOC svg');if(holder&&source){const svg=source.cloneNode(true),clip=svg.querySelector('clipPath'),img=svg.querySelector('image');if(clip&&img){clip.id='jyCounterOCClip';img.setAttribute('clip-path','url(#jyCounterOCClip)')}holder.replaceChildren(svg)}}
+function crystal(){tilt(0);openSkillCounter(core);const returnButton=document.querySelector("#journal:has(.skillShelf)>header button");if(returnButton){returnButton.textContent=device.open?"‹":"×";returnButton.classList.add("x");returnButton.setAttribute("aria-label",device.open?"返回手机":"关闭小海人儿 Skill 专柜");}const counterTitle=document.querySelector("#journal:has(.skillShelf)>header strong");if(counterTitle){for(const n of counterTitle.childNodes)if(n.nodeType===Node.TEXT_NODE)n.textContent="小海人儿 Skill";}const holder=document.querySelector('#journal .counterOC'),source=document.querySelector('#screen .jyReferenceOC svg');if(holder&&source){const svg=source.cloneNode(true),clip=svg.querySelector('clipPath'),img=svg.querySelector('image');if(clip&&img){clip.id='jyCounterOCClip';img.setAttribute('clip-path','url(#jyCounterOCClip)')}holder.replaceChildren(svg)}}
 mountOrbits([
  ['OC与名片',0,start(profile)],
  ['文化作品集',3,()=>diary('list')],
@@ -3211,4 +3211,151 @@ for(const b of settings.querySelectorAll('[data-eco]'))b.onclick=()=>{
 #screen #shellPrefs .jyQualityOptions button[aria-pressed=true]{background:linear-gradient(125deg,#63b9ed66,#3070b24d);box-shadow:inset 0 1px 0 #e4faff24}
 #screen .jyInsideBody .jyFullAction{background:linear-gradient(#63b9ed42,#3070b22e);border-color:#96dcff72;box-shadow:inset 0 1px 0 #e4faff24}
 #screen .jyWarriorRow .jyRankAvatar{background:radial-gradient(circle at 30% 20%,#6bbddd66,#12417833);border-color:#96dcff72}
-</style></body></html>
+</style><style id="jyFitPhone207">
+/* Fit the entire original identity card at its natural aspect ratio. */
+#screen #jyInsideApp.jyFullFounder .jyInsideBody{overflow:hidden;display:flex;align-items:center;justify-content:center;padding:0 0 1cqw}
+#screen #jyInsideApp.jyFullFounder .jyInsideBody>div:first-child{flex:1;min-width:0;min-height:0;height:100%;display:flex;align-items:center;justify-content:center}
+#screen #jyInsideApp.jyFullFounder .jyInsideBody img{display:block;width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;margin:0!important}
+#screen #jyInsideApp.jyFullFounder .jyInsideBody button{display:none!important}
+/* Only resize the original skill dialog; retain its frame, artwork, colors and handlers.
+   Its real modal remains in the top layer, without covering the phone case. */
+body:has(#device[open]) #journal[open]:has(.skillShelf){
+ position:fixed!important;inset:auto!important;left:var(--jySkillX)!important;top:var(--jySkillY)!important;
+ width:var(--jySkillW)!important;height:var(--jySkillH)!important;max-width:none!important;max-height:none!important;margin:0!important;
+ padding:12px!important;border-radius:24px;outline-offset:-5px;container-type:inline-size;
+}
+body:has(#device[open]) #journal[open]:has(.skillShelf)::backdrop,body:has(#device[open]) #moodClockHost::backdrop{background:transparent!important;backdrop-filter:none!important}
+body:has(#device[open]):has(#journal[open] .skillShelf) #screen>:is(.brand,#apps,.tideStatus),body:has(#moodClockHost[open]) #screen>:is(.brand,#apps,.tideStatus){visibility:hidden!important;pointer-events:none!important}
+body:has(#device[open]) #journal[open]:has(.skillShelf)>header{padding:4px 23px 7px 0;gap:3px}
+body:has(#device[open]) #journal[open]:has(.skillShelf)>header>strong{font-size:clamp(12px,6.1cqw,17px);gap:5px}
+body:has(#device[open]) #journal[open]:has(.skillShelf)>header>strong .counterOC{width:clamp(24px,12cqw,33px)}
+body:has(#device[open]) #journal[open]:has(.skillShelf)>header button.x{width:32px;height:32px;min-width:32px;min-height:32px;top:-3px;right:-4px;font-size:19px}
+body:has(#device[open]) #journal[open]:has(.skillShelf)>section{padding:0 1px 4px}
+body:has(#device[open]) #journal[open]:has(.skillShelf) .skillShelf article,body:has(#device[open]) #journal[open]:has(.skillShelf) .skillShelf>div{padding:9px;margin:8px 0}
+body:has(#device[open]) #journal[open]:has(.skillShelf) .skillShelf h3{font-size:clamp(13px,6cqw,16px)}
+body:has(#device[open]) #journal[open]:has(.skillShelf) .skillShelf :is(p,small,summary){font-size:clamp(11px,5cqw,13px)}
+body:has(#device[open]) #journal[open]:has(.skillShelf) .skillShelf button{font-size:clamp(11px,5cqw,13px);padding:6px;min-height:32px}
+/* Source clock is unchanged. Its own iframe receives an ordinary phone-sized viewport,
+   scaled proportionally to the inner screen; all mood and alarm controls are retained. */
+body:has(#device[open]) #moodClockHost{
+ position:fixed!important;inset:auto!important;left:var(--jyClockX)!important;top:var(--jyClockY)!important;
+ width:var(--jyClockW)!important;height:var(--jyClockH)!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;
+ border-radius:8%/5%!important;overflow:hidden!important;outline:none!important;box-shadow:none!important;
+}
+body:has(#device[open]) #moodClockHost>iframe{
+ position:absolute;inset:0 auto auto 0;width:var(--jyClockVirtualW)!important;height:var(--jyClockVirtualH)!important;max-width:none!important;max-height:none!important;transform:scale(var(--jyClockScale));transform-origin:top left;
+}
+</style>
+<script id="jyFitPhone207Logic">
+(()=>{const screen=$('#screen'),panel=$('#jyInsideApp'),area=$('#jyInsideBody'),priorInfo=info;
+info=function(n,s='',actions=[]){
+ priorInfo(n,s,actions);
+ if(!device.open||panel.hidden||$('#jyInsideTitle').textContent!==n)return;
+ panel.classList.toggle('jyFullFounder',n==='Gini · 镜渊城城主');
+ if(n==='Gini · 镜渊城城主')for(const b of area.querySelectorAll('button'))if(b.textContent.trim()==='返回勇士榜')b.remove();
+};
+function setBounds(){
+ if(!device.open)return;
+ const r=screen.getBoundingClientRect();if(!r.width||!r.height)return;
+ const root=document.documentElement.style;
+ const fit=(name,x,y,w,h)=>{for(const [key,val] of Object.entries({X:r.left+x*r.width,Y:r.top+y*r.height,W:w*r.width,H:h*r.height}))root.setProperty('--jy'+name+key,val+'px')};
+ fit('Skill',.045,.075,.91,.84);
+ fit('Clock',.025,.04,.95,.915);
+ const W=r.width*.95,H=r.height*.915,vw=Math.max(365,W),scale=W/vw;
+ root.setProperty('--jyClockVirtualW',vw+'px');root.setProperty('--jyClockVirtualH',(H/scale)+'px');root.setProperty('--jyClockScale',String(scale));
+}
+new ResizeObserver(setBounds).observe(screen);
+new MutationObserver(setBounds).observe(screen,{attributes:true,attributeFilter:['style']});
+new MutationObserver(setBounds).observe(device,{attributes:true,attributeFilter:['open']});
+window.addEventListener('resize',setBounds,{passive:true});
+window.visualViewport?.addEventListener('resize',setBounds,{passive:true});
+setBounds();
+})();
+</script><script id="jyTheaterBack207">
+(()=>{const original=openInteractionTheater;
+openInteractionTheater=function(){
+ original.apply(this,arguments);
+ const host=document.getElementById('interactionTheaterHost'),frame=host?.querySelector('iframe');
+ if(!host||!frame||host.dataset.jyBack207)return;host.dataset.jyBack207='1';
+ const back=host.querySelector('button[aria-label="返回 Blueishell"]');
+ if(!back)return;
+ const onDirectory=()=>{try{return !!frame.contentDocument?.getElementById('list')&&frame.contentDocument.location.pathname.endsWith('/assets/theater/index.html')}catch{return false}};
+ // Capture the existing return button before its original leave handler.
+ back.addEventListener('click',e=>{if(onDirectory())return;e.preventDefault();e.stopImmediatePropagation();frame.removeAttribute('srcdoc');frame.src='./assets/theater/index.html?v=10-dystopia';},true);
+ const sync=()=>{back.title=onDirectory()?'返回 Blueishell':'返回交互剧场目录'};
+ frame.addEventListener('load',sync);sync();
+};
+})();
+</script><style id="jySkillApp208">
+/* The counter keeps its original live cards, downloads and collection actions,
+   but uses the very same handset-sized navigation and glass as the six Apps. */
+body:has(#device[open]) #journal[open]:has(.skillShelf){
+ padding:0!important;background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;
+ border-radius:0;text-align:left;color:#edfaff;font:400 clamp(11px,3.2vw,17px)/1.6 system-ui,sans-serif;
+}
+body:has(#device[open]) #journal[open]:has(.skillShelf)>header{
+ display:flex;align-items:center;justify-content:center;padding:0 13cqw;height:16.5cqw;flex:none;
+ border:0;border-bottom:1px solid #96dcff47;margin:0 0 3.5cqw;
+ background:linear-gradient(#63b9ed13,#3070b209);border-radius:4cqw 4cqw 0 0;
+}
+body:has(#device[open]) #journal[open]:has(.skillShelf)>header>strong{
+ justify-content:center;min-width:0;gap:6px;color:#edf7ff;font:650 clamp(13px,5.7cqw,23px)/1.25 system-ui,sans-serif;
+ letter-spacing:.025em;text-shadow:0 1px 7px #072341;
+}
+body:has(#device[open]) #journal[open]:has(.skillShelf)>header>strong .counterOC{width:clamp(22px,10cqw,32px)}
+body:has(#device[open]) #journal[open]:has(.skillShelf)>header button.x{
+ left:0;right:auto;top:50%;transform:translateY(-50%);width:12.1cqw;height:12.1cqw;min-width:32px;min-height:32px;
+ padding:0;color:#e7f8ff;background:linear-gradient(#63b9ed26,#3070b20d);border:1px solid #96dcff47;border-radius:50%;
+ box-shadow:none;font:400 7cqw/1 system-ui;
+}
+body:has(#device[open]) #journal[open]:has(.skillShelf)>section{padding:1.3cqw 1.7cqw 3cqw}
+body:has(#device[open]) #journal[open]:has(.skillShelf) .skillShelf article,body:has(#device[open]) #journal[open]:has(.skillShelf) .skillShelf>div{
+ padding:4cqw;margin:0 0 3.8cqw;border-radius:4.9cqw;color:#edfaff;background:linear-gradient(125deg,#20639752,#081b3f45);
+ border:1px solid #96dcff47;box-shadow:inset 0 1px 0 #e4faff24,0 3px 12px #00132b22;text-shadow:0 1px 4px #031c42;
+}
+body:has(#device[open]) #journal[open]:has(.skillShelf) .skillShelf h3{font:650 clamp(12px,5.1cqw,20px)/1.45 system-ui;color:#edfaff}
+body:has(#device[open]) #journal[open]:has(.skillShelf) .skillShelf :is(p,small,summary){font-size:clamp(11px,4.4cqw,17px);color:#c8e0f4;line-height:1.6;text-shadow:0 1px 4px #031c42}
+body:has(#device[open]) #journal[open]:has(.skillShelf) .skillShelf button{font:500 clamp(11px,4.4cqw,16px)/1.35 system-ui;min-height:34px;border-radius:3.2cqw;background:linear-gradient(#63b9ed26,#3070b20d);border:1px solid #96dcff47;box-shadow:none;color:#edfaff}
+body:has(#device[open]) #journal[open]:has(.skillShelf) .skillShelf button.prime{color:#e0f4ff;border-color:#96dcff72;background:linear-gradient(#63b9ed42,#3070b22e)}
+body:has(#device[open]) #deepseaAlarmRing{position:fixed!important;inset:auto!important;left:calc(var(--jyClockX) + var(--jyClockW)*.08)!important;top:calc(var(--jyClockY) + var(--jyClockH)*.27)!important;width:calc(var(--jyClockW)*.84)!important;max-width:none!important;max-height:calc(var(--jyClockH)*.55)!important;overflow:auto!important;margin:0!important;padding:15px!important}
+body:has(#device[open]) #deepseaAlarmRing::backdrop{background:transparent!important;backdrop-filter:none!important}
+</style><style id="jyFishCalendarFit208">
+body:has(#fishCalendarHost[open]) #screen{background:#01040e!important}
+body:has(#fishCalendarHost[open]) #screen>:is(.brand,#apps,.tideStatus){visibility:hidden!important;pointer-events:none!important}
+body:has(#device[open]) #fishCalendarHost::backdrop{background:transparent!important;backdrop-filter:none!important}
+</style>
+<script id="jyFishCalendarFit208Logic">
+(()=>{function fit(){
+ if(!device.open)return;
+ const h=document.querySelector('#fishCalendarHost');if(!h)return;
+ const f=h.querySelector('iframe');if(!f)return;
+ const r=screenUI.getBoundingClientRect(),w=r.width*.95,hh=r.height*.915;
+ if(!w||!hh)return;
+ const virtual=Math.max(365,w),scale=w/virtual;
+ const put=(n,v)=>{for(const [k,x] of Object.entries(v))n.style.setProperty(k,x,'important')};
+ put(h,{position:'fixed',inset:'auto',left:(r.left+r.width*.025)+'px',top:(r.top+r.height*.04)+'px',width:w+'px',height:hh+'px','max-width':'none','max-height':'none',margin:'0',padding:'0','border-radius':'8%/5%',outline:'none','box-shadow':'none',background:'#01040e'});
+ put(f,{position:'absolute',inset:'0 auto auto 0',width:virtual+'px',height:(hh/scale)+'px','max-width':'none','max-height':'none',transform:'scale('+scale+')','transform-origin':'top left'});
+}
+new MutationObserver(fit).observe(document.body,{childList:true});
+new ResizeObserver(fit).observe(screenUI);
+new MutationObserver(fit).observe(screenUI,{attributes:true,attributeFilter:['style']});
+window.addEventListener('resize',fit,{passive:true});
+window.visualViewport?.addEventListener('resize',fit,{passive:true});
+})();
+</script><style id="jyClockFullWallpaper208">
+body:has(#moodClockHost[open]) #screen{background:#031028 url("assets/mood-clock/heart-background.jpg") center/cover no-repeat!important}
+</style><style id="jyNativeOriginalWall208">
+body:has(#moodClockHost[open]) #moodClockHost,body:has(#moodClockHost[open]) #moodClockHost>iframe{background:transparent!important}
+body:has(#fishCalendarHost[open]) #screen{background:radial-gradient(120% 90% at 50% -10%, #0b1d3f 0%, #050f24 38%, #01040e 100%)!important}
+</style>
+<script id="jyClockSingleBackground208">
+(()=>{function adapt(){
+ const f=document.querySelector('#moodClockHost iframe');
+ if(!f||f.dataset.jyOriginalWall)return;
+ f.dataset.jyOriginalWall='1';
+ function apply(){try{const d=f.contentDocument;if(!d?.querySelector('.mood-bg')||d.getElementById('jyOriginalWall'))return;const st=d.createElement('style');st.id='jyOriginalWall';st.textContent='html,body{background:transparent!important}.mood-bg{background-image:none!important}';d.head.append(st)}catch{}}
+ f.addEventListener('load',apply);apply();
+}
+new MutationObserver(adapt).observe(document.body,{childList:true});
+})();
+</script></body></html>

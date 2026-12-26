@@ -1,9 +1,9 @@
 {
-  "version": "v183-volume-layout",
+  "version": "v184-volume-chevron-cleanup",
   "files": {
     "index.html": {
-      "before": "fb6995ef6894db087d16d992a722e67293bb89ab1019a371c0a11f68fc7b1776",
-      "after": "50de6aa108095dc28af90535e2e9c9f3d744085138a72a0259f602bea3f5c780"
+      "before": "50de6aa108095dc28af90535e2e9c9f3d744085138a72a0259f602bea3f5c780",
+      "after": "88edac4da718d0c5213092377240617e60ab3fb341135ecd641c4cd7823db522"
     }
   }
 }

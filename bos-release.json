@@ -1,9 +1,9 @@
 {
-  "version": "v173-contact-concise",
+  "version": "v174-shared-contact-style",
   "files": {
     "index.html": {
-      "before": "f655312d9fcb0e705ef35db5021a671129f5c7a5409b74625ec66db0a04b187a",
-      "after": "43b937ff664672762e05239049761373ffaddbf4f5f7bbe818f0f8643298298f"
+      "before": "43b937ff664672762e05239049761373ffaddbf4f5f7bbe818f0f8643298298f",
+      "after": "9ae3d4ccf084db5c67203a91eeb7b24229855525a504ffafa0959ea893a00de7"
     }
   }
 }

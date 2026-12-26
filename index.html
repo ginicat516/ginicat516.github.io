@@ -744,7 +744,488 @@ document.getElementById('work').addEventListener('load',function(e){
  }catch(err){/* A cross-origin page cannot be styled; the host return button still works. */}
 },true);
 </script>
-<script src="assets/gallery/three.js"></script><script src="assets/places.js?v=44-memorial-credit-date"></script><script src="assets/renderer101.js"></script><script src="assets/common.js"></script><script src="assets/strata.js?v=1223-memorial"></script><script src="assets/town.js"></script><script src="assets/town-rebuild-v5.js?v=1222-crystal-noaxis"></script><script src="assets/floors.js?v=1223-memorial-rounded"></script><script src="assets/kun.js"></script><script src="assets/apps.js?v=138-companion"></script><script src="assets/phone.js?v=85"></script><script src="assets/tide.js"></script><script src="assets/motifs.js"></script><script src="assets/wash.js"></script><script src="assets/city.js?v=69-town"></script><script>(()=>{const originalFocus=focusFloor;focusFloor=function(i){const result=originalFocus.apply(this,arguments);if(!floors[i])document.querySelector('main>header h1').textContent='深海镜渊城';return result}})();</script><script src="assets/archive.js?v=118-video"></script><script src="assets/versions.js?v=81"></script><link rel="stylesheet" href="assets/culture.css?v=20261218-49"><link rel="stylesheet" href="assets/shell.css?v=42"><link rel="stylesheet" href="assets/ocean.css?v=64"><script src="assets/shell-core.js?v=132-restore-art-card"></script><link rel="stylesheet" href="assets/orbits.css?v=86"><script src="assets/mood-clock/data.js?v=124"></script><script src="assets/mood-clock/shared.js?v=124"></script><script src="assets/mood-clock/bridge.js?v=134-heart-up"></script><script src="assets/orbits.js?v=175-fairytale-phone"></script><link rel="stylesheet" href="assets/counter.css?v=92"><script src="assets/counter-v99.js?v=100"></script><script src="assets/theater-launch.js?v=10-dystopia"></script><style id="phone-fairytale-test">
+<script src="assets/gallery/three.js"></script><script src="assets/places.js?v=44-memorial-credit-date"></script><script src="assets/renderer101.js"></script><script src="assets/common.js"></script><script src="assets/strata.js?v=1223-memorial"></script><script src="assets/town.js"></script><script src="assets/town-rebuild-v5.js?v=1222-crystal-noaxis"></script><script src="assets/floors.js?v=1223-memorial-rounded"></script><script src="assets/kun.js"></script><script src="assets/apps.js?v=138-companion"></script><script src="assets/phone.js?v=85"></script><script>
+// Overview only. The two pick roots remain in transit order.
+function boneTransit(world){
+ const lift=group(world,6.28),stair=group(world),bone=0xe6deca,ink=0x657486
+ col(lift,0x79cbef,0,.45,0,.43,34.1,.43,16,.115)
+ for(let side of [-1,1]){
+   col(lift,bone,side*.48,.38,0,.053,34,.052,7)
+   col(lift,aqua,0,.38,side*.44,.016,34,.016,5)
+ }
+ floors.forEach((f,i)=>{
+   let y=level(i),len=6.28-f.r
+   box(lift,ink,-len/2,y,0,len,.1,.48)
+   col(lift,bone,0,y,0,.61,.128,.53,16)
+   ring(lift,aqua,.53,y+.08,.025)
+   for(let s of [-1,1]){
+     let x=s*.48
+     bar(lift,bone,V(x,y-.45,0),V(x,y+.06,0),.049,.149)
+     bar(lift,bone,V(x,y+.06,0),V(x,y+.42,0),.149,.05)
+     if(i%2===0)bar(lift,bone,V(x,y,0),V(x*1.72,y+.47,0),.099,.009)
+   }
+ })
+ for(let a=0;a<6;a++){
+   let x=.5*Math.cos(a*tau/6),z=.5*Math.sin(a*tau/6)
+   line(lift,bone,[V(x,17,z),V(x*.82,17.55,z*.82),V(0,17.93,0)],.045)
+ }
+ bake(lift)
+ const cab=group(lift)
+ col(cab,0x98e7fc,0,0,0,.405,1.22,.405,16,.46)
+ for(let s of [-1,1]){
+   col(cab,bone,0,s*.6,0,.433,.12,.433,16)
+   ring(cab,aqua,.413,s*.5,.043)
+ }
+ ball(cab,aqua,0,0,0,.215,.31,.215)
+ bake(cab)
+ const path=(j,r,h)=>V(Math.sin(j*.047-1)*r,level(7)+j*.09+h,Math.cos(j*.047-1)*r)
+ const treads=group(stair)
+ for(let j=0;j<160;j++){
+   let m=box(treads,0x629cbe,...path(j,5.98,0).toArray(),.235,.082,.71)
+   m.rotation.y=j*.047-1
+   box(treads,0xdfefff,...path(j+.32,5.98,.042).toArray(),.042,.018,.7).rotation.y=m.rotation.y
+ }
+ bake(treads);stair.remove(treads)
+ for(let j=2;j<160;j+=8){
+   for(let s of [-1,1]){
+     line(stair,bone,[path(j,5.98,-.24),path(j,5.98+s*.38,-.09),path(j+1,5.98+s*.49,.23),path(j+2,5.98+s*.36,.53)],.053)
+   }
+   bar(stair,ink,path(j,5.98,-.12),path(j,5.98,-.39),.131,.014)
+ }
+ for(let r of [5.62,6.34,5.98])line(stair,bone,Array.from({length:65},(_,i)=>path(i*2.5,r,r===5.98?-.16:.53)),r===5.98?.105:.033)
+ bake(stair);stair.add(treads)
+ lift.userData.tick=t=>{
+   cab.position.y=.76-16.2*Math.cos(.141*t)
+   const step=t*1.45%1
+   treads.rotation.y=.047*step;treads.position.y=.09*step
+ }
+ return [lift,stair]
+}
+let ocean
+function openOcean(world){
+ const sea=group(world),drift=group(sea),fringe=group(sea),sky=world.children.find(m=>m.isHemisphereLight),sun=world.children.find(m=>m.isDirectionalLight)
+ const dust=world.children.find(m=>m.isPoints),baseline=[sky,sun].map(l=>[l.color.clone(),l.intensity])
+ const hour=$('#hour'),weather=$('#weather'),motion=$('#motion')
+ hour.selectedIndex=Number(prefs.get('hour','0'));weather.selectedIndex=Number(prefs.get('weather','0'))
+ motion.checked=prefs.get('seaMotion','1')==='1'
+ const dustY=dust.geometry.attributes.position,seedY=dustY.array.slice()
+ let t=6,mode=0,flakes=[],bells=[]
+ for(let i of [1,2,4,6,8]){
+   let r=floors[i].r
+   col(fringe,0x80dcff,0,level(i)-.19,0,r+.015,.29,r+.045,56,.21)
+   ring(fringe,0x81c4de,r+.04,level(i)-.06,.028)
+ }
+ bake(fringe)
+ for(let [x,y,z,s] of [[-7.6,10,-3,.88],[7.8,4,-4,.63],[-7.2,-9,1,.54],[5,-18,-4,.52]]){
+   let b=group(drift,x,y,z);bells.push([b,y]);b.scale.setScalar(s)
+   mesh(b,new T.SphereGeometry(.87,14,6,0,tau,0,1.62),0xb0b9ff,0,0,0,.33).scale.y=.74
+   ring(b,0xa3b8ee,.86,0,.029)
+   for(let j=-2;j<=2;j++){
+     line(b,0x9cafe1,Array.from({length:7},(_,i)=>V(.3*j+.16*Math.sin(i+j),-.38*i*(1-.13*Math.abs(j)),.2*Math.cos(j+i))),.017)
+   }
+   bake(b)
+ }
+ for(let j=0;j<24;j++){
+   let x=(j%2?1:-1)*(6.8+Math.sin(j*3.7)*1.23),y=17-j*1.51,z=Math.sin(j*7)*4
+   if(j%3===0)mesh(drift,new T.OctahedronGeometry(.32),0x91cfff,x,y,z,.37).scale.y=2
+
+ }
+ const rain=group(sea)
+ for(let i=0;i<28;i++){
+   let m=ball(rain,0xabebff,0,0,0,.12,.12,.12,.35)
+   flakes.push(m)
+ }
+ const presets=[
+ ['#143461','#071535','#060e26',0xbaadff,0xffd394,1.14,1.63,0x343567],
+ ['#81d5f3','#267cab','#08284d',0xcbf6ff,0xfff6e2,1.65,2.12,0x7cc5db],
+ ['#da9cae','#64477d','#161b48',0xe3b3fa,0xffce8a,1.38,1.98,0x95668e]]
+ function apply(active){
+   sea.visible=active
+   if(!active){
+     world.fog=null;delete world.userData.water
+     ;[sky,sun].forEach((l,i)=>{l.color.copy(baseline[i][0]);l.intensity=baseline[i][1]})
+     return
+   }
+   let h=hour.selectedIndex,p=presets[h];mode=weather.selectedIndex
+   let [top,mid,base,a,b,int,key,fog]=p
+   let haze=[.08,.17,.105,.29][mode]
+   sky.color.setHex(a);sky.intensity=int+[0,.13,.08,.17][mode]
+   sun.color.setHex(b);sun.intensity=key*[1,.85,.94,.66][mode]
+   world.fog=new T.Fog(fog,52,52+18/haze)
+   world.userData.water={tone:[[.89,.87,1],[1,1.11,1.16],[1.09,.88,.94]][h],haze,tint:new T.Color(fog)}
+   for(let [k,v] of Object.entries({top,mid,base,veil:[.025,.11,.06,.24][mode]}))main.style.setProperty('--sea-'+k,v)
+   dustY.array.set(seedY);dustY.needsUpdate=true
+   dust.geometry.setDrawRange(0,[280,1450,380,110][mode])
+   dust.material.size=mode===1?3.1:1.5
+   dust.material.color.setHex(mode===1?0xffffff:0xa9eaff)
+   rain.visible=mode===2||mode===1
+   flakes.forEach((m,i)=>{
+     m.scale.setScalar(mode===1?.052:.07+i%5*.045)
+     m.material.opacity=mode===1?.8:.32
+     m.material.color.setHex(mode===1?0xffffff:0x90e8ff)
+   })
+   main.classList.toggle('still',!motion.checked)
+ }
+ for(let el of [hour,weather,motion])el.onchange=()=>{
+   prefs.set('hour',hour.selectedIndex);prefs.set('weather',weather.selectedIndex);prefs.set('seaMotion',motion.checked?'1':'0')
+   apply(true);stable=''
+ }
+ return {apply,tick(dt,spread){
+   if(motion.checked)t+=Math.min(dt,300)/1000
+   fringe.scale.x=fringe.scale.z=drift.scale.x=drift.scale.z=spread
+   bells.forEach(([m,y],j)=>{m.position.y=y+.52*Math.sin(t*.52+j);m.rotation.z=.15*Math.sin(t*.38+j)})
+   roads[0].userData.tick(t)
+   if(mode===1&&motion.checked){
+     for(let i=1;i<4350;i+=3)dustY.array[i]=32.5-((32.5-seedY[i]+t*(1+i%4*.17))%65)
+     dustY.needsUpdate=true
+   }
+   if(rain.visible)flakes.forEach((m,i)=>{
+     let y=(i*13.65+t*(1+i%4*.19))%46-23
+     m.position.set((Math.sin(i*42)*9+.45*Math.sin(i+t*.61))*spread,mode===1?-y:y,Math.cos(i*3)*7)
+   })
+ }}
+}
+
+</script><script src="assets/motifs.js"></script><script>
+
+// Soft ridged water, translucent blue on the outer rim and creamy pearl at 3F.
+// The UV flow runs downwards continuously; edges break into a fine mist.
+function waterfallMaterial(milk){
+ const mat=new T.ShaderMaterial({
+   uniforms:{uTime:{value:0},uMilk:{value:milk?1:0}},
+   vertexShader:`
+     varying vec2 waterUV;
+     void main(){waterUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+   `,
+   fragmentShader:`
+     varying vec2 waterUV;
+     uniform float uTime,uMilk;
+     void main(){
+       float x=waterUV.x,y=waterUV.y;
+       float sway=.027*sin(y*14.-uTime*2.)+.014*sin(y*32.-uTime*4.);
+       float edge=abs(2.*(x-.5-sway));
+       float rim=1.-smoothstep(.66,1.,edge);
+       float strand=.5+.5*sin(x*91.+2.*sin(y*17.-uTime*1.9)+.8*sin(y*43.-uTime*4.));
+       float run1=.5+.5*sin(y*41.-uTime*5.7+9.*x);
+       float run2=.5+.5*sin(y*73.-uTime*10.+7.*sin(x*25.));
+       float flowing=.35*run1+.17*run2+.48*pow(strand,3.);
+       float mist=1.-smoothstep(.72,1.,y);
+       float gleam=pow(strand,5.)*(.42+.58*run1);
+       vec3 blue=mix(vec3(.055,.25,.43),vec3(.52,.84,1.),.26+.64*flowing);
+       vec3 pearl=mix(vec3(.66,.76,.78),vec3(1.,.98,.88),.42+.58*flowing);
+       vec3 color=mix(blue,pearl,uMilk)+gleam*vec3(.08,.12,.14);
+       float alpha=rim*mist*mix(.56+.29*flowing,.78+.19*flowing,uMilk);
+       gl_FragColor=vec4(color,alpha);
+       #include <colorspace_fragment>
+     }
+   `,transparent:true,depthWrite:false,side:T.DoubleSide,opacity:milk?.92:.72
+ })
+ mat.color=new T.Color(milk?0xfff4df:0x91d9fa)
+ return mat
+}
+function waterfallSheet(root,material,w,h,phase){
+ const pos=[],uv=[],rgb=[],indices=[],nx=12,ny=26
+ for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+   const v=j/ny,u=i/nx,s=u-.5
+   const lip=Math.min(1,v/.16)
+   // Start on the upper shell, curl softly over its edge and drop under gravity.
+   const width=w*(.97+.16*Math.sin(v*2.8)-.57*Math.pow(v,5))
+   const curl=-.17+.37*Math.sin(lip*Math.PI/2)+.23*v
+   const ripples=(.035*Math.sin(u*27+v*8+phase)+.027*Math.cos(u*47-v*9))*Math.sin(v*2.7)
+   pos.push(s*width+.095*Math.sin(v*3.8+phase)*v,-h*v*v*.25-h*v*.75,curl+ripples-.07*(2*s)**2)
+   uv.push(u,v)
+   const stripe=.5+.5*Math.sin(u*94+2*Math.sin(v*17)+phase)
+   const tint=material.color.clone().multiplyScalar((.74+.26*stripe)*(1-.24*Math.pow(v,5))*(.82+.18*Math.sin(u*Math.PI)))
+   rgb.push(...tint.toArray())
+   if(i&&j){let k=j*(nx+1)+i;indices.push(k-nx-2,k,k-nx-1,k-nx-2,k-1,k)}
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geo.setIndex(indices)
+ geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals()
+ const curtain=new T.Mesh(geo,material);curtain.name='连续水帘';curtain.renderOrder=1
+ root.add(curtain)
+ // An inner ridge keeps the waterfall legible at a glancing orbit angle.
+ const core=curtain.clone();core.name='水帘折光';core.scale.x=.56;core.rotation.y=.47;core.position.z=.015;root.add(core)
+}
+
+function seaScroll(world){
+ if(!originalArt)addMiniatures(floors)
+ // Continuous sheets of flowing water follow the crystal rims.
+ // Each fall uses one curved subdivided curtain and one shared shader; no textures.
+ const air=group(world);air.name='城外瀑布'
+ const blueFall=waterfallMaterial(false),milkFall=waterfallMaterial(true)
+ const motion=$('#motion')
+ for(const [i,angle,w,h] of [[0,-.9,.78,2.65],[1,1.24,.64,2.5],[2,-.79,1.04,2.55],[4,-1.23,.81,2.7],[5,.66,.76,2.62],[7,-.53,.88,2.7],[8,1.13,.68,2.65],[9,.3,.66,1.75]]){
+   const f=floors[i],r=f.r
+   const p=group(i===2?f.group:air,Math.sin(angle)*r,i===2?-.03:level(i)-.03,Math.cos(angle)*r)
+   p.rotation.y=angle;p.name=i===2?'牛奶瀑布':'晶沿瀑布'
+   if(i===2)f.milkFall=p
+   waterfallSheet(p,i===2?milkFall:blueFall,w,h,angle)
+ }
+ let fallTime=0,lastFall=performance.now()
+ let reach=1,previous=1
+ return (near,k,spread)=>{
+   if(!originalArt){
+     for(const i of [2,3])floors[i].detailOnly.visible=near&&current===i
+     // Keep the 3F roofline beneath 2F in the stack. Unfold only in its own view.
+     const skyline=floors[2].crescent
+     skyline.scale.y+=((near&&current===2?.87:.61)-skyline.scale.y)*k
+     floors[2].skyDining.scale.y=skyline.scale.y
+     const eye=floors[7].eye, lift=near&&current===7?1:0
+     eye.position.y+=(1.15*lift-eye.position.y)*k
+     eye.position.z+=(-1.46*lift-eye.position.z)*k
+   }
+   if(near)reach=Math.min(reach,previous)
+   reach+=((near?0:1)-reach)*k
+   if(near&&reach<.014)reach=0
+   const distance=T.MathUtils.smoothstep(height/Math.max(48,21/(innerWidth/innerHeight)),.31,.99)
+   const amount=Math.round(32*Math.min(reach,near?1:distance))/32
+   if(!near)previous=amount
+   air.visible=!near&&amount>0
+   air.scale.x=air.scale.z=spread
+   const now=performance.now()
+   if(motion.checked)fallTime+=Math.min(.12,(now-lastFall)/1000)
+   lastFall=now;blueFall.uniforms.uTime.value=milkFall.uniforms.uTime.value=fallTime
+   if(floors[2].milkFall)floors[2].milkFall.visible=!near||current===2
+   const water=world.userData.water
+   if(world.fog&&water){
+     const veil=water.haze*(.16+.84*amount)
+     world.fog.far=52+18/veil
+     water.depthVeil=veil
+   }
+ }
+}
+
+// A small linear panorama. Long skylights and narrow surface breaks, not an edge glow.
+const lagoonEnv=(()=>{
+ const w=256,h=128,data=new Uint8Array(w*h*4)
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+   const u=i/w*tau,v=j/h
+   const arch=.52+.14*Math.sin(3*u)+.052*Math.cos(7*u)
+   const beam=Math.pow(Math.max(0,Math.cos(5*u+v*2)),24)
+   const a=Math.min(1,.028+.24*v*v+.87*Math.exp(-((v-arch)**2)*1050)+
+     .56*beam+.77*Math.exp(-((v-.905)**2)*680)*(.5+.5*Math.cos(u*4)))
+   data.set([a*(158+92*a),a*(210+44*a),a*255,255],4*(j*w+i))
+ }
+ const tex=new T.DataTexture(data,w,h)
+ tex.mapping=T.EquirectangularReflectionMapping;tex.needsUpdate=true
+ return tex
+})()
+function cutGlass(opacity,roughness,glow){
+ const material=new T.MeshPhysicalMaterial({
+   vertexColors:true,envMap:lagoonEnv,envMapIntensity:1.25,
+   roughness,metalness:.12,ior:1.51,clearcoat:.93,clearcoatRoughness:.085,
+   transparent:true,opacity,depthWrite:false,emissive:glow,
+   side:T.FrontSide
+ })
+ // Thin glass: transmit the underwater background through the facets without
+ // capturing another full scene on phones. Reflection grows at grazing angles.
+ material.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec3 crystalPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncrystalPoint=position;')
+   shader.fragmentShader='varying vec3 crystalPoint;\n'+shader.fragmentShader
+   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+    vec3 sight = isOrthographic ? vec3(0.,0.,1.) : normalize(vViewPosition);
+    float rimPow = pow(clamp(1.0-abs(dot(normal,sight)),0.,1.), 3.);
+    vec3 flashDir = inverseTransformDirection(reflect(-sight, normal), viewMatrix);
+    #ifdef ENVMAP_TYPE_CUBE_UV
+      vec3 through = inverseTransformDirection(refract(-sight,normal,.665),viewMatrix);
+      vec3 transmitted = textureCubeUV(envMap,through,.13).rgb;
+      outgoingLight += transmitted*(.095+diffuseColor.rgb*.36);
+    #endif
+    float caustic = .5+.5*cos(17.*flashDir.x+6.*flashDir.z+3.*flashDir.y);
+    float wave=pow(caustic,14.)*(.15+.85*abs(flashDir.y));
+    outgoingLight += vec3(.62,.88,1.)*(wave*.54+.045*rimPow);
+    outgoingLight += diffuseColor.rgb*.26;
+    if(crystalPoint.y<.04){
+      vec2 sheet=crystalPoint.xz;
+      float breakLine=sin(dot(sheet,vec2(1.3,.83))+2.9*flashDir.z+.28*sin(sheet.y*3.));
+      float ink=pow(.5+.5*breakLine,9.);
+      outgoingLight *= .74+.24*ink;
+      outgoingLight += vec3(.45,.84,1.)*(.105*ink+pow(ink,8.)*.23);
+      outgoingLight += vec3(.39,.74,1.)*pow(caustic,6.)*.26*(1.-abs(normal.y));
+    }
+    diffuseColor.a = min(.97,diffuseColor.a + .18*rimPow + .27*length(reflectedLight.indirectSpecular));
+    #include <opaque_fragment>
+   `)
+ }
+ material.userData.cut=true
+ return material
+}
+const glaze=cutGlass(.59,.14,0x010305)
+function jewelBase(root,details,f,tint){
+ const body=f.plinth=group(root),r=f.r
+ // Keep the original shaft, not the opaque drum that used to fill the glass.
+ for(let m of details.children.slice()){
+   if(m.position.y< -1)continue
+   else details.remove(m)
+ }
+ const base=new T.Color(tint)
+ col(body,base.clone().multiplyScalar(.74).getHex(),0,-.286,0,r*.57,.31,r*.77,40)
+ bake(body)
+ const pos=[],rgb=[],n=36
+ const profile=[[0,-.65],[r*.72,-.64],[r-.215,-.575],[r-.019,-.465],[r+.008,-.148],[r-.235,.022],[r*.72,.027],[0,.027]]
+ const iceTint=new T.Color(0xb4eeff)
+ function point(k,j){
+   const [d,y]=profile[k],a=tau*(j+(k%2)*.5)/n
+   return [d*Math.sin(a),y,d*Math.cos(a)]
+ }
+ for(let k=0;k<profile.length-1;k++)for(let j=0;j<n;j++){
+   const l=k%2?-1:1
+   for(let t=0;t<2;t++){
+     if(k===0&&!t||k===6&&t)continue
+     let tri=[[k,j],[k+1,j],[k+t,j+(t?-l:l)]]
+     if((t?-l:l)>0)tri.reverse()
+     let gleam=.5+.5*Math.cos(2.4*j+3*t+k)
+     for(let [row,q] of tri){
+       pos.push(...point(row,q))
+       const factor=[.45,.8,.9,1.3,1.65,1.4,1.23,.91][row]
+       rgb.push(...base.clone().multiplyScalar(factor)
+         .lerp(iceTint,(.012+.42*gleam**4)*[0,.12,.47,.62,1,.41,.09,0][row]).toArray())
+     }
+   }
+ }
+ let geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+ geo.computeVertexNormals()
+ const face=mesh(body,geo,glaze,0,0,0)
+ face.renderOrder=1
+}
+
+const lapisGlass=cutGlass(.78,.105,0x043470)
+function sapphire(p,r=1.581,y=2.22){
+ const geo=new T.SphereGeometry(r,40,14,0,tau,0,Math.PI/2),pos=geo.attributes.position,colors=[]
+ for(let j=0;j<pos.count;j++){
+   const h=pos.getY(j)/r
+   colors.push(...new T.Color(0x096aff).lerp(new T.Color(0x75e5ff),h*h*.89).toArray())
+ }
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ mesh(p,geo,lapisGlass,0,y,0).renderOrder=2
+}
+
+</script><script>
+let scrollLight,cityFrame
+function pauseDiary(paused){
+ if(!renderer)return
+ cancelAnimationFrame(cityFrame)
+ if(!paused)cityFrame=requestAnimationFrame(loop)
+}
+let stable="",scene,cam,renderer,kun,roads,ray=new T.Raycaster(),current=-1,az=0,elev=.19,scale=1,last=0,time=0,look=V(),height=48,targets=[],pins=[],eco=prefs.get('eco')==='1'
+const stage=$('#stage'),menu=$('aside')
+function setEco(n){eco=n==='1';prefs.set('eco',n);resize();card.close()}
+function start(){
+ $('#intro').hidden=true;main.hidden=false
+ if(renderer){resize();focusFloor(-1);return}
+ try{renderer=engine()}catch{intro();info('地图加载中断','可重新下潜，或先浏览城市图鉴。',[['查看图鉴',()=>{card.close();atlas.showModal()}]]);return}
+ stage.append(renderer.domElement);scene=new T.Scene();cam=new T.OrthographicCamera(-1,1,1,-1,.1,200);lights(scene)
+ floors.forEach((f,i)=>makeFloor(scene,f,i));roads=boneTransit(scene);kun=makeKun(scene);kun.swarm=plankton(scene)
+ let points=new T.BufferGeometry(),v=[]
+ for(let j=0;j<2200;j++)v.push(Math.random()*100-50,Math.random()*65-32,Math.random()*90-45)
+ points.setAttribute('position',new T.Float32BufferAttribute(v,3));scene.add(new T.Points(points,new T.PointsMaterial({color:0x89eaff,size:1.6,transparent:true,opacity:.74})))
+ ocean=openOcean(scene);scrollLight=seaScroll(scene);resize();focusFloor(-1);cityFrame=requestAnimationFrame(loop)
+}
+function resize(){stable="";if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio,eco?1:1.65));renderer.setSize(innerWidth,innerHeight)}renderPhone()}
+window.addEventListener('resize',resize)
+function pin(node,name,action,dy,fallback){
+ let b=button(name,action,$('#marks'));pins.push({node,b,dy,fallback})
+}
+function focusFloor(i){
+ stable="";current=i;let f=floors[i];window.switchTownDetail?.(floors[3],i===3);main.classList.toggle('near',!!f);menu.replaceChildren();$('#marks').replaceChildren();pins=[];scale=1;az=0;elev=i===3?.62:f&&!originalArt?[.48,.57,.51,.62,.56,.51,.58,.61,.53,.32][i]:f?.39:.16;
+ ocean.apply(!f)
+ main.classList.toggle('nightfall',!originalArt&&!!f&&i!==3)
+ main.style.setProperty('--horizon',tones[i]||tones[0]);main.classList.toggle('town',i===3);scene.children.forEach(o=>{if(o.isPoints)o.visible=i===-1||originalArt&&i!==3})
+ $('h1').textContent=f?f.id+'F · '+f.name:'镜渊城地图'
+ $('header small')?.remove()
+ if(i===1)$('h1').insertAdjacentHTML('afterend','<small>公司均为文学设定</small>')
+ if(f){
+ button('返回总地图',()=>focusFloor(-1),menu)
+ if(review.levels.includes(f.id))button('预览 · 身份审核',()=>launch(floors[3].places[4]),menu)
+ if(i===2&&f.milkFall){
+  const open=()=>info('牛奶瀑布','海象庭院 · 珍珠白的水帘从庭院外沿缓缓流下。',[]),fallback=button('牛奶瀑布',open,menu)
+  pin(f.milkFall,'牛奶瀑布',open,.12,fallback)
+ }
+ for(let p of f.places){
+  const open=()=>launch(p),fallback=button(p.name,open,menu)
+  pin(p.node,p.name.split('（')[0],open,p.pin??(i===9?3.54:2.45),fallback)
+ }
+ }else{
+ floors.forEach((s,n)=>{let b=button(s.name,()=>focusFloor(n),menu);b.insertAdjacentHTML('afterbegin','<span>'+s.id+'F</span>')})
+ }
+ transit.forEach(a=>button(a.name,()=>launch(a),menu))
+}
+function zoom(f){scale=Math.min(4,Math.max(.66,scale*f))}
+function viewHeight(r){if(!originalArt&&current>=0&&current!==3){
+ let diameter=floors[current].r*2+1.8
+ return Math.max(9.6,diameter*(r<=1?1:1.39)/r)
+ }
+ return current===3?Math.max(9.6,(r<=1?11.85:15.8)/r):Math.max(12,(r<=1?14:22)/r)}
+function loop(now){
+ cityFrame=requestAnimationFrame(loop)
+ let dt=now-last;if(main.hidden||work.open||device.open||card.open||atlas.open||document.hidden||dt<(renderer.cpu?(eco?230:110):eco?53:31))return
+ let state=[current,az,elev,scale,innerWidth,innerHeight,eco].join(':')
+ if(current>=0&&!(current===2&&$('#motion').checked)&&stable===state&&Math.abs(look.y-level(current)-.91)<.003&&Math.abs(height-(viewHeight(innerWidth/innerHeight)/scale))<.003)return
+ stable=state
+ last=now;time+=Math.min(dt,70)/1000;let k=1-Math.exp(-Math.min(dt,70)/195),f=floors[current],ratio=innerWidth/innerHeight,portrait=ratio<=1
+ let spread=1+(f?0:Math.min(.79,Math.max(0,(ratio-.64)*1.18)))
+ for(let l of [...floors.map(o=>o.group),...roads]){l.scale.x=l.scale.z=spread}
+ roads[0].position.x=6.28*spread
+ kun.g.scale.setScalar(portrait?1:1.42)
+ let h=(f?viewHeight(ratio):Math.max(48,21/ratio))/scale
+ height+=(h-height)*k
+ let m=height*ratio/2,shift=portrait&&f?0:m*(portrait?.31:.24),vertical=f&&portrait?height*(current===3?.145:.113):0
+ Object.assign(cam,{left:-m+shift,right:m+shift,top:height/2-vertical,bottom:-height/2-vertical});cam.updateProjectionMatrix()
+ look.lerp(V(0,f?level(current)+.91:1,0),k)
+ cam.position.copy(look).add(V(Math.sin(az)*Math.cos(elev),Math.sin(elev),Math.cos(az)*Math.cos(elev)).multiplyScalar(70));cam.lookAt(look);cam.updateMatrixWorld()
+ for(let l of floors){let visible=!f||f===l
+ l.group.scale.y+=((visible?1:.001)-l.group.scale.y)*k;l.group.visible=l.group.scale.y>.05}
+ roads.forEach(s=>s.visible=!f)
+ kun.swarm.visible=!portrait&&!f;kun.swarm.position.y=Math.sin(time*.55)*.63;kun.move(time);kun.g.visible=!f;kun.g.position.x*=portrait?.66:1.38
+ if(!f)ocean.tick(dt,spread)
+ scrollLight(!!f,k,spread)
+ renderer.render(scene,cam)
+ let occupied=[]
+ for(let {node,b,dy,fallback} of pins){
+ let a=node.getWorldPosition(V());a.y+=dy;a.project(cam)
+ let x=innerWidth*(1+a.x)/2,y=innerHeight*(1-a.y)/2,w=b.offsetWidth
+ let clash=occupied.some(o=>Math.abs(o.x-x)<(w+o.w)/2+4&&Math.abs(o.y-y)<36)
+ b.hidden=false;b.style.visibility=clash||x<w/2||x>innerWidth-w/2||y<85||y>innerHeight*(portrait?.58:.86)||(!portrait&&x+w/2>menu.getBoundingClientRect().left)?'hidden':'visible'
+ if(b.style.visibility==='visible')occupied.push({x,y,w})
+ b.style.left=x+'px';b.style.top=y+'px'
+ fallback.hidden=b.style.visibility==='visible'&&document.elementFromPoint(x,y-b.offsetHeight/2)===b
+ }
+}
+function pick(e){
+ ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),cam)
+ const hit=o=>ray.intersectObject(o,true).length
+ if(current<0){
+ if(hit(kun.body))return talk()
+ let r=roads.findIndex(hit);if(r>=0)return launch(transit[r])
+ let obj=ray.intersectObjects(floors.map(f=>f.group),true)[0]?.object
+ if(obj){while(obj.parent!==scene)obj=obj.parent;focusFloor(floors.findIndex(f=>f.group===obj))}
+ }else{
+ if(current===3&&window.pickTownPiano?.(ray,floors[3],()=>{stable='' }))return
+ const list=floors[current].places
+ let obj=ray.intersectObjects(list.map(p=>p.node),true)[0]?.object
+ if(obj){while(obj.parent!==floors[current].group)obj=obj.parent;let p=list.find(p=>p.node===obj);if(p)launch(p)}
+ }
+}
+const touches=new Map();let moved=false,dist
+const distance=()=>{let [a,b]=touches.values();return Math.hypot(a.x-b.x,a.y-b.y)}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);touches.set(e.pointerId,e);moved=touches.size>1;if(moved)dist=distance()}
+stage.onpointermove=e=>{
+ let p=touches.get(e.pointerId);if(!p)return
+ let x=e.x-p.x,y=e.y-p.y;if(!moved&&Math.hypot(x,y)<5)return
+ moved=true;touches.set(e.pointerId,e)
+ if(touches.size>1){let d=distance();zoom(d/Math.max(1,dist));dist=d}
+ else {az-=x*.009;elev=Math.min(current<0?.44:1.26,Math.max(.04,elev+y*.005))}
+}
+stage.onpointerup=e=>{touches.delete(e.pointerId);if(!moved)pick(e)}
+stage.onpointercancel=e=>{touches.delete(e.pointerId);moved=true}
+stage.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.001))}
+
+</script><script>(()=>{const originalFocus=focusFloor;focusFloor=function(i){const result=originalFocus.apply(this,arguments);if(!floors[i])document.querySelector('main>header h1').textContent='深海镜渊城';return result}})();</script><script src="assets/archive.js?v=118-video"></script><script src="assets/versions.js?v=81"></script><link rel="stylesheet" href="assets/culture.css?v=20261218-49"><link rel="stylesheet" href="assets/shell.css?v=42"><link rel="stylesheet" href="assets/ocean.css?v=64"><script src="assets/shell-core.js?v=132-restore-art-card"></script><link rel="stylesheet" href="assets/orbits.css?v=86"><script src="assets/mood-clock/data.js?v=124"></script><script src="assets/mood-clock/shared.js?v=124"></script><script src="assets/mood-clock/bridge.js?v=134-heart-up"></script><script src="assets/orbits.js?v=175-fairytale-phone"></script><link rel="stylesheet" href="assets/counter.css?v=92"><script src="assets/counter-v99.js?v=100"></script><script src="assets/theater-launch.js?v=10-dystopia"></script><style id="phone-fairytale-test">
 #jyPhoneGlassOverlay{position:absolute;pointer-events:none;z-index:3;transform-origin:center;overflow:visible}
 #jyPhoneSideControls{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:visible}
 #jyPhoneSideControls .jySideKey{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);padding:0;margin:0;border:0;outline:none;background:transparent;box-shadow:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}

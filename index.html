@@ -1036,7 +1036,29 @@ function aqueduct(world){
    if(i===0){
     // Keep the authored scales. Put entire landmarks on opposite banks, not on the riverbed.
     if(p.node===f.places.find(v=>v.id==='bonehall')?.node){
-     p.node.position.copy(toWorld(.42,.06,-1.60));p.node.rotation.y=.91;
+     // Face the existing little bridge. Maintain the original hall dimensions;
+     // a slightly shorter entrance stair fits wholly on the dry bank.
+     const hu=.42,hv=-1.76,bu=-.95,bv=river.center(bu)
+     p.node.position.copy(toWorld(hu,.06,hv))
+     p.node.rotation.y=angle+Math.atan2(bu-hu,bv-hv)
+     let moved=0
+     for(const m of p.node.children){
+      if(!m.isMesh)continue
+      const geo=m.geometry,attr=geo.attributes.position
+      for(let k=0;k<attr.count;k++){
+       const x=attr.getX(k),y=attr.getY(k),z=attr.getZ(k)
+       if(Math.abs(Math.abs(x)-.705)>1e-4)continue
+       for(let j=0;j<5;j++){
+        const sy=.078+j*.077,sz=2.59-j*.21
+        if(Math.abs(Math.abs(y-sy)-.0435)<1e-4&&Math.abs(Math.abs(z-sz)-.12)<1e-4){
+         attr.setZ(k,1.63+(z-1.63)*(2.01-1.63)/(2.71-1.63));moved++;break
+        }
+       }
+      }
+      attr.needsUpdate=true;geo.computeBoundingBox();geo.computeBoundingSphere()
+     }
+     p.node.userData.entranceStairVertices=moved
+     p.node.userData.doorFacesBridge=true;
     }else if(p.node===f.places.find(v=>v.id==='council')?.node){
      p.node.position.copy(toWorld(-1.65,.06,2.32));
     }
@@ -1060,6 +1082,22 @@ function aqueduct(world){
    let old=node.position.clone(),pos=toWorld(best.x,old.y,best.z)
    node.position.copy(pos);node.scale.x*=best.scale;node.scale.z*=best.scale;node.scale.y*=Math.max(.75,best.scale)
    if(i===2&&f.detailOnly)for(let clone of f.detailOnly.children){if(clone.position.distanceTo(old)<.07){clone.position.copy(pos);clone.scale.multiplyScalar(best.scale)}}
+  }
+  if(i===0){
+   // Authored 1F pavement and six retained pillars. Recreate the same
+   // original proportions/materials in a graceful colonnade behind the river.
+   const oldGround=root.children[0]
+   oldGround.clear()
+   for(let j=0;j<8;j++)box(oldGround,0x716777,0,.05,j*.39-.3,1.32,.022,.37)
+   bake(oldGround)
+   const pillars=group(root);pillars.name='深压厅 · 河后柱廊';pillars.userData.positions=[]
+   for(let j=0;j<6;j++){
+    const az=3.36+(4.24-3.36)*j/5,u=3.47*Math.cos(az),v=3.47*Math.sin(az),p=toWorld(u,0,v)
+    col(pillars,0x233044,p.x,.71,p.z,.113,1.42,.093,8)
+    col(pillars,0x9d9291,p.x,1.43,p.z,.16,.11)
+    pillars.userData.positions.push({u,v,x:p.x,z:p.z})
+   }
+   bake(pillars)
   }
   root.updateWorldMatrix(true,true)
   for(let o of root.children){

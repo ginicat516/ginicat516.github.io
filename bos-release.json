@@ -1,9 +1,9 @@
 {
-  "version": "v193-first-floor-river-between-landmarks",
+  "version": "v194-hall-door-to-bridge-six-rear-pillars",
   "files": {
     "index.html": {
-      "before": "b8a53e055fb9f59cf452c06dc1d03112cfbc1f4681bc6c96682c46bf208d5b4a",
-      "after": "4dd4af7571f336f619a00ed57603b8d545a0d9769dec060e2ad841e9b373d8c6"
+      "before": "4dd4af7571f336f619a00ed57603b8d545a0d9769dec060e2ad841e9b373d8c6",
+      "after": "09648e5f28b8d275e87b208bf87e4dbb5b0999f6bcfed98aa7a57528b74efad2"
     }
   }
 }

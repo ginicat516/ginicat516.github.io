@@ -1885,10 +1885,31 @@ openFishCalendar=function(){
   try{
    const d=frame.contentDocument;if(!d?.head)return;
    let style=d.getElementById('jyFishInput209');
-   if(!style){style=d.createElement('style');style.id='jyFishInput209';d.head.append(style)}
+   if(!style){
+    style=d.createElement('style');style.id='jyFishInput209';d.head.append(style);
+    let last=null;
+    d.addEventListener('touchstart',e=>{const t=e.touches[0];last=e.touches.length===1?{x:t.clientX,y:t.clientY}:null},{passive:true});
+    d.addEventListener('touchmove',e=>{
+      if(!last||e.touches.length!==1)return;
+      const t=e.touches[0],dy=t.clientY-last.y,dx=t.clientX-last.x;last={x:t.clientX,y:t.clientY};
+      if(dy<=0||Math.abs(dx)>Math.abs(dy))return;
+      // Pulling down at the very top of the active scrolling area should not
+      // pull the document (or parent phone) beyond its edge. Ordinary scroll
+      // and independent scrolling inside a day/todo detail keep working.
+      let node=e.target?.nodeType===1?e.target:e.target?.parentElement;
+      let scrollBox=null;
+      for(let el=node;el&&el!==d.body&&el!==d.documentElement;el=el.parentElement){
+       const overflow=d.defaultView.getComputedStyle(el).overflowY;
+       if(/auto|scroll|overlay/.test(overflow)&&el.scrollHeight>el.clientHeight+1){scrollBox=el;break}
+      }
+      if(!scrollBox)scrollBox=d.scrollingElement||d.documentElement;
+      if(scrollBox.scrollTop<=1&&e.cancelable)e.preventDefault();
+    },{passive:false});
+    for(const type of ['touchend','touchcancel'])d.addEventListener(type,()=>{last=null},{passive:true});
+   }
    // iOS auto-zoom on small form controls is avoided without disabling user zoom.
    const min=Math.max(16,Math.ceil(16/scale));
-   style.textContent='input:not([type]),input:is([type=text],[type=search],[type=email],[type=url],[type=tel],[type=password]),textarea,select,[contenteditable=true]{font-size:max(1em,'+min+'px)!important;scroll-margin-block:16px;min-width:0!important;max-width:100%!important}.modal-card button[aria-label=关闭]{z-index:2;pointer-events:auto}';
+   style.textContent='input:not([type]),input:is([type=text],[type=search],[type=email],[type=url],[type=tel],[type=password]),textarea,select,[contenteditable=true]{font-size:max(1em,'+min+'px)!important;scroll-margin-block:16px;min-width:0!important;max-width:100%!important}.modal-card button[aria-label=关闭]{z-index:2;pointer-events:auto}html,body{overscroll-behavior-y:none!important} .modal-card{overscroll-behavior-y:contain!important}';
   }catch{}
  }
  function fit(){
@@ -3400,5 +3421,62 @@ body:has(#fishCalendarHost[open]) #screen{background:radial-gradient(120% 90% at
  f.addEventListener('load',apply);apply();
 }
 new MutationObserver(adapt).observe(document.body,{childList:true});
+})();
+</script><style id="jyMusicInside210">
+#screen:has(>#seaMusic[open]){background:linear-gradient(125deg,#e3f5ff,#f5ebf4 57%,#dcecff)!important}
+#screen:has(>#seaMusic[open])>:is(.brand,#apps,.tideStatus){visibility:hidden!important;pointer-events:none!important}
+#screen>#seaMusic[open]{
+ position:absolute!important;inset:4% 2.5% 4.5%!important;width:auto!important;height:auto!important;
+ max-width:none!important;max-height:none!important;z-index:6;display:block;padding:10px 10px 13px;
+ margin:0;border:0;border-radius:8%/5%;outline:none;box-shadow:none;background:transparent;backdrop-filter:none;
+ overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color:#203650;text-align:center;
+ font:14px/1.45 system-ui,sans-serif
+}
+#screen>#seaMusic[open]>.row:first-child{position:sticky;top:0;z-index:5;padding:5px 0 8px;background:linear-gradient(125deg,#e3f5fff2,#f5ebf4f7);border-bottom:1px solid #c1d7ed55}
+#screen>#seaMusic #musicHeading{font-size:16px!important;letter-spacing:.06em!important}
+#screen>#seaMusic .badge{width:34px;height:34px;flex:none;border-radius:11px}
+#screen>#seaMusic .disc{width:34px;height:34px;flex:none}
+#screen>#seaMusic .deck{margin:10px 0 8px;padding:9px;border-radius:17px}
+#screen>#seaMusic button,#screen>#seaMusic a{font-size:12px;padding:7px 9px}
+#screen>#seaMusic .round{width:29px;height:29px;padding:0}
+#screen>#seaMusic #listenToggle{width:33px;height:33px}
+#screen>#seaMusic .deck svg{width:16px;height:16px}
+#screen>#seaMusic #repeatOne{font-size:11px;padding:5px 7px}
+#screen>#seaMusic small{font-size:11px}
+#screen>#seaMusic #listTitle{gap:5px;margin:10px 0 5px}
+#screen>#seaMusic select,#screen>#seaMusic input[type=text]{font-size:16px;min-width:0}
+#screen>#seaMusic select{padding:5px;max-width:100%}
+#screen>#seaMusic #addMusic{font-size:12px;padding:9px}
+#screen>#seaMusic #songList,#screen>#seaMusic #mixRows{max-height:28cqw;overflow-y:auto;overscroll-behavior:contain}
+#screen>#seaMusic #addBox,#screen>#seaMusic #songEdit{margin-top:10px}
+#screen>#seaMusic #netAdd{flex-wrap:wrap}
+#screen>#seaMusic #netAdd input{flex:1 1 100%;width:100%;margin:8px 0 0}
+#screen>#seaMusic .songInput input{min-width:0}
+#screen>#seaMusic .songRow{padding:4px 2px}
+#screen>#seaMusic .songPlay{grid-template-columns:37px minmax(0,1fr) 12px;gap:4px}
+#screen>#seaMusic .sourceTag{font-size:10px}
+#screen.jyScreenLocked>#seaMusic{visibility:hidden!important}
+</style>
+<script id="jyMusicInside210Logic">
+(()=>{const panel=document.querySelector('#seaMusic'),screen=document.querySelector('#screen');
+ if(!panel||!screen)return;
+ const original=panel.showModal.bind(panel),openInline=panel.show.bind(panel),home=[...screen.querySelectorAll(':scope>.brand,:scope>#apps,:scope>.tideStatus')];
+ let prior=null,inside=false;
+ function move(parent){if(panel.parentElement===parent)return;
+  // Preserve the same player DOM, audio node, handlers, and local database.
+  if(typeof parent.moveBefore==='function'&&panel.isConnected){try{parent.moveBefore(panel,null);return}catch{}}
+  parent.append(panel);
+ }
+ panel.showModal=function(){
+  if(panel.open)return;
+  if(device.open){
+   move(screen);inside=true;prior=home.map(x=>x.hasAttribute('inert'));home.forEach(x=>x.setAttribute('inert',''));
+   openInline();panel.scrollTop=0;
+  }else{move(document.body);inside=false;original()}
+ };
+ panel.addEventListener('close',()=>{
+   if(inside&&prior){home.forEach((x,i)=>{if(!prior[i])x.removeAttribute('inert')});prior=null}
+ });
+ device.addEventListener('close',()=>{if(inside&&panel.open)panel.close()});
 })();
 </script></body></html>

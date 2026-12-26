@@ -888,7 +888,261 @@ function openOcean(world){
  }}
 }
 
-</script><script src="assets/motifs.js"></script><script>
+</script><script>
+// V1.9 · 潮间藏品. Static local-space pieces, separate from destination nodes.
+// Bake only the new meshes per floor. No additional animation or texture passes.
+function addMiniatures(floors){
+ const bone=0xfff1cf,brass=0xe4a445,ink=0x152341,pearl=0xf3faff
+ const gleam=lit(0xffdf92),blueLight=lit(0x7de7ff)
+ const enamel=new T.MeshStandardMaterial({vertexColors:true,envMap:lagoonEnv,
+   envMapIntensity:.68,metalness:.16,roughness:.27})
+ const tinted=new T.MeshStandardMaterial({vertexColors:true,envMap:lagoonEnv,
+   envMapIntensity:.86,metalness:.13,roughness:.16,transparent:true,opacity:.55,depthWrite:false})
+ const unit=new T.SphereGeometry(1,14,10),bead=new T.SphereGeometry(1,7,5)
+ function drop(p,c,x,y,z,w,h=w,d=w){
+   const o=mesh(p,Math.max(w,h,d)>.21?unit:bead,c,x,y,z)
+   o.scale.set(w,h,d);return o
+ }
+ // A taper along a space curve: ribs, antlers, whiskers and flippers.
+ function sweep(p,c,points,r,end=.003,flat=1){
+   const path=new T.CatmullRomCurve3(points.map(v=>V(...v)))
+   const n=points.length*2,geo=new T.TubeGeometry(path,n,1,7,false)
+   const pos=geo.attributes.position
+   for(let j=0;j<=n;j++){
+     const u=j/n,base=path.getPointAt(u),width=T.MathUtils.lerp(r,end,u)
+     for(let i=j*8;i<j*8+8;i++){
+       const v=V().fromBufferAttribute(pos,i).sub(base).multiplyScalar(width)
+       v.y*=flat;v.add(base);pos.setXYZ(i,v.x,v.y,v.z)
+     }
+   }
+   geo.computeVertexNormals()
+   return mesh(p,geo,c,0,0,0)
+ }
+ function rim(p,c,x,y,z,r,w,front=false,n=24){
+   const o=mesh(p,new T.TorusGeometry(r,w,5,n),c,x,y,z)
+   if(!front)o.rotation.x=Math.PI/2
+   return o
+ }
+ function royal(p){
+   // A low diadem; paired whalebones split up and away from the skylight.
+   for(let j=0;j<8;j++){
+     const t=group(p),h=j%2?3.14:3.59
+     t.rotation.y=(j+.5)*tau/8
+     for(let s of [-1,1]){
+       sweep(t,bone,[[s*.63,2.25,1.54],[s*.39,2.36,1.61],[s*.12,2.64,1.68],
+         [0,h-.28,1.78],[0,h,1.89]],.079,.014)
+     }
+     sweep(t,0xf5dba7,[[0,2.23,1.66],[0,2.54,1.73],[0,h-.2,1.8],[0,h+.08,1.94]],.112,.005)
+     drop(t,brass,0,2.51,1.76,.099,.141,.065)
+     drop(t,0x82edff,0,2.51,1.81,.061,.101,.053)
+   }
+ }
+ function coral(g){
+   const p=group(g,-2.42,.048,1.33)
+   p.rotation.y=.19
+   col(p,0x755032,0,.076,0,.49,.148,.38,16)
+   rim(p,brass,0,.14,0,.38,.027)
+   const grow=(a,w)=>sweep(p,brass,a,w,.028)
+   grow([[0,.103,0],[-.14,.59,-.03],[.06,1.13,0],[-.07,1.68,.04],[.19,2.06,.07],[.13,2.49,0]],.184)
+   grow([[-.06,.41,0],[-.37,.86,0],[-.86,1,.12],[-1.01,1.35,.19],[-1,1.71,.15]],.121)
+   grow([[-.37,.86,0],[-.55,1.24,-.08],[-.49,1.64,-.12]],.084)
+   grow([[-.045,1.49,.04],[-.33,1.81,0],[-.74,1.99,0],[-.78,2.23,.08]],.087)
+   grow([[-.32,1.8,0],[-.37,2.05,-.08],[-.3,2.33,-.14]],.062)
+   grow([[.003,.89,0],[.37,1.19,.15],[.69,1.24,.24],[.93,1.62,.18],[.9,1.91,.16]],.107)
+   grow([[.371,1.19,.15],[.46,1.47,.05],[.38,1.71,0]],.065)
+   grow([[.163,2.013,.068],[.58,2.14,.02],[.68,2.44,-.05]],.075)
+   grow([[-.11,.59,0],[.35,.77,.21],[.72,.74,.39],[.86,.98,.45]],.088)
+   for(let [x,y,z,a] of [[-1,1.75,.15,.2],[-.3,2.39,-.14,-.6],[.13,2.56,0,.14],[.9,1.99,.16,.41],[.86,1.05,.45,-.7]]){
+     let t=group(p,x,y,z);t.rotation.set(-.23,a,.11)
+     col(t,0xffbd48,0,0,0,.159,.055,.159,16).rotation.x=Math.PI/2
+     rim(t,gleam,0,0,.028,.135,.014,true,16)
+     box(t,0x97602a,0,0,.031,.088,.088,.01).rotation.z=.785
+   }
+ }
+ function meeting(g){
+   // Two turned bodies describe a single shallow crescent at the water's edge.
+   const pair=group(g,0,.067,3.46)
+   col(pair,0x286080,0,.057,0,1,.106,.97,32).scale.set(1.79,1,.703)
+   rim(pair,0xcbb287,0,.107,0,1,.018,false,36).scale.set(1.72,.67,1)
+   for(let s of [-1,1]){
+     const pale=s<0,c=pale?0xf6fbff:0x9f5e40,lip=pale?0xe8d8cc:0xcc9370
+     const p=group(pair,s*(pale?.909:.865),.117,-.093)
+     p.rotation.y=-s*1.17;p.scale.setScalar(pale?1:.945)
+     drop(p,c,0,.38,-.08,.464,.41,.747).rotation.x=-.16
+     drop(p,c,0,.62,.283,.406,.493,.398).rotation.x=.3
+     for(let k of [-1,1]){
+       drop(p,c,k*.144,.104,-.767,.153,.071,.304).rotation.y=-k*.42
+       sweep(p,c,[[k*.291,.316,.26],[k*.471,.172,.164],[k*.561,.088,-.093],[k*.584,.084,-.285]],.157,.021,.65)
+     }
+     const head=group(p,0,.911,.426)
+     head.rotation.z=s*.124;head.rotation.x=pale?.108:-.044
+     drop(head,c,0,0,0,.411,.393,.387)
+     for(let k of [-1,1]){
+       drop(head,ink,k*.203,.052,.324,.041,.05,.037)
+       drop(head,pearl,k*.197,.069,.353,.013)
+       drop(head,lip,k*.116,-.089,.365,.157,.105,.133)
+       sweep(head,bone,[[k*.163,-.111,.417],[k*.176,-.26,.444],[k*.149,-.44,.469]],.059)
+       for(let j=0;j<3;j++)
+         bar(head,pale?0x947969:bone,V(k*.13,-.066-j*.031,.482),V(k*(.354-j*.022),-.061-j*.066,.448),.009,.003)
+     }
+     drop(head,0x472c30,0,-.012,.492,.079,.047,.045)
+   }
+ }
+ function commute(g){
+   // Each fish wears a little brass-framed compartment; every window is different.
+   const fish=[0x65c7c2,0xe79561,0x8ac8ec,0xffb574,0x67c5cd]
+   for(let j=0;j<5;j++){
+     const angle=-.40,L=Math.sqrt(floors[4].r**2-1.05**2)
+     const u=[-3.75,-2.86,-1.98,-1.10,-.20][j]
+     const center=x=>{let t=x/L;if(Math.abs(t)>.78)return 0;return .64*Math.sin(t*4.8+4*.55)*Math.pow(Math.cos(Math.PI*t/.78/2),2)}
+     const z=center(u),slope=(center(u+.015)-center(u-.015))/.03
+     const base=-.205+.12+[.04,.10,.19,.13,.04][j]
+     const post=group(g,Math.cos(angle)*u+Math.sin(angle)*z,base,-Math.sin(angle)*u+Math.cos(angle)*z)
+     post.rotation.y=angle-Math.atan(slope);post.scale.setScalar(.72)
+     post.userData={fishBase:base,fishPhase:j*1.13,riverU:u,riverV:z}
+     const h=0
+     const p=group(post,0,h,0),c=fish[j]
+     p.rotation.z=.22+(2-j)*.065;p.scale.setScalar([.84,.96,1,.89,.81][j])
+     drop(p,c,0,0,0,.453,.298,.244)
+     drop(p,0xfae1b2,.059,-.118,0,.354,.193,.218)
+     for(let k of [-1,1]){
+       drop(p,c,-.471,k*.109,0,.21,.094,.073).rotation.z=-k*.66
+       drop(p,ink,.255,.06,k*.19,.049,.059,.038)
+       drop(p,pearl,.271,.081,k*.215,.014)
+       drop(p,0x316089,-.103,-.065,k*.234,.152,.069,.039).rotation.z=.39
+       bar(p,brass,V(.069,.24,k*.142),V(.047,-.144,k*.229),.024)
+       box(p,0xc49558,-.114,.473,k*.189,.488,.488,.038)
+       for(let x of [-1,1])for(let y of [-1,1])
+         box(p,x===(j%2?1:-1)&&y===(j<2?1:-1)?gleam:0x233956,-.114+.109*x,.473+.109*y,k*.212,.177,.177,.022)
+     }
+     box(p,0x395678,-.114,.473,0,.464,.461,.356)
+     drop(p,0x953d43,.27,-.198,0,.045,.124,.049).rotation.z=.36
+   }
+ }
+ // Four-sided sections twist into a blade. A ridge catches light down its length.
+ function blade(p,c,h,w,bend,gem=false){
+   let pos=[],idx=[]
+   const rows=gem?[[0,.67],[.21,1],[.74,.87],[1,0]]:[[0,.14],[.24,.75],[.54,1],[.78,.64],[1,0]]
+   rows.forEach(([v,k],j)=>{
+     for(let q=0;q<4;q++){
+       let a=q*tau/4+(gem?.27:.76*v)
+       pos.push(bend*v+(gem?0:.126*Math.sin(v*6.28)*h)+w*k*Math.cos(a),h*v,w*k*Math.sin(a)*(gem?1:.52))
+       const i=j*4+q,t=j*4+(q+1)%4
+       if(j){idx.push(i-4,i,t-4);if(k)idx.push(i,t,t-4)}
+     }
+   })
+   idx.push(0,1,2,0,2,3)
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx)
+   const faceted=geo.toNonIndexed();faceted.computeVertexNormals()
+   return mesh(p,faceted,c,0,0,0,.55)
+ }
+ function grove(g){
+   const sites=[[-4.5,.2,1.64],[-4.06,-1.56,2.05],[-4.03,1.69,1.26],
+    [-3.34,2.81,.79],[-1.99,3.75,.64],[-1.22,1.55,1.05],
+    [.02,1.52,1.49],[.75,3.81,.69],[2.57,3.33,.91],[3.56,2.35,1.26],
+    [4.29,1.11,1.74],[4.29,-.74,2.11],[3.91,-2.13,1.35],
+    [1.01,-1.41,1.9],[-.51,-1.13,1.68],[-3.12,-1.6,1.36]]
+   sites.forEach(([x,z,h],j)=>{
+     const p=group(g,x,.05,z);p.rotation.y=Math.sin(j*2)*.84
+     for(let k=-2;k<=2;k++){
+       let size=h*(1-.184*Math.abs(k)+.086*Math.sin(k*3+j)),lean=.242*k
+       let stem=group(p,k*.086,0,Math.sin(k*4)*.19)
+       blade(stem,[0x51e9b3,0x3fc4a2,0xb0ffbf,0x39d5ac,0x47edd1][k+2],size,.113+.036*h,lean)
+       if(k%2===0){
+         bar(stem,0x1e987c,V(),V(lean*.5,size*.49,0),.044,.019)
+         mesh(stem,new T.OctahedronGeometry(.054),0xa3ffde,lean,size+.046,0)
+       }
+     }
+   })
+ }
+ function watch(g){
+   // Offset just far enough forward to clear the central shaft in the full tower.
+   const p=group(g,0,1.83,1.46);p.rotation.set(-.16,-.28,.04)
+   mesh(p,new T.BoxGeometry(1.38,1.38,1.38),0x377ac6,0,0,0,.55)
+   for(let s of [-1,1])for(let k of [-1,1]){
+     const a=.682
+     box(p,0x467394,s*a,k*a,0,.056,.056,1.414)
+     box(p,0x467394,s*a,0,k*a,.056,1.414,.056)
+     box(p,0x467394,0,s*a,k*a,1.414,.056,.056)
+     box(p,blueLight,s*.541,k*a,.699,.26,.023,.024)
+     box(p,blueLight,s*a,k*.56,.699,.022,.25,.024)
+   }
+   drop(p,0x091633,0,0,0,.548,.409,.349)
+   for(let s of [-1,1]){
+     line(p,blueLight,[V(-.566,0,.363),V(-.284,s*.217,.412),V(0,s*.276,.429),V(.284,s*.217,.412),V(.566,0,.363)],.032)
+   }
+   drop(p,0x125ee6,0,0,.39,.235,.235,.121)
+   rim(p,blueLight,0,0,.447,.203,.022,true)
+   drop(p,ink,0,0,.49,.086,.168,.04)
+   drop(p,pearl,.062,.079,.529,.04)
+ }
+ function wanderer(g){
+   const p=group(g,4.37,.286,1.72);p.rotation.y=-.64
+   // A windswept porcelain cloak with a rippled, trailing hem.
+   const pos=[],idx=[],n=24
+   const profile=[[0,.16,.62],[.16,.087,.56],[.35,.031,.439],[.76,0,.393],
+     [1.08,0,.452],[1.33,0,.438],[1.54,.011,.308],[1.63,.04,.156],[1.651,.06,0]]
+   profile.forEach(([y,x,r],j)=>{
+     for(let i=0;i<n;i++){
+       const a=i*tau/n,w=Math.max(0,1-y),flute=Math.cos(6*a+y*2)
+       const d=r*(1+.086*w*flute)
+       pos.push(x+d*Math.sin(a),y+.092*w*flute,d*Math.cos(a)-w*w*.175)
+       const u=j*n+i,v=j*n+(i+1)%n
+       if(j){idx.push(u-n,v-n,u);if(r)idx.push(v-n,v,u)}
+     }
+   })
+   const geo=new T.BufferGeometry()
+   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals()
+   mesh(p,geo,0xc6e6e7,0,0,0)
+   for(let s of [-1,1]){
+     drop(p,0x29405e,s*.156,1.117,.422,.039,.077,.036).rotation.z=-.13
+     sweep(p,0xdaf5ed,[[s*.346,.91,.05],[s*.433,.672,.273],[s*.293,.604,.541],[s*.134,.61,.63]],.131,.086)
+     drop(p,pearl,s*.128,.613,.615,.092)
+   }
+   const lamp=group(p,0,.621,.686)
+   lamp.scale.setScalar(1.14)
+   rim(lamp,brass,0,.276,0,.107,.019,true,16)
+   col(lamp,0xb1733b,0,-.158,0,.161,.077,.182,8)
+   col(lamp,gleam,0,0,0,.137,.244,.137,8)
+   col(lamp,brass,0,.159,0,.188,.097,.067,8)
+   for(let i=0;i<4;i++)col(lamp,0x965632,.131*Math.sin(i*1.57+.785),0,.131*Math.cos(i*1.57+.785),.012,.275,.012,5)
+   rim(lamp,gleam,0,-.127,0,.156,.012,false,12)
+   drop(lamp,lit(0xfff3bd),0,0,.123,.031,.081,.025)
+   ball(lamp,0xffbe69,0,0,0,.315,.358,.315,.105)
+ }
+ function sentinels(g){
+   for(let [x,z,h,w,b,c] of [[-2.99,-.77,1.52,.44,-.26,0x7dafff],
+     [-2.32,1.71,.83,.327,-.19,0x89faff],[-2.31,-2.65,1.14,.35,-.17,0x77e8ff],
+     [2.17,-2.79,1.39,.38,.15,0x81bfff],[2.47,1.37,1.1,.364,.29,0x89e9ff],[2.88,-1.15,1.76,.464,.16,0x9a92ff]]){
+     const p=group(g,x,.04,z);p.rotation.y=z*.43
+     blade(p,c,h,w,b,true)
+     const seed=mesh(p,new T.OctahedronGeometry(1),c,b*.4,h*.39,0,.28)
+     seed.scale.set(.45*w,.39*h,.45*w);seed.rotation.z=-b/h
+   }
+ }
+ const pieces=[royal,coral,meeting,null,commute,grove,null,watch,wanderer,sentinels]
+ pieces.forEach((make,i)=>{
+   if(!make)return
+   const p=group(i===0?floors[0].places[1].node:floors[i].group)
+   p.name='miniature:'+make.name
+   make(p);if(i===4)p.children.forEach(x=>bake(x));else bake(p)
+   if(i===7)floors[i].eye=p
+   for(let m of (i===4?p.children.flatMap(x=>x.children):p.children)){
+     if(m.material.isMeshPhongMaterial)m.material=enamel
+     else if(i===9){
+       const shell=m.material.opacity===.55
+       m.material=new T.MeshPhysicalMaterial({vertexColors:true,envMap:lagoonEnv,envMapIntensity:1.5,
+         transparent:true,depthWrite:false,opacity:shell?.35:.23,roughness:.085,ior:1.55,
+         clearcoat:1,clearcoatRoughness:.055,metalness:.09})
+       m.renderOrder=shell?3:2
+     }
+     else if(m.material.opacity===.55){m.material=tinted;m.renderOrder=2}
+   }
+ })
+}
+
+</script><script>
 
 // 原版移植：Gini&海天一色《深海镜渊3D交互艺术城市》V272。
  // cH/dH/hH: original gradient texture, orthogonally crossed translucent planes,
@@ -1064,6 +1318,13 @@ function aqueduct(world){
     }
     continue;
    }
+   if(i===4){
+    // Keep the three original landmark meshes and their interaction IDs.
+    // Default-view layout: hospital left, news office at rear right, school front.
+    const id=f.places.find(v=>v.node===p.node)?.id
+    const loc={hospital:[-1.75,-3.29,1,.34],news:[2.05,-2.65,.9,-.34],college:[1.45,3.10,1]}[id]
+    if(loc){p.node.position.set(loc[0],.06,loc[1]);p.node.scale.multiplyScalar(loc[2]);if(loc[3]!==undefined)p.node.rotation.y=loc[3];continue}
+   }
    const {node,u,v,du,dv}=p;let best=null
    for(let scale of [1,.9,.8,.7,.6]){
     for(let x=-f.r+.35;x<f.r-.2;x+=.26)for(let z=-f.r+.35;z<f.r-.2;z+=.26){
@@ -1099,9 +1360,30 @@ function aqueduct(world){
    }
    bake(pillars)
   }
+  if(i===4){
+   // Exactly the authored pavement, school path and left rear fir row.
+   // The right rear fir row is removed to make space for the news office.
+   const ground=root.children[0];ground.clear()
+   for(let k=-4;k<=4;k++){
+    let d=Math.sqrt(24-k*k)*2
+    for(let s of [0,1])box(ground,0x797784,s?0:k,.049,s?k:0,.024,.012,d).rotation.y=s*Math.PI/2
+   }
+   for(let j=-5;j<=5;j++)box(ground,0x9d9291,j*.193,.056,2.3,.102,.023,.88)
+   // Retain four original firs on free left-bank perimeter, away from both
+   // rear buildings and the row of fish. No tree is intersected by the river.
+   const trees=group(root);trees.name='潮汐格子间 · 左岸松树';trees.userData.positions=[]
+   for(let j=0;j<4;j++){
+    let angle=2.88-.16*j,x=4.55*Math.cos(angle),z=4.55*Math.sin(angle),h=.86
+    col(trees,0x573a36,x,.29*h,z,.052,.56*h,.052,12)
+    for(let k=0;k<3;k++)col(trees,[0x173240,0x285058,0x447679][k],x,(.42+k*.205)*h,z,(.31-.046*k)*h,h*.62,0,7)
+    trees.userData.positions.push([x,z])
+   }
+   ground.userData.rearFirCount=4
+   bake(ground);bake(trees)
+  }
   root.updateWorldMatrix(true,true)
   for(let o of root.children){
-   if(o===f.plinth||placements.some(p=>p.node===o))continue
+   if(o===f.plinth||placements.some(p=>p.node===o)||i===4&&o.name==='miniature:commute')continue
    // Ground furniture and procedural scenery follow the cut, while elevated
    // structures are allowed to span the river like bridges.
    o.traverse(m=>{if(m.isMesh)trimMesh(m,root,river)})
@@ -1218,7 +1500,7 @@ function aqueduct(world){
    bake(end)
   }
   // Stone bridge above the water, with a clear opening underneath.
-  let u=i===0?-.95:i%2?.95:-.95,z=center(u),w=width(u)
+  let u=i===0?-.95:i===4?1.38:i%2?.95:-.95,z=center(u),w=width(u)
   const bridge=group(g,...toWorld(u,0,z).toArray());bridge.rotation.y=angle;bridge.name='河桥 '+(i+1)+'F'
   const small=i===0,margin=small?.20:.35,deck=small?.45:.79,arch=small?.17:.32,half=deck/2
   for(let j=0;j<17;j++){
@@ -1243,11 +1525,20 @@ function aqueduct(world){
   let landing=toWorld(x,low+.018,z)
   for(let j=0;j<3;j++){let o=ring(falls,0xb4e8ee,.26+j*.18,landing.y,.019);o.position.x=landing.x;o.position.z=landing.z;o.scale.z=.66}
  }
- let previousTime=time
+ let previousTime=time,fishTime=0
+ const riverFish=floors[4].group.getObjectByName('miniature:commute')
  return (near,k,spread)=>{
   falls.visible=!near;falls.scale.x=falls.scale.z=spread
   let dt=Math.max(0,Math.min(.12,time-previousTime));previousTime=time
-  if($('#motion').checked)for(const f of waterTextures)f.map.offset.y-=f.speed*dt
+  if($('#motion').checked){
+   for(const f of waterTextures)f.map.offset.y-=f.speed*dt
+   fishTime+=dt
+   if(riverFish)for(const fish of riverFish.children){
+    const q=fish.userData.fishPhase
+    fish.position.y=fish.userData.fishBase+.17*Math.pow(.5+.5*Math.sin(fishTime*1.7+q),2)
+    fish.rotation.z=.065*Math.sin(fishTime*1.7+q)
+   }
+  }
  }
 }
 
@@ -1455,7 +1746,7 @@ function loop(now){
  cityFrame=requestAnimationFrame(loop)
  let dt=now-last;if(main.hidden||work.open||device.open||card.open||atlas.open||document.hidden||dt<(renderer.cpu?(eco?230:110):eco?53:31))return
  let state=[current,az,elev,scale,innerWidth,innerHeight,eco].join(':')
- if(current>=0&&stable===state&&Math.abs(look.y-level(current)-.91)<.003&&Math.abs(height-(viewHeight(innerWidth/innerHeight)/scale))<.003)return
+ if(current>=0&&!(current===4&&$('#motion').checked)&&stable===state&&Math.abs(look.y-level(current)-.91)<.003&&Math.abs(height-(viewHeight(innerWidth/innerHeight)/scale))<.003)return
  stable=state
  last=now;time+=Math.min(dt,70)/1000;let k=1-Math.exp(-Math.min(dt,70)/195),f=floors[current],ratio=innerWidth/innerHeight,portrait=ratio<=1
  let spread=1+(f?0:Math.min(.79,Math.max(0,(ratio-.64)*1.18)))

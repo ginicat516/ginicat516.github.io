@@ -359,7 +359,7 @@ async function copyCreatorEmail(){
     renaming=m;nameInput.value=m?.name||''
     submit.textContent=m?'保存':'新建歌单';cancel.hidden=!m
     nameInput.setCustomValidity('')
-    if(m)nameInput.focus()
+    if(m&&panel.parentElement?.id!=='screen')nameInput.focus()
   }
   nameInput.oninput=()=>nameInput.setCustomValidity('')
   cancel.onclick=()=>rename()
@@ -556,7 +556,7 @@ async function copyCreatorEmail(){
     if(!box.hidden)memberships('#addMixFields')
     find('#addMusic').textContent=box.hidden?'＋ 添加我的音乐':'收起添加'
     edit.hidden=true
-    if(!box.hidden)box.scrollIntoView({block:'nearest'})
+    if(!box.hidden&&panel.parentElement?.id!=='screen')box.scrollIntoView({block:'nearest'})
   }
   function render(){
     const tracks=queue(),selected=current||tracks[0]
@@ -600,8 +600,7 @@ async function copyCreatorEmail(){
         edit.hidden=false
         edit.elements[0].value=song.title
         edit.elements[1].value=song.artist
-        edit.elements[0].focus()
-        edit.scrollIntoView({block:'nearest'})
+        if(panel.parentElement?.id!=='screen'){edit.elements[0].focus();edit.scrollIntoView({block:'nearest'})}
       }
       list.append(row)
     }
@@ -3480,18 +3479,47 @@ new MutationObserver(adapt).observe(document.body,{childList:true});
  device.addEventListener('close',()=>{if(inside&&panel.open)panel.close()});
 })();
 </script>
-<style id="jyMusicScroll211">
-#screen>#seaMusic[open]{overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:none;touch-action:pan-y pinch-zoom;overflow-anchor:none;scrollbar-width:none;-ms-overflow-style:none;}
-#screen>#seaMusic[open]::-webkit-scrollbar{display:none;width:0;height:0}
-#screen>#seaMusic[open]>.row:first-child{position:static;z-index:auto;background:transparent}
-#screen>#seaMusic[open] :is(#songList,#mixRows,fieldset){max-height:none;overflow:visible;overscroll-behavior:auto}
+
+<style id="jyMusicFixed212">
+#screen>#seaMusic[open]{
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  overscroll-behavior:none;touch-action:pan-y pinch-zoom;overflow-anchor:none;
+  scrollbar-width:none;bottom:max(4.5%,var(--jyMusicKeyboardInset,0px))!important;
+}
+#screen>#seaMusic[open]>.row:first-child{position:static;flex:0 0 auto;z-index:auto;background:transparent}
+#screen>#seaMusic[open]>.deck{flex:0 0 auto;min-height:0}
+#screen>#seaMusic[open] #musicLibrary:not([hidden]){display:flex;flex:1 1 0;flex-direction:column;min-height:0;overflow:hidden}
+#screen>#seaMusic[open] #listTitle{flex:none;order:0}
+#screen>#seaMusic[open] #songList{flex:1 1 0;order:1;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;touch-action:pan-y;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#screen>#seaMusic[open] #musicLibrary>.row{order:5;flex:none;margin-top:4px!important;padding:7px 0 0;border-top:1px solid #b2cbe150;gap:6px}
+#screen>#seaMusic[open] #storageHint{max-width:48%;font-size:11px;line-height:1.25}
+#screen>#seaMusic[open] #addMusic{white-space:nowrap;flex:0 0 auto;font-size:12px;padding:8px 10px}
+#screen>#seaMusic[open] :is(#addBox,#songEdit){order:2;flex:1 1 0;min-height:0;max-height:none;overflow:auto;overscroll-behavior:none;scrollbar-width:none;touch-action:pan-y;-webkit-overflow-scrolling:touch;margin:0;padding:5px 0 8px}
+#screen>#seaMusic[open] :is(#addBox,#songEdit) fieldset{max-height:none;overflow:visible}
+#screen>#seaMusic[open] #songEdit .songInput{flex-wrap:wrap}
+#screen>#seaMusic[open] #songEdit input[type=text]{flex:1 1 100%;width:100%;margin:5px 0}
+#screen>#seaMusic[open]:has(#addBox:not([hidden]),#songEdit:not([hidden]),#mixManager:not([hidden]))>.deck{display:none}
+#screen>#seaMusic[open] #musicLibrary:has(#addBox:not([hidden]),#songEdit:not([hidden]))>:is(#songList,#listTitle){display:none}
+#screen>#seaMusic[open] #mixManager:not([hidden]){display:flex;flex:1 1 0;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:none;scrollbar-width:none}
+#screen>#seaMusic[open] #mixManager>.row,#screen>#seaMusic[open] #mixForm{flex:none}
+#screen>#seaMusic[open] #mixRows{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;overscroll-behavior:none;scrollbar-width:none}
+#screen>#seaMusic[open] :is(#songList,#addBox,#songEdit,#mixRows,#mixManager)::-webkit-scrollbar{display:none;width:0;height:0}
+#screen>#seaMusic[open] #cloudPlayer{max-height:82px;overflow:auto;overscroll-behavior:none;scrollbar-width:none}
+#screen>#seaMusic[open] #cloudPlayer::-webkit-scrollbar{display:none}
+#screen>#seaMusic[open] #cloudPlayer:empty{display:none}
+#screen>#seaMusic[open] input[type=text]{font-size:16px!important;scroll-margin-block:8px}
+#screen>#seaMusic[open].jyMusicKeyboard>.row:first-child{padding-block:0 4px}
+#screen>#seaMusic[open].jyMusicKeyboard #musicLibrary>.row{padding-top:3px}
 </style>
-<script id="jyMusicScroll211Logic">
+<script id="jyMusicFixed212Logic">
 (()=>{
 const panel=document.querySelector('#seaMusic'),screen=document.querySelector('#screen');
 if(!panel||!screen)return;
-let last=null;
 const inline=()=>panel.open&&panel.parentElement===screen;
+const add=panel.querySelector('#addBox'),edit=panel.querySelector('#songEdit'),manager=panel.querySelector('#mixManager');
+const list=panel.querySelector('#songList'),button=panel.querySelector('#addMusic');
+let last=null;
+const scrolls='#songList,#addBox,#songEdit,#mixRows,#mixManager,#cloudPlayer';
 panel.addEventListener('touchstart',e=>{
  if(!inline()||e.touches.length!==1||e.target.closest('input[type=range]')){last=null;return}
  const t=e.touches[0];last={x:t.clientX,y:t.clientY};
@@ -3501,11 +3529,41 @@ panel.addEventListener('touchmove',e=>{
  const t=e.touches[0],dy=t.clientY-last.y,dx=t.clientX-last.x;
  last={x:t.clientX,y:t.clientY};
  if(Math.abs(dy)<=Math.abs(dx))return;
- if((dy>0&&panel.scrollTop<=1)||(dy<0&&panel.scrollTop>=panel.scrollHeight-panel.clientHeight-1)) {
-   if(e.cancelable)e.preventDefault();
- }
+ let box=e.target.closest(scrolls);
+ while(box&&box.scrollHeight<=box.clientHeight+1)box=box.parentElement?.closest(scrolls);
+ if((!box||(dy>0&&box.scrollTop<=1)||(dy<0&&box.scrollTop>=box.scrollHeight-box.clientHeight-1))&&e.cancelable)e.preventDefault();
 },{passive:false});
 for(const type of ['touchend','touchcancel'])panel.addEventListener(type,()=>{last=null},{passive:true});
+// Synchronize the actual existing form, not a second copy. Never move the
+// audio element; the add/edit subpage uses the available central region.
+function sync(){
+ if(!inline())return;
+ button.textContent=add.hidden?'＋ 添加我的音乐':'收起添加';
+ if(!add.hidden){add.scrollTop=0}
+ if(!edit.hidden){edit.scrollTop=0}
+ if(!manager.hidden){manager.scrollTop=0}
+ if((add.hidden&&edit.hidden&&manager.hidden)&&panel.contains(document.activeElement)&&document.activeElement.closest('#addBox,#songEdit,#mixManager'))document.activeElement.blur();
+ updateKeyboard();
+}
+const observe=new MutationObserver(sync);
+for(const node of [add,edit,manager])observe.observe(node,{attributes:true,attributeFilter:['hidden']});
+function updateKeyboard(){
+ const vv=window.visualViewport,active=document.activeElement;
+ const typing=inline()&&active instanceof HTMLInputElement&&active.type==='text'&&panel.contains(active);
+ if(!typing||!vv||innerHeight-vv.height<90){panel.style.removeProperty('--jyMusicKeyboardInset');panel.classList.remove('jyMusicKeyboard');return}
+ const r=screen.getBoundingClientRect();
+ const overlap=Math.max(0,r.bottom-(vv.offsetTop+vv.height)+8);
+ const limit=Math.max(0,r.height-145);
+ panel.style.setProperty('--jyMusicKeyboardInset',Math.min(overlap,limit)+'px');
+ panel.classList.add('jyMusicKeyboard');
+ const box=active.closest(scrolls);
+ if(box){const a=active.getBoundingClientRect(),b=box.getBoundingClientRect();if(a.bottom>b.bottom-4)box.scrollTop+=a.bottom-b.bottom+8;else if(a.top<b.top+4)box.scrollTop-=b.top-a.top+8}
+}
+panel.addEventListener('focusin',()=>requestAnimationFrame(updateKeyboard));
+panel.addEventListener('focusout',()=>setTimeout(updateKeyboard,50));
+window.visualViewport?.addEventListener('resize',updateKeyboard,{passive:true});
+window.visualViewport?.addEventListener('scroll',updateKeyboard,{passive:true});
+panel.addEventListener('close',()=>{panel.style.removeProperty('--jyMusicKeyboardInset');panel.classList.remove('jyMusicKeyboard')});
 })();
 </script>
 </body></html>

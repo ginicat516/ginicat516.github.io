@@ -2816,4 +2816,73 @@ return {crystal}
 
 </script>
 <!-- JINGYUAN-BOOK-SHARE-V163-END -->
+<script>
+/* JY-V196: Reuse the book collection masthead for both directory routes only. */
+(()=>{
+ const mast='display:flex;box-sizing:border-box;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:5px;width:min(1010px,94%);margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 0 10px;border:0;border-bottom:1px solid #96dcff47;background:transparent;box-shadow:none;color:#eef8ff;text-shadow:0 1px 5px #001638;';
+ const brand='flex:1;min-width:0;margin:0;padding:0;letter-spacing:0;font:italic clamp(16px,4.6vw,21px)/1.4 Georgia,serif;color:#ffe1a4;text-align:left;white-space:nowrap;';
+ const button='box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:0;width:auto;height:auto;min-height:40px;margin:0;padding:7px 8px;border:1px solid #96dcff47;background:linear-gradient(#63b9ed26,#3070b20d);border-radius:12px;box-shadow:none;color:#eef8ff;font:14px/1.35 system-ui,"PingFang SC",sans-serif;white-space:nowrap;cursor:pointer;pointer-events:auto;';
+ const skillCss=`
+ #journal:has(.skillList){outline:none;box-shadow:none;border:0;}
+ #journal:has(.skillList)>header{${mast}position:sticky;top:0;z-index:2;backdrop-filter:none}
+ #journal:has(.skillList)>header>strong{${brand}}
+ #journal:has(.skillList)>header>div{display:flex;align-items:center;gap:5px;flex:none}
+ #journal:has(.skillList)>header button,#journal:has(.skillList)>header button.prime{${button}}
+ #journal:has(.skillList)>header button.prime{color:#ffe1a4}
+ #journal:has(.skillList)>header button:hover{background-color:#1d5083;border-color:#9be4ff;color:#eef8ff;filter:none}
+ #journal:has(.skillList)>header button:focus-visible{outline:2px solid #9be4ff;outline-offset:2px;filter:none}
+ #journal:has(.skillList)>header>strong:focus{outline:none}
+ @media(max-width:370px){#journal:has(.skillList)>header>strong{font-size:15px}#journal:has(.skillList)>header button{padding-inline:5px}}
+ `;
+ function applySkill(frame){
+  try{
+   if(!frame.src.includes('view=skills'))return;
+   const doc=frame.contentDocument;if(!doc?.head||doc.getElementById('jySkillMast196'))return;
+   const style=doc.createElement('style');style.id='jySkillMast196';style.textContent=skillCss;doc.head.append(style);
+   const transferFocus=()=>{const heading=doc.querySelector('#journal:has(.skillList)>header>strong');if(!heading)return false;heading.tabIndex=-1;if(doc.activeElement?.matches('#journal:has(.skillList)>header button'))heading.focus({preventScroll:true});return true};
+   if(!transferFocus()){const obs=new doc.defaultView.MutationObserver(()=>{if(transferFocus())obs.disconnect()});obs.observe(doc.body,{childList:true,subtree:true})}
+  }catch(e){}
+ }
+ document.addEventListener('load',e=>{if(e.target?.matches?.('#diaryHost iframe'))applySkill(e.target)},true);
+ const original=openInteractionTheater;
+ openInteractionTheater=function(){
+  original.apply(this,arguments);
+  const host=document.getElementById('interactionTheaterHost'),frame=host?.querySelector('iframe'),bar=frame?.previousElementSibling;
+  if(!bar||bar.dataset.jyMast196)return;bar.dataset.jyMast196='1';
+  const [back,catalog]=bar.querySelectorAll('button');if(!back||!catalog)return;
+  const oldBar=bar.style.cssText,oldBack=back.style.cssText,oldCatalog=catalog.style.cssText,backArt=back.innerHTML,catalogArt=catalog.innerHTML;
+  const title=document.createElement('h1');title.textContent='交互剧场';title.style.cssText=brand;
+  const css=document.createElement('style');css.textContent=`
+  #interactionTheaterHost .jyTheaterMast h1::before,#interactionTheaterHost .jyTheaterMast h1::after{content:none!important}
+  #interactionTheaterHost .jyTheaterMast button:hover{background-color:#1d5083!important;border-color:#9be4ff!important;filter:none!important}
+  #interactionTheaterHost .jyTheaterMast button:focus-visible{outline:2px solid #9be4ff;outline-offset:2px;filter:none!important}
+  @media(max-width:370px){#interactionTheaterHost .jyTheaterMast h1{font-size:15px!important}#interactionTheaterHost .jyTheaterMast button{padding-inline:5px!important}}
+  `;host.append(css);
+  function sync(){
+   try{
+    const doc=frame.contentDocument;
+    const isDirectory=doc?.location.pathname.endsWith('/assets/theater/index.html')&&doc.getElementById('list');
+    if(isDirectory){
+     if(!doc.getElementById('jyTheaterMast196')){
+      const s=doc.createElement('style');s.id='jyTheaterMast196';s.textContent=`
+      html.theaterEmbedded .wrap{padding-top:calc(61px + max(0px,env(safe-area-inset-top) - 10px) + 10px)}
+      html.theaterEmbedded .wrap>header{display:none}
+      `;doc.head.append(s);
+     }
+     bar.classList.add('jyTheaterMast');bar.style.cssText=mast+'position:absolute;top:0;left:0;right:0;z-index:2;pointer-events:none;';
+     back.style.cssText=button;catalog.style.cssText=button+'color:#ffe1a4;';
+     back.textContent='返回手机 ×';catalog.textContent='剧目目录';
+     bar.replaceChildren(title,catalog,back);
+    }else{
+     bar.classList.remove('jyTheaterMast');bar.style.cssText=oldBar;
+     back.style.cssText=oldBack;catalog.style.cssText=oldCatalog;
+     back.innerHTML=backArt;catalog.innerHTML=catalogArt;bar.replaceChildren(back,catalog);
+    }
+   }catch(e){}
+  }
+  frame.addEventListener('load',sync);sync();
+ };
+})();
+
+</script>
 </body></html>

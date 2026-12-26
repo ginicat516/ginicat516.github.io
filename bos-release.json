@@ -1,13 +1,9 @@
 {
-  "version": "v175-fairytale-phone",
+  "version": "v176-crystal-chime",
   "files": {
     "index.html": {
-      "before": "9ae3d4ccf084db5c67203a91eeb7b24229855525a504ffafa0959ea893a00de7",
-      "after": "c88651a80162daaa6d5adf782585ae6dd4097d8ab6b37ab65b1843ba0536168c"
-    },
-    "assets/orbits.js": {
-      "before": "da287de7b63713ec687570128e2bd7f004da6f4bba11f6f94be96dac649da536",
-      "after": "a66ae9ef00eb61147e86167208e19e76874383599ad17f9a38dbde46390f4e06"
+      "before": "c88651a80162daaa6d5adf782585ae6dd4097d8ab6b37ab65b1843ba0536168c",
+      "after": "e4333691eb7526615e6338739f33f7dd118b0bc5119477aec759846f36123834"
     }
   }
 }

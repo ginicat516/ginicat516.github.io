@@ -1,13 +1,9 @@
 {
-  "version": "v170-complete-crystal-art",
+  "version": "v171-new-cover",
   "files": {
     "index.html": {
-      "before": "93938e178bc9e1dbd2bf8e88852792f5fcb7c8bed63ea88f59ef700e8b9d5b00",
-      "after": "33992736f2db609933f282130ede26f0f07306bcd0a01eaabc317dc03b0ab1c1"
-    },
-    "assets/orbits.js": {
-      "before": "efcb5d78b3d5291c2aa7d9756f0e7dd401f0729ae26589e609a27c4686ae59a4",
-      "after": "da287de7b63713ec687570128e2bd7f004da6f4bba11f6f94be96dac649da536"
+      "before": "33992736f2db609933f282130ede26f0f07306bcd0a01eaabc317dc03b0ab1c1",
+      "after": "277eda41822712055183ced87f1801e44d70454d3deaaa5ea4a0e75d27a75c62"
     }
   }
 }

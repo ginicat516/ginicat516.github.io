@@ -3479,4 +3479,33 @@ new MutationObserver(adapt).observe(document.body,{childList:true});
  });
  device.addEventListener('close',()=>{if(inside&&panel.open)panel.close()});
 })();
-</script></body></html>
+</script>
+<style id="jyMusicScroll211">
+#screen>#seaMusic[open]{overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:none;touch-action:pan-y pinch-zoom;overflow-anchor:none;scrollbar-width:none;-ms-overflow-style:none;}
+#screen>#seaMusic[open]::-webkit-scrollbar{display:none;width:0;height:0}
+#screen>#seaMusic[open]>.row:first-child{position:static;z-index:auto;background:transparent}
+#screen>#seaMusic[open] :is(#songList,#mixRows,fieldset){max-height:none;overflow:visible;overscroll-behavior:auto}
+</style>
+<script id="jyMusicScroll211Logic">
+(()=>{
+const panel=document.querySelector('#seaMusic'),screen=document.querySelector('#screen');
+if(!panel||!screen)return;
+let last=null;
+const inline=()=>panel.open&&panel.parentElement===screen;
+panel.addEventListener('touchstart',e=>{
+ if(!inline()||e.touches.length!==1||e.target.closest('input[type=range]')){last=null;return}
+ const t=e.touches[0];last={x:t.clientX,y:t.clientY};
+},{passive:true});
+panel.addEventListener('touchmove',e=>{
+ if(!inline()||!last||e.touches.length!==1){last=null;return}
+ const t=e.touches[0],dy=t.clientY-last.y,dx=t.clientX-last.x;
+ last={x:t.clientX,y:t.clientY};
+ if(Math.abs(dy)<=Math.abs(dx))return;
+ if((dy>0&&panel.scrollTop<=1)||(dy<0&&panel.scrollTop>=panel.scrollHeight-panel.clientHeight-1)) {
+   if(e.cancelable)e.preventDefault();
+ }
+},{passive:false});
+for(const type of ['touchend','touchcancel'])panel.addEventListener(type,()=>{last=null},{passive:true});
+})();
+</script>
+</body></html>

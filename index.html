@@ -727,7 +727,9 @@ document.getElementById('work').addEventListener('load',function(e){
  if(!gallery&&!cafe&&!memorial)return;
  try{
   const d=f.contentDocument,w=f.contentWindow;
-  if(!d||!d.head||d.getElementById('jyVenueReturnClearance'))return;
+  if(!d||!d.head)return;
+  if(gallery){const original=d.getElementById('fountain');if(original&&original.textContent.trim()==='奶壶喷泉')original.textContent='牛奶瀑布';}
+  if(d.getElementById('jyVenueReturnClearance'))return;
   const style=d.createElement('style');style.id='jyVenueReturnClearance';
   if(memorial){
    style.textContent='#jyMemorialReturn{position:absolute;top:14px;left:16px;width:40px;height:40px;display:grid;place-items:center;border:1px solid rgba(126,204,231,.44);border-radius:50%;background:rgba(6,24,43,.60);color:#9cd9ea;font:400 23px/1 system-ui,sans-serif;padding:0;cursor:pointer;z-index:12;box-shadow:none}#jyMemorialReturn:focus-visible{outline:2px solid #99dbea;outline-offset:3px}@media(max-width:600px){.memorial{padding-top:70px}}';
@@ -888,81 +890,85 @@ function openOcean(world){
 
 </script><script src="assets/motifs.js"></script><script>
 
-// Soft ridged water, translucent blue on the outer rim and creamy pearl at 3F.
-// The UV flow runs downwards continuously; edges break into a fine mist.
-function waterfallMaterial(milk){
+// Linked two-tier and one-tier waterfalls, based on the original Lingguang crystal columns.
+// The surface is shallow blue glassy water. Fine veins stream down without opaque white foam.
+function linkedWaterMaterial(){
  const mat=new T.ShaderMaterial({
-   uniforms:{uTime:{value:0},uMilk:{value:milk?1:0}},
-   vertexShader:`
-     varying vec2 waterUV;
-     void main(){waterUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
-   `,
-   fragmentShader:`
-     varying vec2 waterUV;
-     uniform float uTime,uMilk;
-     void main(){
-       float x=waterUV.x,y=waterUV.y;
-       float sway=.027*sin(y*14.-uTime*2.)+.014*sin(y*32.-uTime*4.);
-       float edge=abs(2.*(x-.5-sway));
-       float rim=1.-smoothstep(.66,1.,edge);
-       float strand=.5+.5*sin(x*91.+2.*sin(y*17.-uTime*1.9)+.8*sin(y*43.-uTime*4.));
-       float run1=.5+.5*sin(y*41.-uTime*5.7+9.*x);
-       float run2=.5+.5*sin(y*73.-uTime*10.+7.*sin(x*25.));
-       float flowing=.35*run1+.17*run2+.48*pow(strand,3.);
-       float mist=1.-smoothstep(.72,1.,y);
-       float gleam=pow(strand,5.)*(.42+.58*run1);
-       vec3 blue=mix(vec3(.055,.25,.43),vec3(.52,.84,1.),.26+.64*flowing);
-       vec3 pearl=mix(vec3(.66,.76,.78),vec3(1.,.98,.88),.42+.58*flowing);
-       vec3 color=mix(blue,pearl,uMilk)+gleam*vec3(.08,.12,.14);
-       float alpha=rim*mist*mix(.56+.29*flowing,.78+.19*flowing,uMilk);
-       gl_FragColor=vec4(color,alpha);
-       #include <colorspace_fragment>
-     }
-   `,transparent:true,depthWrite:false,side:T.DoubleSide,opacity:milk?.92:.72
- })
- mat.color=new T.Color(milk?0xfff4df:0x91d9fa)
- return mat
+  uniforms:{uTime:{value:0}},
+  vertexShader:`
+   varying vec2 ribbonUV;varying vec3 viewNormal;
+   void main(){ribbonUV=uv;viewNormal=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+  `,
+  fragmentShader:`
+   varying vec2 ribbonUV;varying vec3 viewNormal;uniform float uTime;
+   void main(){
+    float x=ribbonUV.x,y=ribbonUV.y;
+    float rim=pow(1.-abs(normalize(viewNormal).z),2.);
+    float vein=.5+.5*sin(x*125.66+.8*sin(y*9.-uTime*1.3)+.4*sin(y*37.-uTime*2.));
+    float fine=.5+.5*sin(x*213.63+.7*sin(y*27.-uTime*2.7));
+    float flowing=.5+.5*sin(y*46.-uTime*5.4+2.2*sin(x*40.));
+    float threads=.55*pow(vein,5.)+.23*pow(fine,4.)+.22*flowing;
+    float lip=.20*exp(-y*31.)+.09*exp(-(1.-y)*25.);
+    vec3 color=mix(vec3(.095,.34,.59),vec3(.64,.92,1.),.35+.52*threads+.13*rim);
+    float alpha=.17+.18*threads+.15*rim+lip;
+    gl_FragColor=vec4(color,alpha);
+    #include <colorspace_fragment>
+   }
+  `,transparent:true,depthWrite:false,side:T.DoubleSide,opacity:.43
+ });
+ // The lower-power software renderer uses vertex colors and normals.
+ mat.color=new T.Color(0x9bdcff);
+ return mat;
 }
-function waterfallSheet(root,material,w,h,phase){
- const pos=[],uv=[],rgb=[],indices=[],nx=12,ny=26
- for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
-   const v=j/ny,u=i/nx,s=u-.5
-   const lip=Math.min(1,v/.16)
-   // Start on the upper shell, curl softly over its edge and drop under gravity.
-   const width=w*(.97+.16*Math.sin(v*2.8)-.57*Math.pow(v,5))
-   const curl=-.17+.37*Math.sin(lip*Math.PI/2)+.23*v
-   const ripples=(.035*Math.sin(u*27+v*8+phase)+.027*Math.cos(u*47-v*9))*Math.sin(v*2.7)
-   pos.push(s*width+.095*Math.sin(v*3.8+phase)*v,-h*v*v*.25-h*v*.75,curl+ripples-.07*(2*s)**2)
-   uv.push(u,v)
-   const stripe=.5+.5*Math.sin(u*94+2*Math.sin(v*17)+phase)
-   const tint=material.color.clone().multiplyScalar((.74+.26*stripe)*(1-.24*Math.pow(v,5))*(.82+.18*Math.sin(u*Math.PI)))
-   rgb.push(...tint.toArray())
-   if(i&&j){let k=j*(nx+1)+i;indices.push(k-nx-2,k,k-nx-1,k-nx-2,k-1,k)}
+function linkedWater(root,mat,source,destination,angle,width){
+ const f=floors[source],g=floors[destination],r0=f.r-.07,r1=g.r-.20;
+ const h=level(source)-level(destination),segments=24,n=20,radial=width*.29,tangent=width*.50;
+ const phi=angle,coords=[],colors=[],uv=[],idx=[];
+ const maxR=Math.max(...floors.slice(source,destination+1).map(f=>f.r));
+ // A two-storey curtain arcs just outside the intermediate crystal edge,
+ // then returns to the receiving rim. Ends touch both platforms.
+ const mid=destination-source>1?maxR+.32:Math.max(r0,r1)+.18;
+ function radius(t){
+  if(destination-source>1)return t<.5?T.MathUtils.lerp(r0,mid,T.MathUtils.smoothstep(t,0,.37)):T.MathUtils.lerp(mid,r1,T.MathUtils.smoothstep(t,.63,1));
+  return T.MathUtils.lerp(r0,r1,t)+.16*Math.sin(t*Math.PI);
  }
- const geo=new T.BufferGeometry()
- geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
- geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- geo.setIndex(indices)
- geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.computeVertexNormals()
- const curtain=new T.Mesh(geo,material);curtain.name='连续水帘';curtain.renderOrder=1
- root.add(curtain)
- // An inner ridge keeps the waterfall legible at a glancing orbit angle.
- const core=curtain.clone();core.name='水帘折光';core.scale.x=.56;core.rotation.y=.47;core.position.z=.015;root.add(core)
+ for(let j=0;j<=segments;j++){
+  const t=j/segments,cy=level(source)+.034-h*t,rr=radius(t)
+  for(let k=0;k<=n;k++){
+   const u=k/n,a=u*tau,shape=1+.055*Math.sin(t*tau+phi)+.035*Math.sin(a*3+t*11)
+   const rx=rr+radial*shape*Math.cos(a),tx=tangent*shape*Math.sin(a);
+   coords.push(Math.sin(phi)*rx+Math.cos(phi)*tx,cy,Math.cos(phi)*rx-Math.sin(phi)*tx);
+   uv.push(u,t);
+   const stripe=.5+.5*Math.cos(u*49+t*1.2)
+   const c=new T.Color(0x9bdcff).lerp(new T.Color(0xe4f8ff),.55*stripe);
+   colors.push(...c.toArray())
+   if(j&&k){const m=j*(n+1)+k;idx.push(m-n-2,m,m-n-1,m-n-2,m-1,m)}
+  }
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(coords,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(idx);geo.computeVertexNormals();
+ const b=group(root);b.name=(source+1)+'F → '+(destination+1)+'F 瀑布';b.userData.connection=[source+1,destination+1];b.userData.ends=[level(source)+.034,level(destination)+.034];
+ const flow=new T.Mesh(geo,mat);flow.name='半透明流动水柱';flow.renderOrder=2;b.add(flow)
+ const lip=new T.MeshBasicMaterial({color:0xc3f1ff,transparent:true,opacity:.69,depthWrite:false});
+ const ripple=new T.MeshBasicMaterial({color:0x8cdcff,transparent:true,opacity:.36,depthWrite:false});
+ // Thin liquid surface at the spillway and a restrained ripple on the receiving level.
+ function pool(rr,y,mat,w,th){
+  const o=new T.Mesh(new T.TorusGeometry(w,th,5,36),mat);o.rotation.set(Math.PI/2,0,-phi);o.scale.y=.58;
+  o.position.set(Math.sin(phi)*rr,y,Math.cos(phi)*rr);o.renderOrder=3;b.add(o)
+ }
+ pool(r0,level(source)+.065,lip,tangent,.024)
+ pool(r1,level(destination)+.057,ripple,tangent*1.14,.014)
+ pool(r1,level(destination)+.059,ripple,tangent*1.45,.009)
+ return b;
 }
 
 function seaScroll(world){
  if(!originalArt)addMiniatures(floors)
- // Continuous sheets of flowing water follow the crystal rims.
- // Each fall uses one curved subdivided curtain and one shared shader; no textures.
+ // Follow the original alternating sides; every falling stream reaches a lower platform.
  const air=group(world);air.name='城外瀑布'
- const blueFall=waterfallMaterial(false),milkFall=waterfallMaterial(true)
- const motion=$('#motion')
- for(const [i,angle,w,h] of [[0,-.9,.78,2.65],[1,1.24,.64,2.5],[2,-.79,1.04,2.55],[4,-1.23,.81,2.7],[5,.66,.76,2.62],[7,-.53,.88,2.7],[8,1.13,.68,2.65],[9,.3,.66,1.75]]){
-   const f=floors[i],r=f.r
-   const p=group(i===2?f.group:air,Math.sin(angle)*r,i===2?-.03:level(i)-.03,Math.cos(angle)*r)
-   p.rotation.y=angle;p.name=i===2?'牛奶瀑布':'晶沿瀑布'
-   if(i===2)f.milkFall=p
-   waterfallSheet(p,i===2?milkFall:blueFall,w,h,angle)
+ const blueFall=linkedWaterMaterial(),motion=$('#motion')
+ for(const [from,to,angle,width] of [[0,1,-1.04,.72],[1,2,1.1,.72],[2,4,-.96,.92],[3,5,1.22,.70],[5,7,.62,.78],[7,8,-.81,.82],[8,9,1.04,.68]]){
+   linkedWater(air,blueFall,from,to,angle,width)
  }
  let fallTime=0,lastFall=performance.now()
  let reach=1,previous=1
@@ -987,8 +993,7 @@ function seaScroll(world){
    air.scale.x=air.scale.z=spread
    const now=performance.now()
    if(motion.checked)fallTime+=Math.min(.12,(now-lastFall)/1000)
-   lastFall=now;blueFall.uniforms.uTime.value=milkFall.uniforms.uTime.value=fallTime
-   if(floors[2].milkFall)floors[2].milkFall.visible=!near||current===2
+   lastFall=now;blueFall.uniforms.uTime.value=fallTime
    const water=world.userData.water
    if(world.fog&&water){
      const veil=water.haze*(.16+.84*amount)
@@ -1142,10 +1147,6 @@ function focusFloor(i){
  if(f){
  button('返回总地图',()=>focusFloor(-1),menu)
  if(review.levels.includes(f.id))button('预览 · 身份审核',()=>launch(floors[3].places[4]),menu)
- if(i===2&&f.milkFall){
-  const open=()=>info('牛奶瀑布','海象庭院 · 珍珠白的水帘从庭院外沿缓缓流下。',[]),fallback=button('牛奶瀑布',open,menu)
-  pin(f.milkFall,'牛奶瀑布',open,.12,fallback)
- }
  for(let p of f.places){
   const open=()=>launch(p),fallback=button(p.name,open,menu)
   pin(p.node,p.name.split('（')[0],open,p.pin??(i===9?3.54:2.45),fallback)
@@ -1165,7 +1166,7 @@ function loop(now){
  cityFrame=requestAnimationFrame(loop)
  let dt=now-last;if(main.hidden||work.open||device.open||card.open||atlas.open||document.hidden||dt<(renderer.cpu?(eco?230:110):eco?53:31))return
  let state=[current,az,elev,scale,innerWidth,innerHeight,eco].join(':')
- if(current>=0&&!(current===2&&$('#motion').checked)&&stable===state&&Math.abs(look.y-level(current)-.91)<.003&&Math.abs(height-(viewHeight(innerWidth/innerHeight)/scale))<.003)return
+ if(current>=0&&stable===state&&Math.abs(look.y-level(current)-.91)<.003&&Math.abs(height-(viewHeight(innerWidth/innerHeight)/scale))<.003)return
  stable=state
  last=now;time+=Math.min(dt,70)/1000;let k=1-Math.exp(-Math.min(dt,70)/195),f=floors[current],ratio=innerWidth/innerHeight,portrait=ratio<=1
  let spread=1+(f?0:Math.min(.79,Math.max(0,(ratio-.64)*1.18)))

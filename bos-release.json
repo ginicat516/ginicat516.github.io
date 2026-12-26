@@ -1,9 +1,9 @@
 {
-  "version": "v181-deepsea-title",
+  "version": "v182-volume-detail",
   "files": {
     "index.html": {
-      "before": "f933f3d6b109adf3d3dd41cd8a94c2ef7c654c2fe593567b21aa3220fb107c7f",
-      "after": "4b1cb8ac782abe8c253ff48f3a2658583f5d4370169e68dcf4877dec5ff48ce6"
+      "before": "4b1cb8ac782abe8c253ff48f3a2658583f5d4370169e68dcf4877dec5ff48ce6",
+      "after": "fb6995ef6894db087d16d992a722e67293bb89ab1019a371c0a11f68fc7b1776"
     }
   }
 }

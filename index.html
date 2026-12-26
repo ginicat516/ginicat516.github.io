@@ -695,14 +695,13 @@ async function copyCreatorEmail(){
 </script>
 <dialog id="atlas"><button class="x" onclick="atlas.close()">×</button><img src="assets/atlas.jpg" alt="镜渊城地图原画"></dialog>
 <dialog id="device"><div id="case"></div><div id="screen"><div class="brand">blueishell<button aria-label="小海人儿" onclick="Culture.crystal()"></button></div><div id="apps"></div>
-<section id="shellPrefs" hidden aria-label="设置">
-<button id="prefsBack">‹ 返回手机</button>
-<strong>设置</strong>
-
-<p id="quality">地图渲染</p>
-<button data-eco="1">节能</button><button data-eco="0">标准</button>
-<p role="status" id="bookError"></p>
-</section></div></dialog>
+<section id="shellPrefs" class="jyInsideApp" hidden aria-label="设置">
+<div class="jyInsideHead"><button id="prefsBack" class="jyInsideClose" type="button" aria-label="返回手机">×</button><div class="jyInsideStars" aria-hidden="true">✧ ◈ ✧</div><h2>设置</h2></div>
+<div class="jyInsideBody"><div class="edition jyQualityCard"><h3>地图渲染</h3><p id="quality">地图渲染</p>
+<div class="jyQualityOptions"><button data-eco="1">节能</button><button data-eco="0">标准</button></div>
+<p role="status" id="bookError"></p></div></div>
+</section>
+<section id="jyInsideApp" class="jyInsideApp" hidden aria-label="城市应用"><div class="jyInsideHead"><button class="jyInsideClose" type="button" aria-label="返回手机">×</button><div class="jyInsideStars" aria-hidden="true">✧ ◈ ✧</div><h2 id="jyInsideTitle"></h2></div><div class="jyInsideBody" id="jyInsideBody"></div></section></div></dialog>
 <dialog id="card"><button class="x" onclick="card.close()">×</button><h2></h2><div id="bodycopy"></div></dialog>
 <style>
 /* AUREL: only the bar occupies the full dialog, with a single floating return control. */
@@ -1960,7 +1959,7 @@ sleep.setAttribute('aria-label','唤醒小手机');sleep.innerHTML='<span class=
 screenUI.append(sleep);let locked=false;
 function setPhoneSleep(on){
  locked=on;sleep.hidden=!on;screenUI.classList.toggle('jyScreenLocked',on);
- for(const el of screenUI.querySelectorAll('.brand,#apps,.tideStatus,#shellPrefs')){if(on){el.dataset.jyPriorInert=el.hasAttribute('inert')?'1':'0';el.setAttribute('inert','')}else{if(el.dataset.jyPriorInert!=='1')el.removeAttribute('inert');delete el.dataset.jyPriorInert}}
+ for(const el of screenUI.querySelectorAll('.brand,#apps,.tideStatus,#shellPrefs,#jyInsideApp')){if(on){el.dataset.jyPriorInert=el.hasAttribute('inert')?'1':'0';el.setAttribute('inert','')}else{if(el.dataset.jyPriorInert!=='1')el.removeAttribute('inert');delete el.dataset.jyPriorInert}}
  if(on)hud.hidden=true;
 }
 sleep.addEventListener('click',e=>{e.stopPropagation();setPhoneSleep(false)});
@@ -2124,7 +2123,7 @@ function showWarriors(){
  info('勇士榜','这里记录愿意分享自己人机共创经验的同行者，不按成绩或投稿数量排名。<br><br>城主确认收到投稿后，将把投稿名片中确认的昵称或笔名列入勇士榜。名单由城主整理更新，不公开回信邮箱或其他名片信息。'+
   '<div class="edition" style="text-align:left;display:flex;align-items:center;gap:10px"><span style="color:#bde5ff;font-size:13px;flex-shrink:0">01</span><div style="flex:1"><strong>Gini</strong><small>镜渊城城主</small></div><button id="founderCard" type="button" style="margin:0;white-space:nowrap">查看名片</button></div>'+
   '<p style="color:#bde5ff;font-size:14px">更多同行者，待公布。</p>')
- const entry=bodycopy.querySelector('#founderCard')
+ const entry=(device.open&&!$('#jyInsideApp').hidden?$('#jyInsideBody'):bodycopy).querySelector('#founderCard')
  entry.onclick=showFounderCard
  // Give both the name card row and its explicit button the same action.
  entry.closest('.edition').onclick=e=>{if(e.target!==entry)showFounderCard()}
@@ -3055,4 +3054,161 @@ return {crystal}
 @media(max-width:350px){#card #creatorContact a.creator-email-link{gap:7px}}
 
 </style>
-</body></html>
+<style id="jyPhoneInsideApps204">
+/* Preserve the current screen wallpaper and crystal chassis; hide the home icons, not the wallpaper. */
+#screen:has(.jyInsideApp:not([hidden]))>.brand,#screen:has(.jyInsideApp:not([hidden]))>#apps,#screen:has(.jyInsideApp:not([hidden]))>.tideStatus{visibility:hidden!important;pointer-events:none!important}
+#screen .jyInsideApp{position:absolute;inset:8% 4.5% 8%;z-index:6;display:flex;flex-direction:column;min-height:0;padding:0;background:transparent;text-align:center;color:#edfaff;font:400 clamp(12px,4.5cqw,19px)/1.78 system-ui,sans-serif;overflow:hidden;overscroll-behavior:contain;isolation:isolate}
+#screen.jyScreenLocked .jyInsideApp{visibility:hidden!important}
+#screen .jyInsideHead{position:relative;flex:none;padding:8.5cqw 1.5cqw 3.2cqw;text-align:center}
+#screen .jyInsideStars{color:#ffe4b6;letter-spacing:.5cqw;font-size:6.6cqw;line-height:1;filter:drop-shadow(0 0 5px cyan);margin:0 0 3.2cqw}
+#screen .jyInsideHead h2{font:600 clamp(16px,6.2cqw,26px)/1.35 system-ui,sans-serif;letter-spacing:.08em;color:#ffe1ac;text-shadow:0 0 14px #4bcfff;margin:0;overflow-wrap:anywhere}
+#screen .jyInsideHead h2:before{content:none}
+#screen .jyInsideClose,#screen #shellPrefs #prefsBack{position:absolute;right:.8cqw;top:.3cqw;width:12.4cqw;height:12.4cqw;min-height:32px;min-width:32px;padding:0;line-height:1;display:grid;place-items:center;margin:0;color:#edfaff;border:1px solid #add8fb;border-radius:50%;background:linear-gradient(#154980eb,#021540ed);box-shadow:inset 0 0 9px #54cfff45,0 3px 12px #00103677;font:400 7cqw/1 system-ui;outline:none;touch-action:manipulation}
+#screen .jyInsideBody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#75b9e580 transparent;padding:1.6cqw 3cqw 4cqw;text-shadow:0 1px 4px #031329,0 0 5px #0313298c;background:transparent;border-radius:4cqw}
+#screen .jyInsideBody p{font:inherit;color:inherit;margin:0 0 4.5cqw;text-align:inherit;letter-spacing:normal;text-shadow:inherit;overflow-wrap:anywhere}
+#screen .jyInsideBody p:last-child{margin-bottom:0}
+#screen .jyInsideBody .edition{display:block;padding:3.5cqw;margin:3.2cqw 0;background:linear-gradient(125deg,#20649488,#0b204b88);border:1px solid #93dbff60;border-radius:4.5cqw;color:#ffebc6;text-decoration:none;overflow-wrap:anywhere;max-width:100%;font-size:inherit;line-height:1.65;box-shadow:none;outline:none}
+#screen .jyInsideBody article.edition:before{content:none}
+#screen .jyInsideBody .edition small{display:block;color:#bde5ff;font:400 3.7cqw/1.6 system-ui;margin:1.3cqw 0}
+#screen .jyInsideBody article.edition p{color:#edfaff;font:inherit;text-align:left;letter-spacing:normal;text-shadow:none;margin:0 0 3.1cqw}
+#screen .jyInsideBody article.edition h3{line-height:1.4;overflow-wrap:anywhere}
+#screen .jyInsideBody button{font:500 4.1cqw/1.3 system-ui,sans-serif;min-height:34px;margin:1cqw;padding:2cqw 3.6cqw;color:#ffebc6;touch-action:manipulation}
+#screen .jyInsideBody .edition button{flex:none}
+#screen .jyQualityCard h3{font:600 5cqw/1.4 system-ui;color:#ffe1ac;margin:0 0 3cqw}
+#screen .jyQualityCard #quality{font-size:4cqw;margin-bottom:4cqw;color:#cceeff}
+#screen .jyQualityOptions{display:flex;justify-content:center;gap:3cqw}
+#screen #shellPrefs .jyQualityOptions button{margin:0;min-height:36px;font-size:4.6cqw;padding:2.4cqw 5cqw}
+#screen #shellPrefs .jyQualityOptions button[aria-pressed="true"]{background:radial-gradient(ellipse at 50% 10%,#297aaa,#072950);border-color:#c5ecff;color:#fff0c9;box-shadow:inset 0 0 9px #6ce3ff76,0 0 8px #52cfff52}
+#screen #shellPrefs #bookError:empty{display:none}
+</style>
+<script id="jyPhoneInsideApps204Logic">
+(()=>{const panel=$('#jyInsideApp'), area=$('#jyInsideBody'),title=$('#jyInsideTitle'),settings=$('#shellPrefs'),close=panel.querySelector('.jyInsideClose');
+const names=new Set(['勇士榜','同行者应用作品','同行者Shell','同行者 Shell','镜渊城杂志','公告板','Gini · 镜渊城城主']);
+const originalInfo=info;
+function clearApp(){panel.hidden=true;panel.setAttribute('inert','');area.replaceChildren();if(settings.hidden){for(const el of screenUI.querySelectorAll('.brand,#apps,.tideStatus'))el.removeAttribute('inert')}}
+close.onclick=clearApp;
+device.addEventListener('close',clearApp);
+const updateQuality=()=>{const selected=prefs.get('eco')==='1'?'1':'0';settings.querySelectorAll('[data-eco]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.eco===selected)));$('#quality').textContent='当前为'+(selected==='1'?'节能':'标准')};
+new MutationObserver(()=>{if(!settings.hidden){clearApp();updateQuality()}}).observe(settings,{attributes:true,attributeFilter:['hidden']});
+info=function(n,s='',actions=[]){
+ if(!device.open||!names.has(n))return originalInfo(n,s,actions);
+ if(card.open)card.close();
+ hidePhoneSettings();
+ for(const el of screenUI.querySelectorAll('.brand,#apps,.tideStatus'))el.setAttribute('inert','');
+ title.textContent=n;panel.setAttribute('aria-label',n);
+ // Match the original modal HTML and action handlers without opening a second dialog.
+ const content=document.createElement('div');content.innerHTML=s;area.replaceChildren(content);
+ actions.forEach(([label,fn])=>button(label,fn,area));
+ panel.hidden=false;panel.removeAttribute('inert');area.scrollTop=0;
+ close.blur();
+};
+panel.setAttribute('inert','');
+})();
+</script><style id="jyNativePhone205">
+#screen .jyInsideApp{inset:7.8% 4.5% 7.1%;font-size:clamp(11px,4.25cqw,17px);line-height:1.55;text-align:left}
+#screen .jyInsideHead{display:flex;align-items:center;justify-content:center;padding:0 13cqw;height:15cqw;flex:none;border-bottom:1px solid #99d9ff55;margin-bottom:3.2cqw;background:linear-gradient(180deg,#04204d30,#092c5220);border-radius:4cqw 4cqw 0 0}
+#screen .jyInsideHead .jyInsideStars{display:none}
+#screen .jyInsideHead h2{font:650 clamp(13px,5.2cqw,23px)/1.25 system-ui,sans-serif;letter-spacing:.025em;text-shadow:0 1px 7px #072341;color:#edf7ff;text-align:center;white-space:normal}
+#screen .jyInsideClose,#screen #shellPrefs #prefsBack{top:50%;left:0;right:auto;transform:translateY(-50%);border:0;border-radius:50%;background:#113e6670;box-shadow:none;width:11cqw;height:11cqw;font-size:6.5cqw;color:#e7f8ff}
+#screen .jyInsideBody{padding:1.3cqw 1.7cqw 3cqw;line-height:1.6;font-size:inherit}
+#screen .jyInsideBody p{margin:0 0 2.5cqw}
+#screen .jySectionLabel{font:600 3.6cqw/1.45 system-ui;letter-spacing:.04em;color:#afd9f7;margin:4cqw 1.5cqw 1.6cqw;text-shadow:0 1px 5px #061b35}
+#screen .jySectionLabel:first-child{margin-top:.6cqw}
+#screen .jyInsideBody .jyNativeCard,#screen .jyInsideBody .edition{border:1px solid #a5d9ff52;background:linear-gradient(120deg,#143e65c4,#092749a8);border-radius:4.5cqw;padding:3.6cqw;margin:0 0 3.5cqw;color:#edfaff;text-shadow:0 1px 4px #051629;box-shadow:inset 0 1px 0 #b9ebff0d}
+#screen .jyNativeCard h3{font-size:4.6cqw;line-height:1.45;font-weight:650;color:#edfaff;margin:0 0 2cqw}
+#screen .jyInsideBody .jyNativeCard p,#screen .jyNativeCard small{font-size:4cqw;line-height:1.65}
+#screen .jyNativeCard small{display:block;color:#bdd7ee}
+#screen .jyInsideBody .jyNativeCard .jyNativeNote{font-size:3.65cqw;color:#b8d5ef}
+#screen .jyNativeList{display:flex;flex-direction:column;gap:2cqw;margin:0 0 4cqw}
+#screen .jyInsideBody .jyListRow{display:flex;align-items:center;width:100%;text-align:left;gap:2.8cqw;padding:3.5cqw;margin:0;min-height:18cqw;background:linear-gradient(120deg,#143e65c4,#092749a8);border:1px solid #a5d9ff52;border-radius:4.5cqw;box-shadow:none;color:#edfaff;text-shadow:none}
+#screen .jyListRow .jyRowMain{min-width:0;flex:1}
+#screen .jyListRow strong{display:block;font-size:4.65cqw;line-height:1.45;font-weight:650;white-space:normal;overflow-wrap:anywhere;color:#f2f7ff}
+#screen .jyListRow small{display:block;font:400 3.5cqw/1.45 system-ui;color:#b9d7f1;margin-top:1.2cqw}
+#screen .jyChevron{font:400 6cqw/1 system-ui;color:#b2d9f2;flex:none}
+#screen .jyDateChip{font:600 3.2cqw/1.3 system-ui;color:#c4e8ff;letter-spacing:.02em;display:block;margin-bottom:1.9cqw}
+#screen .jyBadge{display:inline-block;border-radius:2cqw;background:#80c5ff24;color:#b9e4ff;padding:1.2cqw 2cqw;font:600 3.25cqw system-ui;margin:0 0 1.5cqw}
+#screen .jyAppEmpty{padding:6cqw 3cqw;text-align:center;min-height:42cqw;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#screen .jyAppIcon{display:block;width:21cqw;height:21cqw;margin:0 0 2cqw;background-size:100% 100%;background-position:center;background-repeat:no-repeat;filter:drop-shadow(0 0 7px #a0dfff44)}
+#screen .jyAppIcon svg{display:block;width:65%;margin:auto;stroke:#bdeaff;fill:#88cfff33}
+#screen .jyInsideBody .jyAppEmpty h3{font-size:5cqw;color:#e8f5ff;margin:2cqw 0}
+#screen .jyInsideBody .jyAppEmpty p{font-size:3.85cqw;color:#bfd8ed;text-align:center}
+#screen .jyInsideBody .jyFullAction{display:block;width:100%;border-radius:3cqw;margin:2cqw 0 0;background:linear-gradient(135deg,#2675a7df,#16507bdc);border:1px solid #9ce5ff87;color:#eef9ff;min-height:40px;font:600 4.2cqw system-ui}
+#screen .jyInsideBody .jyQualityCard{padding:3cqw}
+#screen .jyQualityCard h3{font-size:4.6cqw;color:#eef6ff;margin:0 0 1.5cqw}
+#screen .jyQualityCard #quality{color:#bfd8ed;font-size:3.6cqw;margin-bottom:3cqw}
+#screen #shellPrefs .jyQualityOptions{display:flex;gap:1cqw;justify-content:stretch;background:#001a3ea6;padding:1cqw;border-radius:3.4cqw;border:1px solid #92d6ff3a}
+#screen #shellPrefs .jyQualityOptions button{flex:1;min-height:35px;border:0;border-radius:2.6cqw;box-shadow:none;background:transparent;color:#b7d7ed;line-height:1.2;padding:2.5cqw 2cqw;font-size:4.25cqw}
+#screen #shellPrefs .jyQualityOptions button[aria-pressed=true]{background:linear-gradient(145deg,#3c8ebacc,#15537aea);color:#fff;box-shadow:0 1px 5px #0005}
+#screen #shellPrefs .jyQualityOptions button[aria-pressed=true]:after{content:' ✓';font-size:3.8cqw;color:#bcf2ff}
+#screen .jyInsideBody .jyWarriorRow{padding:3.1cqw 3.2cqw;align-items:center;gap:2.5cqw}
+#screen .jyWarriorRow .jyRankAvatar{width:14cqw;height:14cqw;display:grid;place-items:center;border-radius:50%;border:1px solid #bbdefb88;background:radial-gradient(circle at 30% 20%,#6bbddd,#124178);font:600 6cqw Georgia;color:#fff1bf;flex:none}
+#screen .jyInsideBody .jyWarriorRow #founderCard{min-height:36px;padding:1.5cqw 2cqw;background:transparent;border:0;box-shadow:none;color:#bde4ff;font-size:3.85cqw;white-space:nowrap}
+#screen .jyInfoDisclosure summary{cursor:pointer;font-weight:600;font-size:4.2cqw;color:#d8edff;padding:1cqw 0}
+#screen .jyInfoDisclosure[open] summary{margin-bottom:2.5cqw}
+#screen .jyInfoDisclosure .jyDescription{font:400 3.8cqw/1.75 system-ui;color:#c8e0f4;overflow-wrap:anywhere}
+#screen .jyInsideBody .jyArticleDetail{background:#092a52bb;border-radius:4cqw;border:1px solid #91cbf34d;padding:4cqw;color:#edfaff}
+#screen .jyInsideBody .jyArticleDetail p{color:#edfaff;text-align:left}
+@media(prefers-reduced-motion:no-preference){#screen .jyInsideApp:not([hidden]) .jyInsideBody{animation:jyPhoneAppEnter .18s ease-out}@keyframes jyPhoneAppEnter{from{opacity:.85;transform:translateX(2%)}to{opacity:1;transform:translateX(0)}}}
+</style>
+<script id="jyNativePhone205Logic">
+(()=>{const panel=$('#jyInsideApp'),area=$('#jyInsideBody'),title=$('#jyInsideTitle'),settings=$('#shellPrefs'),back=panel.querySelector('.jyInsideClose'),baseInfo=info,goHome=back.onclick;
+back.textContent='‹';$('#prefsBack').textContent='‹';
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function section(t){return el('div','jySectionLabel',t)}
+function glass(){return el('div','jyNativeCard')}
+function icon(name){const root=Array.from(document.querySelectorAll('#apps button')).find(b=>b.textContent.trim()===name);const orig=root?.querySelector('i');const i=orig?orig.cloneNode(true):el('i');i.className='jyAppIcon';i.setAttribute('aria-hidden','true');return i}
+function empty(label,heading,description){const box=glass();box.classList.add('jyAppEmpty');box.append(icon(label),el('h3','',heading),el('p','',description));return box}
+function resetBack(fn,caption){back.onclick=fn||goHome;back.setAttribute('aria-label',caption||'返回手机')}
+function showListArticle(a,returnToList){title.textContent='公告详情';const detail=a.cloneNode(true);detail.classList.add('jyArticleDetail');area.replaceChildren(detail);area.scrollTop=0;resetBack(returnToList,'返回公告板')}
+info=function(n,s='',actions=[]){baseInfo(n,s,actions);if(!device.open||panel.hidden||title.textContent!==n)return;
+ resetBack();
+ if(n==='勇士榜'){
+  const content=area.firstElementChild,row=content.querySelector('.edition'),note=content.querySelector('p:last-child');
+  if(!row||!note)return;
+  row.remove();note.remove();const desc=el('div','jyDescription');desc.append(...content.childNodes);
+  row.classList.add('jyWarriorRow');
+  const rank=row.firstElementChild;rank.className='jyRankAvatar';rank.textContent='01';rank.style.cssText='';
+  const button=row.querySelector('#founderCard');button.textContent='名片 ›';
+  const details=el('details','jyNativeCard jyInfoDisclosure');details.append(el('summary','','关于勇士榜'),desc);
+  area.replaceChildren(section('同行者名录'),row,el('p','jyNativeNote','更多同行者，待公布。'),section('名录说明'),details);
+ }else if(n==='Gini · 镜渊城城主'){
+  resetBack(actions.find(([label])=>label==='返回勇士榜')?.[1],'返回勇士榜');
+ }else if(n==='同行者应用作品'){
+  const text=area.firstElementChild?.querySelectorAll('p');area.replaceChildren(section('全部作品'),empty(n,'暂无应用作品',text?.[0]?.textContent||'这里将展示同行者自主创作的网站与 App。'));
+  const box=glass();box.append(el('h3','','欢迎联动'),el('p','',text?.[1]?.textContent||'在建设中，欢迎携带你的作品来与镜渊城联动。'));area.append(section('联动'),box);
+ }else if(n==='同行者Shell'||n==='同行者 Shell'){
+  area.replaceChildren(section('同行者专栏'),empty('同行者Shell','在建设中',''));
+ }else if(n==='镜渊城杂志'){
+  const content=area.firstElementChild,action=Array.from(area.querySelectorAll('button')).find(b=>b.textContent==='前往作品管理');
+  const intro=s.split('<br>')[0],way=s.split('<br>').at(-1),box=glass();
+  box.append(el('h3','','欢迎投稿'),el('p','',intro),el('p','jyNativeNote',way));if(action){action.classList.add('jyFullAction');box.append(action)}
+  area.replaceChildren(section('期刊目录'),empty(n,'暂无已出版期刊',''),section('投稿'),box);
+ }else if(n==='公告板'){
+  const articles=Array.from(area.querySelectorAll('article'));const list=el('div','jyNativeList');
+  for(const a of articles){const r=el('button','jyListRow');r.type='button';const m=el('div','jyRowMain');m.append(el('span','jyDateChip',a.querySelector('small')?.textContent||''),el('strong','',a.querySelector('h3')?.textContent||'公告'));const excerpt=a.querySelector('p')?.textContent||'';m.append(el('small','',excerpt.length>37?excerpt.slice(0,37)+'…':excerpt));r.append(m,el('span','jyChevron','›'));r.onclick=()=>showListArticle(a,()=>info(n,s,actions));list.append(r)}
+  area.replaceChildren(section('最新公告'),list);
+ }
+ area.scrollTop=0;
+}
+const settingsBody=settings.querySelector('.jyInsideBody');settingsBody.prepend(section('显示与性能'));
+const hint=el('div','jySectionLabel','节能模式会降低地图渲染开销。');hint.style.fontWeight='400';settingsBody.append(hint);
+// Native preference toggles remain on the settings page, with immediate selection feedback.
+for(const b of settings.querySelectorAll('[data-eco]'))b.onclick=()=>{
+ setEco(b.dataset.eco);
+ const value=prefs.get('eco')==='1'?'1':'0';
+ settings.querySelectorAll('[data-eco]').forEach(k=>k.setAttribute('aria-pressed',String(k.dataset.eco===value)));
+ $('#quality').textContent='当前为'+(value==='1'?'节能':'标准');
+};
+})();
+</script><style id="jyPhoneGlass206">
+/* Borrow the cultural collection's glass palette, with a lighter lower
+   stop so the original undersea wallpaper remains readable through the cards. */
+#screen .jyInsideApp{--jyAppGlass:linear-gradient(125deg,#20639752,#081b3f45);--jyAppEdge:#96dcff47;--jyAppRim:inset 0 1px 0 #e4faff24,0 3px 12px #00132b22}
+#screen .jyInsideBody .jyNativeCard,#screen .jyInsideBody .edition,#screen .jyInsideBody .jyListRow,#screen .jyInsideBody .jyArticleDetail{background:var(--jyAppGlass);border-color:var(--jyAppEdge);box-shadow:var(--jyAppRim);text-shadow:0 1px 4px #031c42}
+#screen .jyInsideHead{background:linear-gradient(#63b9ed13,#3070b209);border-bottom-color:#96dcff47}
+#screen .jyInsideClose,#screen #shellPrefs #prefsBack{background:linear-gradient(#63b9ed26,#3070b20d);border:1px solid #96dcff47}
+#screen #shellPrefs .jyQualityOptions{background:linear-gradient(125deg,#20639730,#081b3f40);border-color:#96dcff47}
+#screen #shellPrefs .jyQualityOptions button[aria-pressed=true]{background:linear-gradient(125deg,#63b9ed66,#3070b24d);box-shadow:inset 0 1px 0 #e4faff24}
+#screen .jyInsideBody .jyFullAction{background:linear-gradient(#63b9ed42,#3070b22e);border-color:#96dcff72;box-shadow:inset 0 1px 0 #e4faff24}
+#screen .jyWarriorRow .jyRankAvatar{background:radial-gradient(circle at 30% 20%,#6bbddd66,#12417833);border-color:#96dcff72}
+</style></body></html>

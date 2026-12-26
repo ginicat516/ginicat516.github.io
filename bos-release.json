@@ -1,13 +1,13 @@
 {
-  "version": "v167-crystal-art",
+  "version": "v168-transparent-art",
   "files": {
     "index.html": {
-      "before": "f431f1e33650d4c3016725886c9a64c8e9218cd6a6ad6c1b2040043648344eac",
-      "after": "eb47adf66796d0f5cc46c4bef3689e3117075e0b5e81ee724c9b60187a009a6b"
+      "before": "eb47adf66796d0f5cc46c4bef3689e3117075e0b5e81ee724c9b60187a009a6b",
+      "after": "7cdd7e811f819e4e6c8d82bc8f9f42c5563f4a26688b6b7fdbd1167b928ab261"
     },
     "assets/orbits.js": {
-      "before": "a5b61d4f3f83a549cae382740874dfe2d0f1f5b4f267b36ace25875a3193557c",
-      "after": "191905dc266dfafc113bae6c3ca233b64cc7091b20e742ea91bf836f34dbc70d"
+      "before": "191905dc266dfafc113bae6c3ca233b64cc7091b20e742ea91bf836f34dbc70d",
+      "after": "9943bae4368eefe28981e550ba0bce072e0c88f09d1eb07324f99e907b97248b"
     }
   }
 }

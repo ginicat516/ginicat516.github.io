@@ -1,9 +1,9 @@
 {
-  "version": "v197-skill-restore-and-glass-cards",
+  "version": "v198-counter-fixed-transparent-masthead",
   "files": {
     "index.html": {
-      "before": "6f00461cb1413c14c4a32dcbfab504571762a8b326057756e8681ec8f01d2f97",
-      "after": "fe81604e4d8273aef417634ec5864a22b9e0a5eff757ca6f9c67f4508245f687"
+      "before": "fe81604e4d8273aef417634ec5864a22b9e0a5eff757ca6f9c67f4508245f687",
+      "after": "0813b700edf10493aa1f443a4f0d31eb94ce6ac9852d7ed7b8492ed3bb69acc6"
     }
   }
 }

@@ -2107,7 +2107,7 @@ function bulletinBoard(){
   '<p style="text-align:right;margin:16px 0 0">Gini · 镜渊城城主</p></article>',
   [['前往作品管理投稿',()=>{card.close();diary('manage')}],['查看勇士榜',showWarriors],['同行者应用作品',companionApps]])
 }
-function crystal(){tilt(0);openSkillCounter(core);const holder=document.querySelector('#journal .counterOC'),source=document.querySelector('#screen .jyReferenceOC svg');if(holder&&source){const svg=source.cloneNode(true),clip=svg.querySelector('clipPath'),img=svg.querySelector('image');if(clip&&img){clip.id='jyCounterOCClip';img.setAttribute('clip-path','url(#jyCounterOCClip)')}holder.replaceChildren(svg)}}
+function crystal(){tilt(0);openSkillCounter(core);const returnButton=document.querySelector("#journal:has(.skillShelf)>header button");if(returnButton)returnButton.textContent="返回手机 ×";const holder=document.querySelector('#journal .counterOC'),source=document.querySelector('#screen .jyReferenceOC svg');if(holder&&source){const svg=source.cloneNode(true),clip=svg.querySelector('clipPath'),img=svg.querySelector('image');if(clip&&img){clip.id='jyCounterOCClip';img.setAttribute('clip-path','url(#jyCounterOCClip)')}holder.replaceChildren(svg)}}
 mountOrbits([
  ['OC与名片',0,start(profile)],
  ['文化作品集',3,()=>diary('list')],
@@ -2896,4 +2896,56 @@ return {crystal}
 })();
 
 </script>
+<style id="jyCounterMast198">
+/* V198: Counter uses the same Blueishell masthead; scroll only the shelf. */
+#journal[open]:has(.skillShelf){
+ position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;
+ display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;
+ border:0;border-radius:0;outline:none;box-shadow:none;background:linear-gradient(180deg,#001b406b,#00163722 42%,#00153452),#042961 url("assets/journal-ocean.jpeg") center/cover no-repeat;
+}
+#journal:has(.skillShelf)::before{display:none}
+#journal:has(.skillShelf)>header{
+ position:relative;top:auto;flex:none;display:flex;box-sizing:border-box;align-items:center;justify-content:space-between;
+ width:min(1010px,94%);margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 0 10px;gap:5px;flex-wrap:nowrap;
+ border:0;border-bottom:1px solid #96dcff47;background:transparent;backdrop-filter:none;box-shadow:none;z-index:2;
+ text-shadow:0 1px 5px #001638;touch-action:none;
+}
+#journal:has(.skillShelf)>header>strong{
+ flex:1;min-width:0;display:flex;align-items:center;gap:6px;margin:0;padding:0;white-space:nowrap;
+ letter-spacing:0;font:italic clamp(16px,4.6vw,21px)/1.4 Georgia,serif;color:#ffe1a4;
+}
+#journal:has(.skillShelf)>header>strong .counterOC{width:clamp(27px,8vw,36px);margin:0;flex:none}
+#journal:has(.skillShelf)>header>strong .counterOC svg{display:block;width:100%;height:100%}
+#journal:has(.skillShelf)>header>div{flex:none;display:flex;gap:5px;align-items:center}
+#journal:has(.skillShelf)>header button,#journal:has(.skillShelf) .skillShelf button{
+ display:inline-flex;box-sizing:border-box;align-items:center;justify-content:center;flex:none;
+ min-width:0;width:auto;height:auto;min-height:40px;margin:0;padding:7px 8px;border:1px solid #96dcff47;
+ background:linear-gradient(#63b9ed26,#3070b20d);border-radius:12px;box-shadow:none;color:#eef8ff;
+ font:14px/1.35 system-ui,"PingFang SC",sans-serif;white-space:nowrap;cursor:pointer;
+}
+#journal:has(.skillShelf) .skillShelf button.prime{flex:auto;color:#ffe1a4}
+#journal:has(.skillShelf) button:hover{background-color:#1d508355;border-color:#9be4ff;filter:none}
+#journal:has(.skillShelf) button:focus-visible{outline:2px solid #9be4ff;outline-offset:2px;filter:none}
+#journal:has(.skillShelf)>section{
+ flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;
+ -webkit-overflow-scrolling:touch;touch-action:pan-y;width:min(1010px,94%);margin:0 auto;
+ padding:12px 0 max(16px,env(safe-area-inset-bottom));scrollbar-width:thin;scrollbar-color:#96dcff47 transparent;
+}
+#journal:has(.skillShelf) .skillShelf{display:grid;gap:10px;max-width:680px;margin:0 auto;padding:0;min-height:0}
+#journal:has(.skillShelf) .skillShelf article,#journal:has(.skillShelf) .skillShelf>div{
+ width:100%;min-width:0;padding:13px 18px;margin:0;border:1px solid #96dcff47;border-radius:12px;
+ background:linear-gradient(#63b9ed26,#3070b20d);backdrop-filter:none;outline:0;box-shadow:none;
+}
+#journal:has(.skillShelf) .skillShelf h3{font:500 1.05rem/1.55 system-ui;margin:0;color:#f2faff}
+#journal:has(.skillShelf) .skillShelf small{font:400 .8rem/1.5 system-ui;color:#add3ea}
+#journal:has(.skillShelf) .skillShelf p{font:400 .9rem/1.6 system-ui;color:#cbeaff;margin:5px 0 12px}
+#journal:has(.skillShelf) .skillShelf footer{gap:6px}
+#journal:has(.skillShelf) .skillShelf details{border-color:#96dcff47}
+@media(max-width:370px){
+ #journal:has(.skillShelf)>header>strong{font-size:15px;gap:5px}
+ #journal:has(.skillShelf)>header button{padding-inline:5px}
+ #journal:has(.skillShelf) .skillShelf article{padding-inline:12px}
+}
+
+</style>
 </body></html>

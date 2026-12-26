@@ -314,12 +314,12 @@ function chime(){
   charmAudio=charmAudio||new Audio();
   const emit=()=>{
    const t=charmAudio.currentTime;
-   // Two small inharmonic crystal contacts, each with a fast attack and a soft decaying tail.
-   [[0,1,.15],[.094,.85,.085]].forEach(([offset,pitch,level])=>{
-    [[1480,1,.19],[2267,.44,.15],[3619,.24,.09],[5263,.13,.048]].forEach(([freq,amp,decay])=>{
+   // One bright wind-chime strike: a high clear resonance with fleeting glass overtones.
+   [[0,1,.135]].forEach(([offset,pitch,level])=>{
+    [[2520,1,.32],[3787,.24,.21],[5164,.18,.095],[7230,.065,.040]].forEach(([freq,amp,decay])=>{
      const o=charmAudio.createOscillator(),g=charmAudio.createGain(),a=t+offset;
      o.type='sine';o.frequency.value=freq*pitch;g.gain.setValueAtTime(.0001,a);
-     g.gain.exponentialRampToValueAtTime(level*amp,a+.004);
+     g.gain.exponentialRampToValueAtTime(level*amp,a+.0025);
      g.gain.exponentialRampToValueAtTime(.0001,a+decay*2.6);
      o.connect(g);g.connect(charmAudio.destination);o.start(a);o.stop(a+decay*2.6+.01);
      o.onended=()=>{o.disconnect();g.disconnect()};

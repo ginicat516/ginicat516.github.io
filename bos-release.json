@@ -1,9 +1,9 @@
 {
-  "version": "v226-illustrated-services",
+  "version": "v231-theater-gini-shell-magazine",
   "files": {
     "index.html": {
-      "before": "a958ac6731a0601ba27758efd425094d0a4489a2975d44ebb730229e8644ed25",
-      "after": "fd713b461cdccff22d46516411e7111e4a0aae0513f7af3c7528eee43f04c4c7"
+      "before": "fd713b461cdccff22d46516411e7111e4a0aae0513f7af3c7528eee43f04c4c7",
+      "after": "eb465debcfcc4ffb8b833b066d95876b6c2e31231b7fb3da3a30f3ed35855f54"
     }
   }
 }

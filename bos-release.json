@@ -1,9 +1,9 @@
 {
-  "version": "v242-settings-fixed-art-chime",
+  "version": "v243-hires-settings-art",
   "files": {
     "index.html": {
-      "before": "1631f1deee30ee69d2c94aa893f098e95421e2fe2a55d8d87a0822edecba50d2",
-      "after": "703a6076888df6f757d2abc4246634740b776a82de12c49ef866f75af195b00a"
+      "before": "703a6076888df6f757d2abc4246634740b776a82de12c49ef866f75af195b00a",
+      "after": "69c7b2ba64fb0ed43f52fa84b0cf66e39a108ee74a80e5bfb2679bdfc9a42bcd"
     }
   }
 }

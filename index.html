@@ -1780,6 +1780,7 @@ function focusFloor(i){
  floors.forEach((s,n)=>{let b=button(s.name,()=>focusFloor(n),menu);b.insertAdjacentHTML('afterbegin','<span>'+s.id+'F</span>')})
  }
  transit.forEach(a=>button(a.name,()=>launch(a),menu))
+ window.jyButterflyFloorChanged?.(i)
 }
 function zoom(f){scale=Math.min(4,Math.max(.66,scale*f))}
 function viewHeight(r){if(!originalArt&&current>=0&&current!==3){
@@ -1821,6 +1822,7 @@ function loop(now){
  b.style.left=x+'px';b.style.top=y+'px'
  fallback.hidden=b.style.visibility==='visible'&&document.elementFromPoint(x,y-b.offsetHeight/2)===b
  }
+ window.jyButterflyRender?.()
 }
 function pick(e){
  ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),cam)
@@ -4918,4 +4920,196 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
 #screen #diaryHost[data-jy229-gini] .jy229GiniExpand::after{content:"⛶";font:20px/1 system-ui}
 #screen #diaryHost[data-jy229-gini] .jy229GiniHero.jy229Full .jy229GiniExpand::after{content:"⊡";font:20px/1 system-ui}
 </style>
+<style id="jyButterfly264Style">
+/* 蝶影: a single independent, non-blocking SVG perch. */
+#jyButterfly264{
+ position:fixed!important;left:0;top:0;z-index:4;width:36px!important;height:34px!important;
+ min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;
+ border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;
+ color:inherit;transform:translate3d(-100px,-100px,0);touch-action:none;pointer-events:auto;
+ -webkit-tap-highlight-color:transparent;appearance:none;cursor:pointer;
+}
+#jyButterfly264[hidden]{display:none!important}
+#jyButterfly264 svg{display:block;width:36px;height:34px;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 1px #eab7ffcc) drop-shadow(0 0 2.5px #a360e66e)}
+#jyButterfly264 .jy264Body{transform-origin:18px 17px;transform:rotate(calc(7deg + var(--jy264Tilt,0deg)))}
+#jyButterfly264 .jy264Wing{transform-box:view-box;transform-origin:18px 17px;animation:jy264Rest 12s ease-in-out infinite;--jy264RestWidth:1}
+#jyButterfly264 .jy264Far{--jy264RestWidth:.68}
+#jyButterfly264[data-state="flying"] .jy264Wing{animation:jy264Flap .36s ease-in-out infinite}
+#jyButterfly264[data-motion="off"] .jy264Wing{animation:none!important;transform:scaleX(var(--jy264RestWidth))}
+#jyButterfly264:focus-visible{outline:1px solid #d7f7ff;outline-offset:2px;border-radius:50%!important}
+@keyframes jy264Flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.24)}}
+@keyframes jy264Rest{0%,80%,92%,100%{transform:scaleX(var(--jy264RestWidth))}84%,88%{transform:scaleX(calc(var(--jy264RestWidth)*.65))}86%,90%{transform:scaleX(calc(var(--jy264RestWidth)*.96))}}
+@media(prefers-reduced-motion:reduce){#jyButterfly264 .jy264Wing{animation:none!important;transform:scaleX(var(--jy264RestWidth))}}
+</style>
+<script id="jyButterfly264Logic">
+(()=>{
+ 'use strict';
+ const el=document.createElement('button');
+ el.id='jyButterfly264';el.type='button';el.hidden=true;el.setAttribute('aria-label','蝶影');
+ el.innerHTML=`<svg viewBox="0 0 36 34" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+ <radialGradient id="jy264WingIce" gradientUnits="userSpaceOnUse" cx="17.4" cy="17.7" r="19.8"><stop stop-color="#dcffff" stop-opacity=".97"/><stop offset=".20" stop-color="#45e7ff" stop-opacity=".94"/><stop offset=".48" stop-color="#2187e9" stop-opacity=".82"/><stop offset=".72" stop-color="#766aef" stop-opacity=".81"/><stop offset=".91" stop-color="#cc72ec" stop-opacity=".83"/><stop offset="1" stop-color="#fbcaff" stop-opacity=".94"/></radialGradient>
+ <radialGradient id="jy264WingLower" gradientUnits="userSpaceOnUse" cx="17.8" cy="18.3" r="13.8"><stop stop-color="#e3ffff" stop-opacity=".97"/><stop offset=".29" stop-color="#50d9fa" stop-opacity=".90"/><stop offset=".62" stop-color="#8165de" stop-opacity=".79"/><stop offset=".87" stop-color="#c665e7" stop-opacity=".87"/><stop offset="1" stop-color="#f4b4fb" stop-opacity=".94"/></radialGradient>
+ <linearGradient id="jy264Pearl" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8eaff"/><stop offset=".42" stop-color="#a0d9ff"/><stop offset="1" stop-color="#9864df"/></linearGradient>
+ <linearGradient id="jy264Edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe6ff"/><stop offset=".25" stop-color="#d79aff"/><stop offset=".63" stop-color="#f3aaff"/><stop offset="1" stop-color="#b4f9ff"/></linearGradient>
+ <radialGradient id="jy264Glow"><stop stop-color="#edffff" stop-opacity=".91"/><stop offset="1" stop-color="#acbaff" stop-opacity="0"/></radialGradient>
+ <g id="jy264Half">
+ <!-- Long, fine, upward crystal wing and smaller scalloped hindwing, as in 蝶影. -->
+ <path d="M18 17.9C15.5 10.6 9.1 4.7 1.7 1.0C3.4 5.3 3.5 9.1 5.2 12.7C7.3 17 11.0 19.4 16.7 19.4Z" fill="url(#jy264WingIce)" stroke="url(#jy264Edge)" stroke-width=".83" stroke-linejoin="round"/>
+ <path d="M18 18.2C14.3 17.1 10.0 18.4 7.8 21.0C5.9 23.2 6.3 25.0 7.6 25.6C6.5 27.0 8.1 28.0 9.6 27.7C8.9 29.2 10.8 30.4 12.1 29.4C12.0 30.6 13.7 30.5 14.4 29.0C16.5 25.7 17.5 22.1 18 19.6Z" fill="url(#jy264WingLower)" stroke="url(#jy264Edge)" stroke-width=".72" stroke-linejoin="round"/>
+ <!-- Luminous cyan veins, finer violet tracery and a few edge reflections. -->
+ <path d="M17.7 17.7Q10.5 9.3 2.4 2.0M17.7 17.8Q10.9 12.0 4.6 6.6M17.6 18.2Q10.1 15.4 5.9 12.2M17.5 18.1Q13.6 16.7 10.6 17.2M17.4 18.9Q11.4 20.6 7.4 24.7M17.4 19.3Q13.0 22.2 10.0 27.6M17.5 19.5Q15.4 24.2 13 28.8" fill="none" stroke="#b2f5ff" stroke-opacity=".84" stroke-width=".51" stroke-linecap="round"/>
+ <path d="M5.2 5.8Q5.8 8.1 7.7 10.7L8.4 13.9M8.5 8.2Q10.2 12.1 11.6 15.2L11.7 17.8M12 11.8L13.5 16.2L14.5 18.3M7.6 21.5Q9.7 21.8 11.7 22.8L12.5 25.5M8.7 25.9L11.5 26.0L13.0 28.5" fill="none" stroke="#eac0ff" stroke-opacity=".75" stroke-width=".38" stroke-linecap="round"/>
+ <path d="M2.6 2.5L8.2 7.4L5.2 6.7Z" fill="#f4c8ff" fill-opacity=".68"/><path d="M8.3 12.4L10.5 13.2L9.5 15.3Z" fill="#82e7ff" fill-opacity=".43"/><path d="M10.1 20.8L13.7 20.0L11.5 24.4Z" fill="#94ddff" fill-opacity=".35"/>
+ <path d="M2.3 2.1L4.1 3.4M4.5 5.5L5.2 6.6M6.2 12.9l.7 1.0M7.6 24.8l.65.5M10.3 28.5l.6.35M13.4 29.1l.4-.75" stroke="#fae9ff" stroke-width=".6" stroke-linecap="round" fill="none"/>
+ <ellipse cx="15.4" cy="17.6" rx="3.2" ry="3.1" fill="url(#jy264Glow)" opacity=".81"/>
+ </g></defs>
+ <g class="jy264Body">
+ <g class="jy264Wing jy264Far"><use href="#jy264Half"/></g><g class="jy264Wing jy264Near"><use href="#jy264Half" transform="translate(36 0) scale(-1 1)"/></g>
+ <path d="M17.9 13.7Q15.6 10.2 14.3 8.8M18.1 13.7Q20.5 10.2 21.7 8.8" fill="none" stroke="#e9c5ff" stroke-width=".65" stroke-linecap="round"/>
+ <path d="M18 14.1C16.7 14.1 16.6 16.7 17 18.9L17.55 23.1Q18 24.6 18.45 23.1L19 18.9C19.4 16.7 19.3 14.1 18 14.1Z" fill="url(#jy264Pearl)" stroke="#b49bf9" stroke-width=".45"/>
+ <circle cx="18" cy="13.1" r="1.3" fill="#d7eafe" stroke="#757fb1" stroke-width=".45"/></g></svg>`;
+ main.append(el);
+ const wingMotion=document.querySelector('#motion'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const AUTO=600000;let at=null,pos=null,flight=null,raf=0,auto=null,deadline=0,remaining=AUTO,paused=true,pauseAt=0,pending=null,seenFloor=null,roofCache=new WeakMap(),needInitial=true;
+ const local=V(),projected=V(),caster=new T.Raycaster(),down=V(0,-1,0);
+ const rand=a=>a[Math.floor(Math.random()*a.length)];
+ const active=()=>!!renderer&&!!cam&&!document.hidden&&!main.hidden&&!document.querySelector('dialog[open]');
+ const motion=()=>!!wingMotion?.checked&&!reduce.matches;
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ function updateMotion(){const m=motion()?'on':'off';if(el.dataset.motion!==m)el.dataset.motion=m}
+ function uiPoint(a,force=false){
+   if(!a.node.isConnected||a.node.hidden||a.node.getClientRects().length===0)return null;
+   const now=performance.now();if(!force&&a.cached&&now-a.t<250)return a.cached;
+   const r=a.node.getBoundingClientRect();if(!r.width||!r.height)return null;const list=a.node.closest('aside');if(list){const b=list.getBoundingClientRect();if(r.top<b.top-2||r.bottom>b.bottom+2)return null}
+   const p=a.side==='left'?{x:r.left-5,y:r.top+Math.min(9,r.height*.35)}:a.side==='right'?{x:r.right+3,y:r.top+6}:{x:r.left+r.width*.64,y:r.top-2};
+   a.cached=p;a.t=now;return p
+ }
+ function point(a,force=false){
+   if(!a)return null;
+   if(a.kind==='ui')return uiPoint(a,force);
+   if(!a.node?.visible||!a.floor?.group.visible)return null;
+   local.copy(a.xyz);a.node.localToWorld(local);projected.copy(local).project(cam);
+   if(projected.z < -1||projected.z>1)return null;
+   return {x:(projected.x+1)*innerWidth*.5,y:(1-projected.y)*innerHeight*.5-10};
+ }
+ function inView(p){return !!p&&p.x>=17&&p.x<=innerWidth-17&&p.y>=27&&p.y<=innerHeight-25}
+ function uiRects(){
+   return [...main.querySelectorAll('header button,aside button,#ctrl button,#call,.city-links button,#climate,#marks button')].filter(n=>!n.hidden&&n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden').map(n=>n.getBoundingClientRect())
+ }
+ function clearOfUI(p,rects){return !rects.some(r=>p.x>r.left-16&&p.x<r.right+16&&p.y>r.top-15&&p.y<r.bottom+15)}
+ function roof(f,p){
+   const node=p.node;if(!node)return [];
+   if(roofCache.has(node))return roofCache.get(node);
+   node.updateWorldMatrix(true,true);
+   const box=new T.Box3().setFromObject(node);if(box.isEmpty())return [];
+   const center=box.getCenter(V()),size=box.getSize(V()),anchors=[];
+   // Sample real roof surfaces off-centre as well: label pins sit above their centres.
+   for(const [i,[dx,dz]] of [[0,0],[-.26,0],[.26,0],[0,.24],[0,-.24]].entries()){
+     caster.set(V(center.x+size.x*dx,box.max.y+.9,center.z+size.z*dz),down);
+     const hit=caster.intersectObject(node,true)[0]?.point;if(!hit)continue;
+     hit.y+=.025;anchors.push({kind:'world',floor:f,node,xyz:node.worldToLocal(hit.clone()),building:p.id,id:`roof-${f.id}-${p.id}-${i}`});
+   }
+   roofCache.set(node,anchors);return anchors
+ }
+ function edge(f,angle,i){
+   const r=f.r*.94;return {kind:'world',floor:f,node:f.group,xyz:V(Math.sin(angle)*r,.10,Math.cos(angle)*r),id:`rim-${f.id}-${i}`}
+ }
+ function candidates(){
+   const f=floors[current],list=[];
+   if(f){
+     for(const p of f.places)list.push(...roof(f,p))
+     // Platform rim is a fallback when all roof projections overlap existing pins.
+     for(const [i,angle] of [-1.02,-.62,.62,1.02].entries())list.push(edge(f,az+angle,i))
+   }else{
+     for(const f of floors){for(const [i,angle] of [-1.08,-.55,.55,1.08].entries())list.push(edge(f,az+angle,i))}
+     for(const [i,n] of [...main.querySelectorAll('aside button,#call,header button,#ctrl button,.city-links button')].entries()){
+       list.push({kind:'ui',node:n,id:'ui-'+i,side:n.closest('aside')?'left':n.id==='call'?'top':n.closest('header')?'top':'top'})
+     }
+   }
+   return list
+ }
+ function choose(exclude=at?.id){
+   const rects=uiRects(),valid=candidates().map(a=>({a,p:point(a,true)})).filter(({a,p})=>a.id!==exclude&&inView(p)&&(a.kind==='ui'||clearOfUI(p,rects)));
+   const roofs=valid.filter(({a})=>a.id.startsWith('roof-'));
+   const otherRoofs=roofs.filter(({a})=>!at?.building||a.building!==at.building);const pool=current>=0&&otherRoofs.length?otherRoofs:current>=0&&roofs.length?roofs:valid;
+   if(pool.length){const distant=pos?pool.filter(({p})=>Math.hypot(p.x-pos.x,p.y-pos.y)>42):pool;return rand(distant.length?distant:pool).a}
+   // Keep a visible real-world point if UI happens to cover every primary roof.
+   const fallback=candidates().filter(a=>a.id!==exclude&&inView(point(a,true)));
+   return fallback.length?rand(fallback):at
+ }
+ function place(p,tilt=0){
+   if(!p)return;if(!pos||Math.hypot(p.x-pos.x,p.y-pos.y)>.08){pos={x:p.x,y:p.y};el.style.transform=`translate3d(${p.x-18}px,${p.y-17}px,0)`}const a=tilt.toFixed(1)+'deg';if(el.style.getPropertyValue('--jy264Tilt')!==a)el.style.setProperty('--jy264Tilt',a);
+   const hide=!inView(p)||!active();if(el.hidden!==hide)el.hidden=hide;
+ }
+ function clearAuto(keep=false){if(auto!==null){if(keep)remaining=Math.max(0,deadline-performance.now());clearTimeout(auto);auto=null}}
+ function schedule(reset=false){
+   clearAuto();if(reset)remaining=AUTO;
+   if(paused||!motion()||flight||pending)return;
+   deadline=performance.now()+remaining;auto=setTimeout(()=>{auto=null;remaining=AUTO;if(active()&&motion())takeoff();else sync()},remaining)
+ }
+ function stopFrame(){if(raf){cancelAnimationFrame(raf);raf=0}}
+ function land(a){stopFrame();flight=null;at=a;el.dataset.state='rest';el.dataset.perch=a?.id||'';el.dataset.floor=String(current);const p=point(a,true);if(p)place(p);else el.hidden=true;schedule(true)}
+ function flyTo(a){
+   if(!a)return;if(!pos||!motion()){land(a);return}
+   const dest=point(a,true);if(!dest){land(a);return}
+   clearAuto();stopFrame();const length=Math.hypot(dest.x-pos.x,dest.y-pos.y);
+   const arc=clamp(length*.22,22,Math.min(94,innerHeight*.12));const sign=Math.min(pos.y,dest.y)>arc+50?-1:1;
+   flight={from:{...pos},a,start:performance.now(),duration:3000+Math.random()*2000,arc:arc*sign,bend:(Math.random()-.5)*29,last:dest};
+   el.dataset.state='flying';if(!paused)raf=requestAnimationFrame(frame)
+ }
+ function frame(now){
+   raf=0;if(!flight||paused)return;
+   if(!active()){sync();return}if(!motion()){land(flight.a);return}
+   const f=flight;const end=point(f.a)||f.last;f.last=end;
+   const t=clamp((now-f.start)/f.duration,0,1),u=t*t*(3-2*t);
+   if(t>=1){land(f.a);return}
+   const wave=Math.sin(Math.PI*t),x=f.from.x+(end.x-f.from.x)*u+f.bend*wave*Math.sin(Math.PI*t*2),y=f.from.y+(end.y-f.from.y)*u+f.arc*wave+2.2*Math.sin(t*8*Math.PI)*wave;
+   place({x:clamp(x,18,innerWidth-18),y:clamp(y,28,innerHeight-25)},clamp((end.x-f.from.x)*.065,-22,22)*wave);raf=requestAnimationFrame(frame)
+ }
+ function takeoff(){
+   if(paused||pending||flight)return;const dest=choose();
+   if(dest&&dest!==at)flyTo(dest);else schedule(true)
+ }
+ function sync(){
+   updateMotion();const now=performance.now(),should=active();
+   if(!should){
+     if(!paused){paused=true;pauseAt=now;clearAuto(true);stopFrame()}
+     el.hidden=true;return
+   }
+   if(paused){paused=false;if(flight){flight.start+=now-pauseAt;if(motion()){raf=requestAnimationFrame(frame)}else land(flight.a)}else if(!pending){if(at)place(point(at,true));schedule()}}
+   if(!motion()){clearAuto(true);if(flight)land(flight.a)}
+   else if(!flight&&!pending&&auto===null)schedule()
+ }
+ function changed(i){
+   if(seenFloor===i&&at&&!pending)return;
+   seenFloor=i;pending={i,ready:performance.now()+(needInitial?500:1250),first:needInitial};stopFrame();flight=null;clearAuto();el.dataset.state='rest';
+   if(at&&!inView(pos))el.hidden=true;sync()
+ }
+ function renderTick(){
+   sync();if(paused)return;
+   if(seenFloor!==current)changed(current);
+   // Keep the last position during camera transition, then actually fly to the newly loaded floor.
+   if(pending){
+     if(performance.now()<pending.ready)return;
+     const p=pending;pending=null;const next=choose(null);if(!next){pending={...p,ready:performance.now()+200};return}
+     needInitial=false;if(p.first||!pos||!motion())land(next);else flyTo(next);return
+   }
+   if(!flight&&at){const p=point(at);if(inView(p))place(p);else el.hidden=true}
+ }
+ let touch=null;
+ el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();touch={id:e.pointerId,x:e.clientX,y:e.clientY};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+ el.addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();const t=touch;touch=null;if(t?.id===e.pointerId&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<14)takeoff()});
+ el.addEventListener('pointercancel',e=>{e.stopPropagation();touch=null});
+ for(const type of ['touchstart','touchend','dblclick','wheel'])el.addEventListener(type,e=>{e.preventDefault();e.stopPropagation()},{passive:false});
+ el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(e.detail===0)takeoff()});
+ const refresh=()=>{if(at?.kind==='ui')at.cached=null;if(flight?.a.kind==='ui')flight.a.cached=null;renderTick()};
+ addEventListener('resize',refresh);menu.addEventListener('scroll',refresh,{passive:true});
+ document.addEventListener('visibilitychange',sync);wingMotion?.addEventListener('change',sync);reduce.addEventListener?.('change',sync);
+ const observer=new MutationObserver(sync);observer.observe(main,{attributes:true,attributeFilter:['hidden']});for(const d of document.querySelectorAll('dialog'))observer.observe(d,{attributes:true,attributeFilter:['open']});
+ // Expose only hooks called from the existing floor and render cycle.
+ window.jyButterflyFloorChanged=changed;window.jyButterflyRender=renderTick;
+ if(renderer&&!main.hidden)changed(current);
+})();
+</script>
 </body></html>

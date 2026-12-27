@@ -1,9 +1,9 @@
 {
-  "version": "v263-magazine-full-bleed",
+  "version": "v264-dieying-comic-crystal-butterfly",
   "files": {
     "index.html": {
-      "before": "f004bad68f08a2da1252cae0fa1aea54bc776fd3d4f0b2bd9bef9fe46fc9a3a2",
-      "after": "fd64f294e9ebba2628ae44fd78d301cf142c29e99793baf541d81121bbeff301"
+      "before": "fd64f294e9ebba2628ae44fd78d301cf142c29e99793baf541d81121bbeff301",
+      "after": "b7fa421e264bc9a9f2047ee9b060788f5036c7f203a3913d48b40f135b3175cb"
     }
   }
 }

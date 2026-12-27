@@ -4995,7 +4995,7 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
  function startGreeting(){
    stopFrame();flight=null;at=null;seenFloor=null;pending=null;clearAuto(true);paused=true;entryOrigin=null;
    introPage.append(el);el.dataset.mode='intro';el.tabIndex=-1;el.dataset.state='flying';el.dataset.perch='intro-flight';el.dataset.floor='intro';
-   const geom=introGeometry();greeting={...geom,start:performance.now(),duration:4200,landed:false};greetingPause=null;
+   const geom=introGeometry(),distance=Math.hypot(geom.target.x-geom.from.x,geom.target.y-geom.from.y);greeting={...geom,start:performance.now(),duration:clamp(distance/100*1000,4200,20000),landed:false};greetingPause=null;
    introPlace(geom.from);if(motion()&&!document.hidden){greetingRaf=requestAnimationFrame(greetingFrame)}else if(!document.hidden)greetingFrame(performance.now())
  }
  function endGreeting(){

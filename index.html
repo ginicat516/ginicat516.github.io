@@ -1972,12 +1972,12 @@ function openInteractionTheater(){
 #jyPhoneSideControls{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:visible}
 #jyPhoneSideControls .jySideKey{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);padding:0;margin:0;border:0;outline:none;background:transparent;box-shadow:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #jyPhoneSideControls .jySideKey:focus-visible{border-radius:10px;box-shadow:0 0 0 1px #aff1ffb0}
-#jyPhoneVolumeHUD{position:absolute;z-index:35;top:19%;left:12%;width:76%;padding:3cqw 4cqw;border:1px solid #b6e9ffb8;border-radius:5cqw;color:#e8f8ff;background:#05294bea;box-shadow:0 2px 12px #1f6a9190;pointer-events:none;font:500 4.1cqw system-ui}
-#jyPhoneVolumeHUD .jyVolumeName{display:flex;justify-content:space-between;align-items:center;margin-bottom:2cqw}
-#jyPhoneVolumeHUD .jyVolumeTrack{height:1.8cqw;border-radius:1cqw;background:#9aceef4d;overflow:hidden}
-#jyPhoneVolumeHUD .jyVolumeTrack i{display:block;height:100%;border-radius:1cqw;background:linear-gradient(90deg,#71d3f1,#fff0ba);transition:width .12s}
-#jyPhoneVolumeHUD small{display:block;margin-top:1.5cqw;line-height:1.4;font-size:3.5cqw}
-#jyPhoneVolumeHUD small:empty{display:none}
+#screen{filter:var(--jyScreenBrightnessFilter,none);transition:filter .15s ease-out}
+#jyPhoneBrightnessHUD{position:absolute;z-index:35;top:19%;left:12%;width:76%;padding:3cqw 4cqw;border:1px solid #b6e9ffb8;border-radius:5cqw;color:#e8f8ff;background:#05294bea;box-shadow:0 2px 12px #1f6a9190;pointer-events:none;font:500 4.1cqw system-ui}
+#jyPhoneBrightnessHUD .jyBrightnessName{display:flex;justify-content:space-between;align-items:center;margin-bottom:2cqw}
+#jyPhoneBrightnessHUD .jyBrightnessTrack{display:grid;grid-template-columns:repeat(10,1fr);gap:.65cqw;height:2.4cqw}
+#jyPhoneBrightnessHUD .jyBrightnessTrack i{display:block;border-radius:.55cqw;background:#9aceef4d;transition:background .12s}
+#jyPhoneBrightnessHUD .jyBrightnessTrack i.lit{background:linear-gradient(180deg,#e6faff,#71d3f1 60%,#fff0ba)}
 #screen #jyPhoneSleep{position:absolute;inset:0;z-index:38;width:100%;height:100%;margin:0;border:0;outline:none;border-radius:inherit;box-shadow:none;background:radial-gradient(ellipse at 50% 42%,#12345c88,#020916 62%,#010512);color:#c1e8f0a0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqw;font:400 4cqw serif;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #screen #jyPhoneSleep .jySleepStar{font-size:10cqw;color:#c7e8ff;filter:drop-shadow(0 0 6px #92dfff)}
 #screen.jyScreenLocked .tideStatus,#screen.jyScreenLocked .brand,#screen.jyScreenLocked #apps,#screen.jyScreenLocked #shellPrefs{visibility:hidden!important}
@@ -2105,14 +2105,24 @@ chassis=function(){
 d.addEventListener('cancel',e=>e.preventDefault());
 // The physical side controls are real 3D keys with projected touch targets.
 const keySpecs=[
- {id:'volumeUp',label:'音乐音量增加',side:-1,y:2.5,h:.55},
- {id:'volumeDown',label:'音乐音量减小',side:-1,y:1.5,h:.86},
+ {id:'brightnessUp',label:'屏幕亮度增加',side:-1,y:2.5,h:.55},
+ {id:'brightnessDown',label:'屏幕亮度减小',side:-1,y:1.5,h:.86},
  {id:'power',label:'息屏或唤醒',side:1,y:1.18,h:.5}
 ];
 const keys=document.createElement('div');keys.id='jyPhoneSideControls';d.append(keys);
-const hud=document.createElement('div');hud.id='jyPhoneVolumeHUD';hud.setAttribute('role','status');hud.hidden=true;
-hud.innerHTML='<div class="jyVolumeName">音乐音量 <span></span></div><div class="jyVolumeTrack"><i></i></div><small></small>';
+const hud=document.createElement('div');hud.id='jyPhoneBrightnessHUD';hud.setAttribute('role','status');hud.hidden=true;
+hud.innerHTML='<div class="jyBrightnessName">屏幕亮度 <span></span></div><div class="jyBrightnessTrack">'+('<i></i>'.repeat(10))+'</div>';
 screenUI.append(hud);let hudTimer;
+const brightnessKey='blueishell.screen.brightness';let brightness=7;
+try{const stored=localStorage.getItem(brightnessKey);if(stored!==null&&Number.isInteger(Number(stored))&&Number(stored)>=1&&Number(stored)<=10)brightness=Number(stored)}catch{}
+function applyPhoneBrightness(){
+ // At seven the original art is unchanged; the chassis and music player controls are independent.
+ const factor=brightness<=7?.4+.1*(brightness-1):1+.08*(brightness-7);
+ screenUI.style.setProperty('--jyScreenBrightnessFilter',brightness===7?'none':'brightness('+factor.toFixed(2)+')');
+ screenUI.dataset.brightness=String(brightness);
+ hud.querySelector('span').textContent=brightness+'/10';hud.querySelectorAll('.jyBrightnessTrack i').forEach((cell,i)=>cell.classList.toggle('lit',i<brightness));
+}
+applyPhoneBrightness();
 const sleep=document.createElement('button');sleep.id='jyPhoneSleep';sleep.hidden=true;
 sleep.setAttribute('aria-label','唤醒小手机');sleep.innerHTML='<span class="jySleepStar">✧</span><span>轻触唤醒</span>';
 screenUI.append(sleep);let locked=false;
@@ -2122,11 +2132,10 @@ function setPhoneSleep(on){
  if(on)hud.hidden=true;
 }
 sleep.addEventListener('click',e=>{e.stopPropagation();setPhoneSleep(false)});
-function adjustMusic(delta){
- const api=window.jyPhoneMusicVolume;if(!api)return;
- const state=api.set(api.get()+delta),percentage=Math.round(state.volume*100);
- hud.querySelector('span').textContent=state.effective||state.external?percentage+'%':'系统音量';hud.querySelector('i').style.width=state.effective||state.external?percentage+'%':'0%';
- hud.querySelector('small').textContent=state.external?'网易云外部播放器请单独调节':state.effective?'':'此设备请使用系统音量键';
+function adjustBrightness(delta){
+ brightness=Math.max(1,Math.min(10,brightness+delta));
+ try{localStorage.setItem(brightnessKey,String(brightness))}catch{}
+ applyPhoneBrightness();
  if(!locked){hud.hidden=false;clearTimeout(hudTimer);hudTimer=setTimeout(()=>hud.hidden=true,1350)}
 }
 for(const spec of keySpecs){
@@ -2137,7 +2146,7 @@ for(const spec of keySpecs){
   clearTimeout(spec.timer);spec.timer=setTimeout(()=>{spec.mesh.position.x=spec.side*3.085;renderPhone()},180);
  }
  el.addEventListener('pointerdown',e=>{e.stopPropagation();feedback()});
- el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();feedback();if(spec.id==='power')setPhoneSleep(!locked);else adjustMusic(spec.id==='volumeUp'?.1:-.1)});
+ el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();feedback();if(spec.id==='power')setPhoneSleep(!locked);else adjustBrightness(spec.id==='brightnessUp'?1:-1)});
 }
 d.addEventListener('close',()=>{if(locked)setPhoneSleep(false);hud.hidden=true});
 function placeSideKeys(w,h){
@@ -4922,15 +4931,16 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
  -webkit-tap-highlight-color:transparent;appearance:none;cursor:pointer;
 }
 #jyButterfly264[hidden]{display:none!important}
-#jyButterfly264 svg{display:block;width:36px;height:34px;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 1px #eab7ffcc) drop-shadow(0 0 2.5px #a360e66e)}
+#jyButterfly264 svg{display:block;width:36px;height:34px;overflow:visible;pointer-events:none;filter:none}
 #jyButterfly264 .jy264Body{transform-origin:18px 17px;transform:rotate(calc(7deg + var(--jy264Tilt,0deg)))}
-#jyButterfly264 .jy264Wing{transform-box:view-box;transform-origin:18px 17px;animation:jy264Rest 12s ease-in-out infinite;--jy264RestWidth:1}
+#jyButterfly264 .jy264Wing{transform-box:view-box;transform-origin:18px 17px;transform:scaleX(var(--jy264RestWidth));--jy264RestWidth:1}
 #jyButterfly264 .jy264Far{--jy264RestWidth:.68}
+#jyButterfly264[data-flutter="1"][data-state="rest"] .jy264Wing{animation:jy264Rest .9s ease-in-out 1}
 #jyButterfly264[data-state="flying"] .jy264Wing{animation:jy264Flap .36s ease-in-out infinite}
 #jyButterfly264[data-motion="off"] .jy264Wing{animation:none!important;transform:scaleX(var(--jy264RestWidth))}
 #jyButterfly264:focus-visible{outline:1px solid #d7f7ff;outline-offset:2px;border-radius:50%!important}
 @keyframes jy264Flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.24)}}
-@keyframes jy264Rest{0%,80%,92%,100%{transform:scaleX(var(--jy264RestWidth))}84%,88%{transform:scaleX(calc(var(--jy264RestWidth)*.65))}86%,90%{transform:scaleX(calc(var(--jy264RestWidth)*.96))}}
+@keyframes jy264Rest{0%,100%{transform:scaleX(var(--jy264RestWidth))}45%{transform:scaleX(calc(var(--jy264RestWidth)*.65))}}
 @media(prefers-reduced-motion:reduce){#jyButterfly264 .jy264Wing{animation:none!important;transform:scaleX(var(--jy264RestWidth))}}
 
 #jyButterfly264[data-mode="intro"]{position:absolute!important;pointer-events:none!important;z-index:5!important}
@@ -4946,6 +4956,7 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
  <radialGradient id="jy264WingLower" gradientUnits="userSpaceOnUse" cx="17.8" cy="18.3" r="13.8"><stop stop-color="#e3ffff" stop-opacity=".97"/><stop offset=".29" stop-color="#50d9fa" stop-opacity=".90"/><stop offset=".62" stop-color="#8165de" stop-opacity=".79"/><stop offset=".87" stop-color="#c665e7" stop-opacity=".87"/><stop offset="1" stop-color="#f4b4fb" stop-opacity=".94"/></radialGradient>
  <linearGradient id="jy264Pearl" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8eaff"/><stop offset=".42" stop-color="#a0d9ff"/><stop offset="1" stop-color="#9864df"/></linearGradient>
  <linearGradient id="jy264Edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe6ff"/><stop offset=".25" stop-color="#d79aff"/><stop offset=".63" stop-color="#f3aaff"/><stop offset="1" stop-color="#b4f9ff"/></linearGradient>
+ <radialGradient id="jy264Halo"><stop stop-color="#b9a6ff" stop-opacity=".28"/><stop offset=".62" stop-color="#b172ff" stop-opacity=".12"/><stop offset="1" stop-color="#a859ff" stop-opacity="0"/></radialGradient>
  <radialGradient id="jy264Glow"><stop stop-color="#edffff" stop-opacity=".91"/><stop offset="1" stop-color="#acbaff" stop-opacity="0"/></radialGradient>
  <g id="jy264Half">
  <!-- Long, fine, upward crystal wing and smaller scalloped hindwing, as in 蝶影. -->
@@ -4958,6 +4969,7 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
  <path d="M2.3 2.1L4.1 3.4M4.5 5.5L5.2 6.6M6.2 12.9l.7 1.0M7.6 24.8l.65.5M10.3 28.5l.6.35M13.4 29.1l.4-.75" stroke="#fae9ff" stroke-width=".6" stroke-linecap="round" fill="none"/>
  <ellipse cx="15.4" cy="17.6" rx="3.2" ry="3.1" fill="url(#jy264Glow)" opacity=".81"/>
  </g></defs>
+ <ellipse cx="18" cy="16" rx="19" ry="17" fill="url(#jy264Halo)" pointer-events="none"/>
  <g class="jy264Body">
  <g class="jy264Wing jy264Far"><use href="#jy264Half"/></g><g class="jy264Wing jy264Near"><use href="#jy264Half" transform="translate(36 0) scale(-1 1)"/></g>
  <path d="M17.9 13.7Q15.6 10.2 14.3 8.8M18.1 13.7Q20.5 10.2 21.7 8.8" fill="none" stroke="#e9c5ff" stroke-width=".65" stroke-linecap="round"/>
@@ -4965,7 +4977,7 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
  <circle cx="18" cy="13.1" r="1.3" fill="#d7eafe" stroke="#757fb1" stroke-width=".45"/></g></svg>`;
  main.append(el);
  const wingMotion=document.querySelector('#motion'),reduce=matchMedia('(prefers-reduced-motion: reduce)'),introPage=document.querySelector('#intro'),dive=introPage.querySelector('button');
- const AUTO=600000;let at=null,pos=null,flight=null,raf=0,auto=null,deadline=0,remaining=AUTO,paused=true,pauseAt=0,pending=null,seenFloor=null,roofCache=new WeakMap(),needInitial=true;
+ const AUTO=600000,FRAME_MS=42;let flutterTimer=0,flutterEnd=0,lastSync=0,anchorStamp=null,stampWidth=0,stampHeight=0;const stamp=new Float64Array(48);let at=null,pos=null,flight=null,raf=0,auto=null,deadline=0,remaining=AUTO,paused=true,pauseAt=0,pending=null,seenFloor=null,roofCache=new WeakMap(),needInitial=true;
  const local=V(),projected=V(),caster=new T.Raycaster(),down=V(0,-1,0);
  const rand=a=>a[Math.floor(Math.random()*a.length)];
  const active=()=>!!renderer&&!!cam&&!document.hidden&&!main.hidden&&!document.querySelector('dialog[open]');
@@ -4983,20 +4995,20 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
    el.style.transform=`translate3d(${p.x-18}px,${p.y-17}px,0)`;
    el.style.setProperty('--jy264Tilt',tilt+'deg');if(el.hidden)el.hidden=false
  }
- function cancelGreetingFrame(){if(greetingRaf){cancelAnimationFrame(greetingRaf);greetingRaf=0}}
+ function cancelGreetingFrame(){if(greetingRaf){clearTimeout(greetingRaf);greetingRaf=0}}
  function greetingFrame(now){
    greetingRaf=0;if(!greeting||!greetingVisible()||document.hidden)return;
    const g=greeting,t=motion()?clamp((now-g.start)/g.duration,0,1):1,u=t*t*(3-2*t);
    if(t>=1){g.landed=true;introPlace(g.target);el.dataset.state='rest';el.dataset.perch='intro-dive';return}
    const wave=Math.sin(t*Math.PI);
    introPlace({x:g.from.x+(g.target.x-g.from.x)*u-(Math.min(100,innerWidth*.24))*wave+10*Math.sin(t*3*Math.PI)*wave,y:g.from.y+(g.target.y-g.from.y)*u},-13*wave);
-   greetingRaf=requestAnimationFrame(greetingFrame)
+   greetingRaf=setTimeout(()=>greetingFrame(performance.now()),FRAME_MS)
  }
  function startGreeting(){
-   stopFrame();flight=null;at=null;seenFloor=null;pending=null;clearAuto(true);paused=true;entryOrigin=null;
+   stopFrame();clearFlutter();flight=null;at=null;seenFloor=null;pending=null;clearAuto(true);paused=true;entryOrigin=null;
    introPage.append(el);el.dataset.mode='intro';el.tabIndex=-1;el.dataset.state='flying';el.dataset.perch='intro-flight';el.dataset.floor='intro';
    const geom=introGeometry(),distance=Math.hypot(geom.target.x-geom.from.x,geom.target.y-geom.from.y);greeting={...geom,start:performance.now(),duration:clamp(distance/100*1000,4200,20000),landed:false};greetingPause=null;
-   introPlace(geom.from);if(motion()&&!document.hidden){greetingRaf=requestAnimationFrame(greetingFrame)}else if(!document.hidden)greetingFrame(performance.now())
+   introPlace(geom.from);if(motion()&&!document.hidden){greetingRaf=setTimeout(()=>greetingFrame(performance.now()),FRAME_MS)}else if(!document.hidden)greetingFrame(performance.now())
  }
  function endGreeting(){
    if(!greeting)return;cancelGreetingFrame();greeting=null;greetingPause=null;
@@ -5015,15 +5027,15 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
        if(greetingPause!==null){greeting.start+=performance.now()-greetingPause;greetingPause=null}
        if(greeting.landed){introPlace(greeting.target);el.dataset.state='rest'}
        else if(!motion()){cancelGreetingFrame();greetingFrame(performance.now())}
-       else if(!greetingRaf)greetingRaf=requestAnimationFrame(greetingFrame)
+       else if(!greetingRaf)greetingRaf=setTimeout(()=>greetingFrame(performance.now()),FRAME_MS)
      }
    }
    return true
  }
  function updateMotion(){const m=motion()?'on':'off';if(el.dataset.motion!==m)el.dataset.motion=m}
  function uiPoint(a,force=false){
-   if(!a.node.isConnected||a.node.hidden||a.node.getClientRects().length===0)return null;
-   const now=performance.now();if(!force&&a.cached&&now-a.t<250)return a.cached;
+   if(!a.node.isConnected||a.node.hidden)return null;
+   const now=performance.now();if(!force&&a.cached&&now-a.t<250)return a.cached;if(!a.node.getClientRects().length)return null;
    const r=a.node.getBoundingClientRect();if(!r.width||!r.height)return null;const list=a.node.closest('aside');if(list){const b=list.getBoundingClientRect();if(r.top<b.top-2||r.bottom>b.bottom+2)return null}
    const p=a.side==='left'?{x:r.left-5,y:r.top+Math.min(9,r.height*.35)}:a.side==='right'?{x:r.right+3,y:r.top+6}:{x:r.left+r.width*.64,y:r.top-2};
    a.cached=p;a.t=now;return p
@@ -5032,7 +5044,7 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
    if(!a)return null;
    if(a.kind==='ui')return uiPoint(a,force);
    if(!a.node?.visible||!a.floor?.group.visible)return null;
-   local.copy(a.xyz);a.node.localToWorld(local);projected.copy(local).project(cam);
+   local.copy(a.xyz).applyMatrix4(a.node.matrixWorld);projected.copy(local).project(cam);
    if(projected.z < -1||projected.z>1)return null;
    return {x:(projected.x+1)*innerWidth*.5,y:(1-projected.y)*innerHeight*.5-10};
  }
@@ -5085,21 +5097,38 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
    if(!p)return;if(!pos||Math.hypot(p.x-pos.x,p.y-pos.y)>.08){pos={x:p.x,y:p.y};el.style.transform=`translate3d(${p.x-18}px,${p.y-17}px,0)`}const a=tilt.toFixed(1)+'deg';if(el.style.getPropertyValue('--jy264Tilt')!==a)el.style.setProperty('--jy264Tilt',a);
    const hide=!inView(p)||!active();if(el.hidden!==hide)el.hidden=hide;
  }
+ function clearFlutter(){if(flutterTimer)clearTimeout(flutterTimer);if(flutterEnd)clearTimeout(flutterEnd);flutterTimer=flutterEnd=0;delete el.dataset.flutter}
+ function armFlutter(){
+   if(flutterTimer||flutterEnd||paused||flight||pending||!motion()||el.hidden)return;
+   flutterTimer=setTimeout(()=>{flutterTimer=0;if(paused||flight||pending||!motion()||el.hidden)return;
+     el.dataset.flutter='1';flutterEnd=setTimeout(()=>{flutterEnd=0;delete el.dataset.flutter;armFlutter()},1000)},45000+Math.random()*35000)
+ }
+ // Renderer already updated world matrices. Resting perches need new coordinates
+ // only when an actual camera or anchor transform changes.
+ function needsProjection(a,force=false){
+   if(!a)return false;
+   if(a.kind==='ui'){const changed=force||a!==anchorStamp||!a.cached;anchorStamp=a;return changed}
+   const world=cam.matrixWorld.elements,proj=cam.projectionMatrix.elements,node=a.node.matrixWorld.elements;
+   let changed=force||a!==anchorStamp||stampWidth!==innerWidth||stampHeight!==innerHeight;
+   if(!changed){for(let i=0;i<16;i++){if(Math.abs(stamp[i]-world[i])>.001||Math.abs(stamp[i+16]-proj[i])>.0001||Math.abs(stamp[i+32]-node[i])>.001){changed=true;break}}}
+   if(changed){stamp.set(world,0);stamp.set(proj,16);stamp.set(node,32);anchorStamp=a;stampWidth=innerWidth;stampHeight=innerHeight}
+   return changed
+ }
  function clearAuto(keep=false){if(auto!==null){if(keep)remaining=Math.max(0,deadline-performance.now());clearTimeout(auto);auto=null}}
  function schedule(reset=false){
    clearAuto();if(reset)remaining=AUTO;
    if(paused||!motion()||flight||pending)return;
-   deadline=performance.now()+remaining;auto=setTimeout(()=>{auto=null;remaining=AUTO;if(active()&&motion())takeoff();else sync()},remaining)
+   armFlutter();deadline=performance.now()+remaining;auto=setTimeout(()=>{auto=null;remaining=AUTO;if(active()&&motion())takeoff();else sync()},remaining)
  }
- function stopFrame(){if(raf){cancelAnimationFrame(raf);raf=0}}
- function land(a){stopFrame();flight=null;at=a;el.dataset.state='rest';el.dataset.perch=a?.id||'';el.dataset.floor=String(current);const p=point(a,true);if(p)place(p);else el.hidden=true;schedule(true)}
+ function stopFrame(){if(raf){clearTimeout(raf);raf=0}}
+ function land(a){stopFrame();clearFlutter();flight=null;at=a;anchorStamp=null;el.dataset.state='rest';el.dataset.perch=a?.id||'';el.dataset.floor=String(current);const p=point(a,true);if(p)place(p);else el.hidden=true;schedule(true)}
  function flyTo(a){
    if(!a)return;if(!pos||!motion()){land(a);return}
    const dest=point(a,true);if(!dest){land(a);return}
-   clearAuto();stopFrame();const length=Math.hypot(dest.x-pos.x,dest.y-pos.y);
+   clearAuto();clearFlutter();stopFrame();const length=Math.hypot(dest.x-pos.x,dest.y-pos.y);
    const arc=clamp(length*.22,22,Math.min(94,innerHeight*.12));const sign=Math.min(pos.y,dest.y)>arc+50?-1:1;
    flight={from:{...pos},a,start:performance.now(),duration:3000+Math.random()*2000,arc:arc*sign,bend:(Math.random()-.5)*29,last:dest};
-   el.dataset.state='flying';if(!paused)raf=requestAnimationFrame(frame)
+   el.dataset.state='flying';if(!paused)raf=setTimeout(()=>frame(performance.now()),FRAME_MS)
  }
  function frame(now){
    raf=0;if(!flight||paused)return;
@@ -5108,7 +5137,7 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
    const t=clamp((now-f.start)/f.duration,0,1),u=t*t*(3-2*t);
    if(t>=1){land(f.a);return}
    const wave=Math.sin(Math.PI*t),x=f.from.x+(end.x-f.from.x)*u+f.bend*wave*Math.sin(Math.PI*t*2),y=f.from.y+(end.y-f.from.y)*u+f.arc*wave+2.2*Math.sin(t*8*Math.PI)*wave;
-   place({x:clamp(x,18,innerWidth-18),y:clamp(y,28,innerHeight-25)},clamp((end.x-f.from.x)*.065,-22,22)*wave);raf=requestAnimationFrame(frame)
+   place({x:clamp(x,18,innerWidth-18),y:clamp(y,28,innerHeight-25)},clamp((end.x-f.from.x)*.065,-22,22)*wave);raf=setTimeout(()=>frame(performance.now()),FRAME_MS)
  }
  function takeoff(){
    if(paused||pending||flight)return;const dest=choose();
@@ -5121,28 +5150,28 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
      // One draw per completed overlay visit, never per nested app or background tab.
      if(main.hidden) returnedFromOverlay=false;
      else if(renderer&&cam&&document.querySelector('dialog[open]'))returnedFromOverlay=true;
-     if(!paused){paused=true;pauseAt=now;clearAuto(true);stopFrame()}
+     if(!paused){paused=true;pauseAt=now;clearAuto(true);clearFlutter();stopFrame()}
      el.hidden=true;return
    }
    if(paused){
      paused=false;const visit=returnedFromOverlay;returnedFromOverlay=false;
-     if(flight){flight.start+=now-pauseAt;if(motion()){raf=requestAnimationFrame(frame)}else land(flight.a)}
+     if(flight){flight.start+=now-pauseAt;if(motion()){raf=setTimeout(()=>frame(performance.now()),FRAME_MS)}else land(flight.a)}
      else if(!pending){
        if(at)place(point(at,true));
        if(visit&&at&&motion()&&Math.random()<.5){takeoff();if(!flight)schedule()}
        else schedule()
      }
    }
-   if(!motion()){clearAuto(true);if(flight)land(flight.a)}
+   if(!motion()){clearAuto(true);clearFlutter();if(flight)land(flight.a)}
    else if(!flight&&!pending&&auto===null)schedule()
  }
  function changed(i){
    if(seenFloor===i&&at&&!pending)return;
-   if(greeting)endGreeting();const entering=!!entryOrigin;seenFloor=i;pending={i,ready:performance.now()+(needInitial?500:1250),first:needInitial&&!entering};stopFrame();flight=null;clearAuto();el.dataset.state='rest';if(entering){const p=entryOrigin;entryOrigin=null;pos=null;place(p);el.dataset.perch='dive-departure'}
+   if(greeting)endGreeting();const entering=!!entryOrigin;seenFloor=i;anchorStamp=null;clearFlutter();pending={i,ready:performance.now()+(needInitial?500:1250),first:needInitial&&!entering};stopFrame();flight=null;clearAuto();el.dataset.state='rest';if(entering){const p=entryOrigin;entryOrigin=null;pos=null;place(p);el.dataset.perch='dive-departure'}
    if(at&&!inView(pos))el.hidden=true;sync()
  }
- function renderTick(){
-   sync();if(paused)return;
+ function renderTick(force=false){
+   const now=performance.now();if(force||now-lastSync>500){lastSync=now;sync()}if(paused)return;
    if(seenFloor!==current)changed(current);
    // Keep the last position during camera transition, then actually fly to the newly loaded floor.
    if(pending){
@@ -5150,7 +5179,7 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
      const p=pending;pending=null;const next=choose(null);if(!next){pending={...p,ready:performance.now()+200};return}
      needInitial=false;if(p.first||!pos||!motion())land(next);else flyTo(next);return
    }
-   if(!flight&&at){const p=point(at);if(inView(p))place(p);else el.hidden=true}
+   if(!flight&&at&&needsProjection(at,force)){const p=point(at,force);if(inView(p)){place(p);armFlutter()}else{el.hidden=true;clearFlutter()}}
  }
  let touch=null;
  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();touch={id:e.pointerId,x:e.clientX,y:e.clientY};try{el.setPointerCapture(e.pointerId)}catch(_){}});
@@ -5158,7 +5187,7 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
  el.addEventListener('pointercancel',e=>{e.stopPropagation();touch=null});
  for(const type of ['touchstart','touchend','dblclick','wheel'])el.addEventListener(type,e=>{e.preventDefault();e.stopPropagation()},{passive:false});
  el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(e.detail===0)takeoff()});
- const refresh=()=>{if(greeting){const g=introGeometry();greeting.from=g.from;greeting.target=g.target;if(greeting.landed)introPlace(g.target);return}if(at?.kind==='ui')at.cached=null;if(flight?.a.kind==='ui')flight.a.cached=null;renderTick()};
+ const refresh=()=>{if(greeting){const g=introGeometry();greeting.from=g.from;greeting.target=g.target;if(greeting.landed)introPlace(g.target);return}if(at?.kind==='ui')at.cached=null;if(flight?.a.kind==='ui')flight.a.cached=null;renderTick(true)};
  addEventListener('resize',refresh);menu.addEventListener('scroll',refresh,{passive:true});
  document.addEventListener('visibilitychange',sync);wingMotion?.addEventListener('change',sync);reduce.addEventListener?.('change',sync);
  const observer=new MutationObserver(sync);observer.observe(main,{attributes:true,attributeFilter:['hidden']});observer.observe(introPage,{attributes:true,attributeFilter:['hidden']});for(const d of document.querySelectorAll('dialog'))observer.observe(d,{attributes:true,attributeFilter:['open']});

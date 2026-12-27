@@ -1,9 +1,9 @@
 {
-  "version": "v268-dieying-greeting-distance-speed",
+  "version": "v270-brightness-keys-low-power-dieying",
   "files": {
     "index.html": {
-      "before": "a7f04262237a7dd5ee839902ae368e52c2f728d334e9b6a5e09b52e6d2cc9094",
-      "after": "8899db641591b18d5e4b8ca81f8223d1cf84960f67b0da7da6340146e5ab65b8"
+      "before": "8899db641591b18d5e4b8ca81f8223d1cf84960f67b0da7da6340146e5ab65b8",
+      "after": "6d4ca392dfaab93609c5523c1340edeff40bf04261eda1887470ce916d5423d9"
     }
   }
 }

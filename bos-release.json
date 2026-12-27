@@ -1,9 +1,9 @@
 {
-  "version": "v262-gini-shell-book-larger-seam-free",
+  "version": "v263-magazine-full-bleed",
   "files": {
     "index.html": {
-      "before": "028b8367790741ab9f5800da2f3789ab0db3e571b191b49db589c89d627cfb7e",
-      "after": "f004bad68f08a2da1252cae0fa1aea54bc776fd3d4f0b2bd9bef9fe46fc9a3a2"
+      "before": "f004bad68f08a2da1252cae0fa1aea54bc776fd3d4f0b2bd9bef9fe46fc9a3a2",
+      "after": "fd64f294e9ebba2628ae44fd78d301cf142c29e99793baf541d81121bbeff301"
     }
   }
 }

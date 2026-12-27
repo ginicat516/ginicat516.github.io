@@ -218,7 +218,9 @@ async function copyCreatorEmail(){
   const panel = document.querySelector('#seaMusic')
   const find = selector => panel.querySelector(selector)
   const opener = document.querySelector('#mapMusic')
-  let audio=find('audio');const file=find('input[type=file]')
+  const audio=find('audio');const file=find('input[type=file]')
+  // Keep the native media element mounted independently of the movable music panel.
+  audio.id='jyNativeMusicAudio';audio.removeAttribute('controls');document.body.append(audio)
   function parseSong(text) {
     const match = text.match(/https?:\/\/(?:(?:[a-z0-9-]+\.)*music\.163\.com|163cn\.tv)\/[^\s，。！？）】》"'<>]+/i)
     if (!match) return null
@@ -265,36 +267,26 @@ async function copyCreatorEmail(){
   const toggle=find('#listenToggle'), seek=find('#listenTime')
   let timer, mode='idle'
   // Phone volume is an app-level preference, not a change to the device's hardware volume.
-  const volumeKey='blueishell.music.volume';let volume=1,musicContext,musicGain,musicNode,connectedAudio;
+  const volumeKey='blueishell.music.volume';let volume=1,ownsAudioSession=false
   try{const saved=localStorage.getItem(volumeKey);if(saved!==null&&Number.isFinite(Number(saved)))volume=Math.max(0,Math.min(1,Number(saved)))}catch{}
-  function localTrack(song){try{return !!song&&(!!song.file||!!song.url&&new URL(song.url,location.href).origin===location.origin)}catch{return false}}
-  function detachGraph(){
-    if(!connectedAudio)return;
-    try{musicNode.disconnect()}catch{}
-    musicNode=null;connectedAudio=null;
-    // WebAudio media nodes cannot be unbound; use a fresh equivalent audio element for external songs.
-    const replacement=audio.cloneNode(false);replacement.removeAttribute('src');audio.replaceWith(replacement);audio=replacement;audio.loop=cycle===1;
-  }
+  // Do not bind native media to AudioContext: iOS may suspend that output graph
+  // when Safari is backgrounded even while the media element's clock advances.
+  function nativeVolumeSupported(){try{const old=audio.volume;audio.volume=.5;const ok=Math.abs(audio.volume-.5)<.011;audio.volume=old;return ok}catch{return false}}
+  const adjustsNativeVolume=nativeVolumeSupported()
   function applyVolume(){
-    if(connectedAudio===audio&&musicGain&&musicContext){musicGain.gain.setTargetAtTime(volume,musicContext.currentTime,.015);return true}
-    try{audio.volume=volume;return Math.abs(audio.volume-volume)<.011}catch{return false}
+    try{audio.muted=volume===0;if(adjustsNativeVolume){audio.volume=volume;return Math.abs(audio.volume-volume)<.011}return false}catch{return false}
   }
-  function prepareVolume(song){
-    if(!localTrack(song)){detachGraph();applyVolume();return}
-    try{
-      const C=window.AudioContext||window.webkitAudioContext;if(!C){applyVolume();return}
-      if(!musicContext){musicContext=new C();musicGain=musicContext.createGain();musicGain.gain.value=volume;musicGain.connect(musicContext.destination)}
-      if(!connectedAudio){musicNode=musicContext.createMediaElementSource(audio);musicNode.connect(musicGain);connectedAudio=audio}
-      try{audio.volume=1}catch{}
-      applyVolume();
-      if(musicContext.state!=='running')musicContext.resume().catch(()=>{});
-    }catch{applyVolume()}
+  function acquirePlaybackSession(){
+    try{if(navigator.audioSession){navigator.audioSession.type='playback';ownsAudioSession=true}}catch{}
   }
+  function releasePlaybackSession(){
+    if(!ownsAudioSession)return;ownsAudioSession=false;try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch{}
+  }
+  function prepareVolume(){applyVolume()}
   window.jyPhoneMusicVolume={
-    get:()=>volume,
+    get:()=>volume,canAdjust:()=>adjustsNativeVolume,
     set:v=>{volume=Math.round(Math.max(0,Math.min(1,v))*10)/10;try{localStorage.setItem(volumeKey,String(volume))}catch{};
-      const effective=applyVolume();
-      return {volume,external:mode==='embed',effective};
+      const effective=applyVolume();return {volume,external:mode==='embed',effective};
     }
   };
   applyVolume();
@@ -458,7 +450,7 @@ async function copyCreatorEmail(){
     find('#clock').textContent='0:00'
   }
   function reset(){
-    detach()
+    detach();releasePlaybackSession()
     player.replaceChildren()
     external.hidden=standalone.hidden=true
     current=null
@@ -466,7 +458,7 @@ async function copyCreatorEmail(){
   }
   function embed(song,reason){
     if(current!==song||mode==='embed')return
-    detach()
+    detach();releasePlaybackSession()
     const frame=document.createElement('iframe')
     const type=song.type??2, height=[430,300,66][type]
     frame.title='网易云音乐播放器'
@@ -479,7 +471,7 @@ async function copyCreatorEmail(){
     state('embed',reason+'若没有声音，请点「单独播放」。')
   }
   function start(song){
-    if(localTrack(song))prepareVolume(song);
+    prepareVolume();acquirePlaybackSession();
     const request=++serial
     state('loading','正在连接音频…')
     const valid=()=>current===song&&request===serial&&mode!=='embed'
@@ -2133,8 +2125,8 @@ sleep.addEventListener('click',e=>{e.stopPropagation();setPhoneSleep(false)});
 function adjustMusic(delta){
  const api=window.jyPhoneMusicVolume;if(!api)return;
  const state=api.set(api.get()+delta),percentage=Math.round(state.volume*100);
- hud.querySelector('span').textContent=percentage+'%';hud.querySelector('i').style.width=percentage+'%';
- hud.querySelector('small').textContent=state.external?'网易云外部播放器请单独调节':state.effective?'':'外链音乐请使用系统音量';
+ hud.querySelector('span').textContent=state.effective||state.external?percentage+'%':'系统音量';hud.querySelector('i').style.width=state.effective||state.external?percentage+'%':'0%';
+ hud.querySelector('small').textContent=state.external?'网易云外部播放器请单独调节':state.effective?'':'此设备请使用系统音量键';
  if(!locked){hud.hidden=false;clearTimeout(hudTimer);hudTimer=setTimeout(()=>hud.hidden=true,1350)}
 }
 for(const spec of keySpecs){
@@ -3885,7 +3877,7 @@ panel.addEventListener('close',()=>{panel.style.removeProperty('--jyMusicKeyboar
  function basic(){
   detailPage('基础设置',true);
   const quality=original.querySelector('.jyQualityCard');if(!quality.querySelector('.jy239Hint')){const p=document.createElement('p');p.className='jy239Hint';p.textContent='节能模式会降低地图渲染开销。';quality.append(p)}
-  const box=big('音乐台声音','volume'),cap=document.createElement('p'),range=document.createElement('input'),hint=document.createElement('p');cap.textContent='本地音量';range.type='range';range.min='0';range.max='100';range.step='10';range.value=String((window.jyPhoneMusicVolume?.get()??1)*100);range.setAttribute('aria-label','本地音量');range.oninput=()=>window.jyPhoneMusicVolume?.set(Number(range.value)/100);hint.textContent='仅控制可调节的本地音乐音频。';box.append(cap,range,hint);
+  const box=big('音乐台声音','volume'),cap=document.createElement('p'),range=document.createElement('input'),hint=document.createElement('p');cap.textContent='本地音量';range.type='range';range.min='0';range.max='100';range.step='10';range.value=String((window.jyPhoneMusicVolume?.get()??1)*100);range.setAttribute('aria-label','本地音量');range.oninput=()=>window.jyPhoneMusicVolume?.set(Number(range.value)/100);hint.textContent=window.jyPhoneMusicVolume?.canAdjust?.()===false?'此设备请使用系统音量键，后台播放优先。':'仅控制可调节的本地音乐音频。';range.disabled=window.jyPhoneMusicVolume?.canAdjust?.()===false;box.append(cap,range,hint);
   const env=document.createElement('div');env.className='jy239Environment';env.append(rowSelect('地图时间','time','hour'),rowSelect('深海天气','weather','weather'));detail.append(env);
   const actual=document.getElementById('motion');rowSwitch('地图动态效果','motion',actual.checked,v=>{actual.checked=v;actual.dispatchEvent(new Event('change',{bubbles:true}))});
   rowSwitch('挂坠提示音','charm',window.jy239CharmEnabled(),v=>window.jy239SetCharm(v));
@@ -5122,13 +5114,25 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
    if(paused||pending||flight)return;const dest=choose();
    if(dest&&dest!==at)flyTo(dest);else schedule(true)
  }
+ let returnedFromOverlay=false;
  function sync(){
-   updateMotion();if(syncGreeting())return;if(greeting)endGreeting();const now=performance.now(),should=active();
+   updateMotion();if(syncGreeting()){returnedFromOverlay=false;return}if(greeting)endGreeting();const now=performance.now(),should=active();
    if(!should){
+     // One draw per completed overlay visit, never per nested app or background tab.
+     if(main.hidden) returnedFromOverlay=false;
+     else if(renderer&&cam&&document.querySelector('dialog[open]'))returnedFromOverlay=true;
      if(!paused){paused=true;pauseAt=now;clearAuto(true);stopFrame()}
      el.hidden=true;return
    }
-   if(paused){paused=false;if(flight){flight.start+=now-pauseAt;if(motion()){raf=requestAnimationFrame(frame)}else land(flight.a)}else if(!pending){if(at)place(point(at,true));schedule()}}
+   if(paused){
+     paused=false;const visit=returnedFromOverlay;returnedFromOverlay=false;
+     if(flight){flight.start+=now-pauseAt;if(motion()){raf=requestAnimationFrame(frame)}else land(flight.a)}
+     else if(!pending){
+       if(at)place(point(at,true));
+       if(visit&&at&&motion()&&Math.random()<.5){takeoff();if(!flight)schedule()}
+       else schedule()
+     }
+   }
    if(!motion()){clearAuto(true);if(flight)land(flight.a)}
    else if(!flight&&!pending&&auto===null)schedule()
  }

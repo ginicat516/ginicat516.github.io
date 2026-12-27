@@ -1,9 +1,9 @@
 {
-  "version": "v213-publisher-watercolor-apps",
+  "version": "v219-publisher-illustrations-and-fixed-settings",
   "files": {
     "index.html": {
-      "before": "19a2db920031bcb000962af9df4eccd33c5e5012a1edc9c150be63d2d4bb9e9b",
-      "after": "4a388ffaefff60d6cc563c1958b8a1192b5de0062b678a14ceabca525121308c"
+      "before": "4a388ffaefff60d6cc563c1958b8a1192b5de0062b678a14ceabca525121308c",
+      "after": "5a5f1c5acb711606baaf2b029d469c8cda032f0bda562a3406db2496520095cd"
     }
   }
 }

@@ -1,9 +1,9 @@
 {
-  "version": "v260-submission-fixed-art-no-bounce",
+  "version": "v261-five-slim-city-app-banners-and-submit",
   "files": {
     "index.html": {
-      "before": "cb223a7a7673c5e95390c0be1c9c9e9e13c7d1c495125a90ce8a3080bc1cfc7f",
-      "after": "a8d46cd51dfbf0d3744d8aa7c076fc209921b7a8b4b30d2fa6bb53d833003b82"
+      "before": "a8d46cd51dfbf0d3744d8aa7c076fc209921b7a8b4b30d2fa6bb53d833003b82",
+      "after": "b4c211f0ccf3ad244c229256b7e7c9bd10c8ff292198279f9bc81c114c08e527"
     }
   }
 }

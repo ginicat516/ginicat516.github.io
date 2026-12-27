@@ -1,9 +1,9 @@
 {
-  "version": "v254-quyuan-share-warrior-original",
+  "version": "v255-whale-theater-clean",
   "files": {
     "index.html": {
-      "before": "75938209572fb5ef6dea50e53b06eec70e8cc8080d16888598494cbf14ec28f1",
-      "after": "ff779ccef4ffdfc2d23c8dbb4327d7a72c06048f2c8a8e3df39ab6ce41de913a"
+      "before": "ff779ccef4ffdfc2d23c8dbb4327d7a72c06048f2c8a8e3df39ab6ce41de913a",
+      "after": "5b5453f673d6c33ab5975c58626e6b661abaad00a8410d3ea257b53053126db0"
     }
   }
 }

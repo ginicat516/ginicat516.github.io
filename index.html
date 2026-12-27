@@ -4275,6 +4275,12 @@ panel.addEventListener('close',()=>{panel.style.removeProperty('--jyMusicKeyboar
       if(doc.title==='屈原深海奇遇记'){
        st.textContent+=' html.theaterEmbedded #quyuanShareFooter{display:contents!important} html.theaterEmbedded #quyuanShare{position:fixed!important;top:4px!important;right:47px!important;z-index:10000!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;display:grid!important;place-items:center!important;margin:0!important;padding:0!important;border:1px solid #c8e7ff75!important;border-radius:50%!important;background:#19416b!important;color:#fff6db!important;box-shadow:none!important} html.theaterEmbedded #quyuanShare span:last-child{display:none!important} html.theaterEmbedded #quyuanShareIcon{display:grid!important;place-items:center!important} html.theaterEmbedded #quyuanShare svg{width:18px!important;height:18px!important}';
       }
+      if(doc.body?.classList.contains('theater-dystopia')&&doc.getElementById('sharePlay')){
+       st.textContent+=' html.theaterEmbedded .shell>.mast{display:none!important} html.theaterEmbedded #theaterShareBottom{display:contents!important} html.theaterEmbedded :is(#back,#sharePlay){position:fixed!important;top:6px!important;right:46px!important;z-index:10000!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;display:grid!important;place-items:center!important;margin:0!important;padding:0!important;border:1px solid #c8e7ff75!important;border-radius:50%!important;background:#19416b!important;color:#fff6db!important;font:0/1 system-ui!important;box-shadow:none!important} html.theaterEmbedded #back{right:78px!important} html.theaterEmbedded #back svg,html.theaterEmbedded #sharePlay svg{width:17px!important;height:17px!important;pointer-events:none} @media(max-width:269px){html.theaterEmbedded #back{top:42px!important;right:40px!important}html.theaterEmbedded #sharePlay{top:42px!important;right:7px!important}html.theaterEmbedded .shell{padding-top:78px!important}}';
+       const back=doc.getElementById('back');
+       back.setAttribute('aria-label','返回剧目');back.title='返回剧目';
+       back.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM8 5v14M11 9h6m-6 4h6m-6 3h4"/></svg>';
+      }
       doc.head.append(st);
      }
      const coverStart=doc?.querySelector('div[style*="resource_4483d311-N0QcJ6do.jpg"] [data-testid="start-btn"]');

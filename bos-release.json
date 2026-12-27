@@ -1,9 +1,9 @@
 {
-  "version": "v232-fixed-theater-foot",
+  "version": "v235-full-width-counters",
   "files": {
     "index.html": {
-      "before": "eb465debcfcc4ffb8b833b066d95876b6c2e31231b7fb3da3a30f3ed35855f54",
-      "after": "9bea41f0f7f4144c590183951b37bf7152ed99199064ecfa609a1b26c0a4e302"
+      "before": "9bea41f0f7f4144c590183951b37bf7152ed99199064ecfa609a1b26c0a4e302",
+      "after": "1bbc03d64930e0fd992f0e1abc890e2b9e7ecbb60308f65c42e38cfe0e695578"
     }
   }
 }

@@ -4315,4 +4315,45 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
  outline:none!important;outline-offset:0!important;box-shadow:none!important;border:0!important;background:transparent!important;
  -webkit-tap-highlight-color:transparent!important;filter:none!important
 }
-</style></body></html>
+</style><style id="jyBoardFullBleed236">
+/* The bulletin uses the same edge-to-edge artwork as the other city services.
+   The actual notices and submission button remain independently operable. */
+#screen #jyInsideApp[data-jy224-art="board"] .jyInsideHead,
+#device.jyPaperExpanded #screen #jyInsideApp[data-jy224-art="board"] .jyInsideHead{
+ width:100%!important;border-radius:0!important
+}
+#screen #jyInsideApp[data-jy224-art="board"] .jyInsideBody:has(>.jy224Footer){
+ padding-bottom:0!important
+}
+#screen #jyInsideApp[data-jy224-art="board"] .jyInsideBody>button.jy224Footer,
+#device.jyPaperExpanded #screen #jyInsideApp[data-jy224-art="board"] .jyInsideBody>button.jy224Footer{
+ width:100%!important;margin:0!important;align-self:stretch!important
+}
+#screen #jyInsideApp[data-jy224-art="board"] .jyInsideBody>.jy226Content{
+ margin:0 6%!important;padding:3px 0!important
+}
+#screen #jyInsideApp[data-jy224-art="board"] .jy226Content .jyListRow{
+ padding:3px 0!important
+}
+/* Crop only surplus foam at the very bottom, preserving the bottle and entire invitation. */
+#screen #jyInsideApp[data-jy224-art="board"] .jyInsideBody>button.jy224Footer,
+#device.jyPaperExpanded #screen #jyInsideApp[data-jy224-art="board"] .jyInsideBody>button.jy224Footer{
+ aspect-ratio:384/218!important;background-size:100% auto!important;background-position:center top!important;
+ clip-path:polygon(0 0,23% 0,31% 16.5%,100% 16.5%,100% 100%,0 100%)
+}
+#screen #jyInsideApp[data-jy224-art="board"] .jy225NoticeScroll .jyRowMain small{
+ -webkit-line-clamp:1;line-height:1.3
+}
+#screen #jyInsideApp[data-jy224-art="board"] .jy226Content .jyListRow{
+ padding:2px 0!important
+}
+#screen #jyInsideApp[data-jy224-art="board"] .jy225NoticeScroll .jyRowMain small{
+ display:block!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;
+}
+@media(max-width:350px){
+ #screen #jyInsideApp[data-jy224-art="board"] .jyInsideBody>button.jy224Footer{
+ aspect-ratio:384/199!important;clip-path:polygon(0 0,23% 0,31% 18%,100% 18%,100% 100%,0 100%)
+ }
+}
+</style>
+</body></html>

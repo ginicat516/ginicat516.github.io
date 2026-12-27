@@ -1,9 +1,9 @@
 {
-  "version": "v235-full-width-counters",
+  "version": "v236-board-fullbleed",
   "files": {
     "index.html": {
-      "before": "9bea41f0f7f4144c590183951b37bf7152ed99199064ecfa609a1b26c0a4e302",
-      "after": "1bbc03d64930e0fd992f0e1abc890e2b9e7ecbb60308f65c42e38cfe0e695578"
+      "before": "1bbc03d64930e0fd992f0e1abc890e2b9e7ecbb60308f65c42e38cfe0e695578",
+      "after": "1631f1deee30ee69d2c94aa893f098e95421e2fe2a55d8d87a0822edecba50d2"
     }
   }
 }

@@ -700,7 +700,7 @@ async function copyCreatorEmail(){
 <div class="jyQualityOptions"><button data-eco="1">节能</button><button data-eco="0">标准</button></div>
 <p role="status" id="bookError"></p></div></div>
 </section>
-<section id="jyInsideApp" class="jyInsideApp" hidden aria-label="城市应用"><div class="jyInsideHead"><button class="jyInsideClose" type="button" aria-label="返回手机">×</button><div class="jyInsideStars" aria-hidden="true">✧ ◈ ✧</div><h2 id="jyInsideTitle"></h2></div><div class="jyInsideBody" id="jyInsideBody"></div></section></div></dialog>
+<div class="jyFounderCrystals" aria-hidden="true"></div><section id="jyInsideApp" class="jyInsideApp" hidden aria-label="城市应用"><div class="jyInsideHead"><button class="jyInsideClose" type="button" aria-label="返回手机">×</button><div class="jyInsideStars" aria-hidden="true">✧ ◈ ✧</div><h2 id="jyInsideTitle"></h2></div><div class="jyInsideBody" id="jyInsideBody"></div></section></div></dialog>
 <dialog id="card"><button class="x" onclick="card.close()">×</button><h2></h2><div id="bodycopy"></div></dialog>
 <style>
 /* AUREL: only the bar occupies the full dialog, with a single floating return control. */
@@ -4646,7 +4646,7 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
 </style><style id="jyFounder244">
 /* Original identity artwork, edge-to-edge dark crystal gallery; no second title. */
 #screen:has(>#jyInsideApp[data-jy-paper="founder"]:not([hidden])){
- background:radial-gradient(ellipse at 50% 40%,#324879 0%,#182d58 46%,#091a38 100%)!important;
+ background:radial-gradient(ellipse at 48% -8%,#1689b9,transparent 47%),radial-gradient(ellipse at bottom,#07348a,transparent 68%),#010e30!important;
 }
 #screen #jyInsideApp[data-jy-paper="founder"],
 #device.jyPaperExpanded #screen #jyInsideApp[data-jy-paper="founder"]{
@@ -4661,5 +4661,24 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
 #screen #jyInsideApp[data-jy-paper="founder"] .jyInsideBody{padding:0!important;min-height:0!important;overflow:hidden!important;width:100%!important;background:transparent!important}
 #screen #jyInsideApp[data-jy-paper="founder"] .jyInsideBody>div:first-child{padding:0!important;margin:0!important;width:100%!important;height:100%!important;min-height:0!important}
 #screen #jyInsideApp[data-jy-paper="founder"] .jyInsideBody img{border-radius:8px!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;box-shadow:0 5px 20px #020c2655}
+</style>
+<style id="jyFounderIntro245">
+/* Reuse the actual introduction-page water lighting and shell.jpg corner crystals. */
+#screen:has(>#jyInsideApp[data-jy-paper="founder"]:not([hidden]))::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+ background:repeating-conic-gradient(from 145deg at 52% -20%,transparent 0deg 6deg,#8beaff24 9deg,transparent 11deg 19deg);
+ mask-image:linear-gradient(black,transparent 75%);
+}
+#screen>.jyFounderCrystals{display:none;pointer-events:none}
+#screen:has(>#jyInsideApp[data-jy-paper="founder"]:not([hidden]))>.jyFounderCrystals{
+ display:block;position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:inherit;pointer-events:none
+}
+#screen>.jyFounderCrystals::before,
+#screen>.jyFounderCrystals::after{
+ content:"";position:absolute;bottom:0;width:29%;height:21%;background:url("assets/shell.jpg") bottom right/360% auto no-repeat;
+ mask-image:radial-gradient(ellipse at bottom right,black 12%,#0008 44%,transparent 78%),linear-gradient(transparent,#000 35%),linear-gradient(to right,transparent,#000 30%);mask-composite:intersect;opacity:.78;pointer-events:none;
+}
+#screen>.jyFounderCrystals::before{left:0;transform:scaleX(-1)}
+#screen>.jyFounderCrystals::after{right:0}
 </style>
 </body></html>

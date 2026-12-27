@@ -1,9 +1,9 @@
 {
-  "version": "v250-notice-modal-public-oc-card",
+  "version": "v253-theaters-native-screen-and-grey-blue-button",
   "files": {
     "index.html": {
-      "before": "77beeca80306915cae06e16b080e40ced11aa7af9715588d6acd66695bee45bb",
-      "after": "895caf2642c7c0cc342d049daab5cf55d12a6da38aba94d79f967d0f4b356c03"
+      "before": "895caf2642c7c0cc342d049daab5cf55d12a6da38aba94d79f967d0f4b356c03",
+      "after": "75938209572fb5ef6dea50e53b06eec70e8cc8080d16888598494cbf14ec28f1"
     }
   }
 }

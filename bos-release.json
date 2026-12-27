@@ -1,9 +1,9 @@
 {
-  "version": "v221-service-footers",
+  "version": "v226-illustrated-services",
   "files": {
     "index.html": {
-      "before": "5a5f1c5acb711606baaf2b029d469c8cda032f0bda562a3406db2496520095cd",
-      "after": "a958ac6731a0601ba27758efd425094d0a4489a2975d44ebb730229e8644ed25"
+      "before": "a958ac6731a0601ba27758efd425094d0a4489a2975d44ebb730229e8644ed25",
+      "after": "fd713b461cdccff22d46516411e7111e4a0aae0513f7af3c7528eee43f04c4c7"
     }
   }
 }

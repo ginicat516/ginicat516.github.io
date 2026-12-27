@@ -1,9 +1,9 @@
 {
-  "version": "v259-submission-full-page-card-and-works",
+  "version": "v260-submission-fixed-art-no-bounce",
   "files": {
     "index.html": {
-      "before": "5b5453f673d6c33ab5975c58626e6b661abaad00a8410d3ea257b53053126db0",
-      "after": "cb223a7a7673c5e95390c0be1c9c9e9e13c7d1c495125a90ce8a3080bc1cfc7f"
+      "before": "cb223a7a7673c5e95390c0be1c9c9e9e13c7d1c495125a90ce8a3080bc1cfc7f",
+      "after": "a8d46cd51dfbf0d3744d8aa7c076fc209921b7a8b4b30d2fa6bb53d833003b82"
     }
   }
 }

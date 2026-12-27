@@ -4940,6 +4940,8 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
 @keyframes jy264Flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.24)}}
 @keyframes jy264Rest{0%,80%,92%,100%{transform:scaleX(var(--jy264RestWidth))}84%,88%{transform:scaleX(calc(var(--jy264RestWidth)*.65))}86%,90%{transform:scaleX(calc(var(--jy264RestWidth)*.96))}}
 @media(prefers-reduced-motion:reduce){#jyButterfly264 .jy264Wing{animation:none!important;transform:scaleX(var(--jy264RestWidth))}}
+
+#jyButterfly264[data-mode="intro"]{position:absolute!important;pointer-events:none!important;z-index:5!important}
 </style>
 <script id="jyButterfly264Logic">
 (()=>{
@@ -4970,13 +4972,62 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
  <path d="M18 14.1C16.7 14.1 16.6 16.7 17 18.9L17.55 23.1Q18 24.6 18.45 23.1L19 18.9C19.4 16.7 19.3 14.1 18 14.1Z" fill="url(#jy264Pearl)" stroke="#b49bf9" stroke-width=".45"/>
  <circle cx="18" cy="13.1" r="1.3" fill="#d7eafe" stroke="#757fb1" stroke-width=".45"/></g></svg>`;
  main.append(el);
- const wingMotion=document.querySelector('#motion'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const wingMotion=document.querySelector('#motion'),reduce=matchMedia('(prefers-reduced-motion: reduce)'),introPage=document.querySelector('#intro'),dive=introPage.querySelector('button');
  const AUTO=600000;let at=null,pos=null,flight=null,raf=0,auto=null,deadline=0,remaining=AUTO,paused=true,pauseAt=0,pending=null,seenFloor=null,roofCache=new WeakMap(),needInitial=true;
  const local=V(),projected=V(),caster=new T.Raycaster(),down=V(0,-1,0);
  const rand=a=>a[Math.floor(Math.random()*a.length)];
  const active=()=>!!renderer&&!!cam&&!document.hidden&&!main.hidden&&!document.querySelector('dialog[open]');
- const motion=()=>!!wingMotion?.checked&&!reduce.matches;
+ const motion=()=>!reduce.matches&&(renderer?!!wingMotion?.checked:prefs.get('seaMotion','1')==='1');
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ // The same real DOM butterfly travels through the scrollable welcome page.
+ let greeting=null,greetingRaf=0,greetingPause=null,entryOrigin=null;
+ const greetingVisible=()=>!introPage.hidden&&main.hidden;
+ function introGeometry(){
+   const r=introPage.getBoundingClientRect(),b=dive.getBoundingClientRect(),a=introPage.querySelector('article').getBoundingClientRect();
+   return {from:{x:clamp(a.right-r.left-26,20,r.width-20),y:a.top-r.top+introPage.scrollTop+26},
+     target:{x:clamp(b.right-r.left-26,20,r.width-20),y:b.top-r.top+introPage.scrollTop-3}}
+ }
+ function introPlace(p,tilt=0){
+   el.style.transform=`translate3d(${p.x-18}px,${p.y-17}px,0)`;
+   el.style.setProperty('--jy264Tilt',tilt+'deg');if(el.hidden)el.hidden=false
+ }
+ function cancelGreetingFrame(){if(greetingRaf){cancelAnimationFrame(greetingRaf);greetingRaf=0}}
+ function greetingFrame(now){
+   greetingRaf=0;if(!greeting||!greetingVisible()||document.hidden)return;
+   const g=greeting,t=motion()?clamp((now-g.start)/g.duration,0,1):1,u=t*t*(3-2*t);
+   if(t>=1){g.landed=true;introPlace(g.target);el.dataset.state='rest';el.dataset.perch='intro-dive';return}
+   const wave=Math.sin(t*Math.PI);
+   introPlace({x:g.from.x+(g.target.x-g.from.x)*u-(Math.min(100,innerWidth*.24))*wave+10*Math.sin(t*3*Math.PI)*wave,y:g.from.y+(g.target.y-g.from.y)*u},-13*wave);
+   greetingRaf=requestAnimationFrame(greetingFrame)
+ }
+ function startGreeting(){
+   stopFrame();flight=null;at=null;seenFloor=null;pending=null;clearAuto(true);paused=true;entryOrigin=null;
+   introPage.append(el);el.dataset.mode='intro';el.tabIndex=-1;el.dataset.state='flying';el.dataset.perch='intro-flight';el.dataset.floor='intro';
+   const geom=introGeometry();greeting={...geom,start:performance.now(),duration:4200,landed:false};greetingPause=null;
+   introPlace(geom.from);if(motion()&&!document.hidden){greetingRaf=requestAnimationFrame(greetingFrame)}else if(!document.hidden)greetingFrame(performance.now())
+ }
+ function endGreeting(){
+   if(!greeting)return;cancelGreetingFrame();greeting=null;greetingPause=null;
+   main.append(el);el.dataset.mode='city';el.tabIndex=0;el.hidden=true;el.dataset.state='rest';
+ }
+ dive.addEventListener('click',()=>{
+   const r=dive.getBoundingClientRect();entryOrigin={x:clamp(r.right-26,18,innerWidth-18),y:clamp(r.top-3,28,innerHeight-25)};
+   cancelGreetingFrame();endGreeting();
+ },true);
+ function syncGreeting(){
+   if(!greetingVisible())return false;
+   if(!greeting&&!document.hidden)startGreeting();
+   if(greeting){
+     if(document.hidden){if(greetingPause===null)greetingPause=performance.now();cancelGreetingFrame();el.hidden=true}
+     else{
+       if(greetingPause!==null){greeting.start+=performance.now()-greetingPause;greetingPause=null}
+       if(greeting.landed){introPlace(greeting.target);el.dataset.state='rest'}
+       else if(!motion()){cancelGreetingFrame();greetingFrame(performance.now())}
+       else if(!greetingRaf)greetingRaf=requestAnimationFrame(greetingFrame)
+     }
+   }
+   return true
+ }
  function updateMotion(){const m=motion()?'on':'off';if(el.dataset.motion!==m)el.dataset.motion=m}
  function uiPoint(a,force=false){
    if(!a.node.isConnected||a.node.hidden||a.node.getClientRects().length===0)return null;
@@ -5072,7 +5123,7 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
    if(dest&&dest!==at)flyTo(dest);else schedule(true)
  }
  function sync(){
-   updateMotion();const now=performance.now(),should=active();
+   updateMotion();if(syncGreeting())return;if(greeting)endGreeting();const now=performance.now(),should=active();
    if(!should){
      if(!paused){paused=true;pauseAt=now;clearAuto(true);stopFrame()}
      el.hidden=true;return
@@ -5083,7 +5134,7 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
  }
  function changed(i){
    if(seenFloor===i&&at&&!pending)return;
-   seenFloor=i;pending={i,ready:performance.now()+(needInitial?500:1250),first:needInitial};stopFrame();flight=null;clearAuto();el.dataset.state='rest';
+   if(greeting)endGreeting();const entering=!!entryOrigin;seenFloor=i;pending={i,ready:performance.now()+(needInitial?500:1250),first:needInitial&&!entering};stopFrame();flight=null;clearAuto();el.dataset.state='rest';if(entering){const p=entryOrigin;entryOrigin=null;pos=null;place(p);el.dataset.perch='dive-departure'}
    if(at&&!inView(pos))el.hidden=true;sync()
  }
  function renderTick(){
@@ -5103,10 +5154,10 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
  el.addEventListener('pointercancel',e=>{e.stopPropagation();touch=null});
  for(const type of ['touchstart','touchend','dblclick','wheel'])el.addEventListener(type,e=>{e.preventDefault();e.stopPropagation()},{passive:false});
  el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(e.detail===0)takeoff()});
- const refresh=()=>{if(at?.kind==='ui')at.cached=null;if(flight?.a.kind==='ui')flight.a.cached=null;renderTick()};
+ const refresh=()=>{if(greeting){const g=introGeometry();greeting.from=g.from;greeting.target=g.target;if(greeting.landed)introPlace(g.target);return}if(at?.kind==='ui')at.cached=null;if(flight?.a.kind==='ui')flight.a.cached=null;renderTick()};
  addEventListener('resize',refresh);menu.addEventListener('scroll',refresh,{passive:true});
  document.addEventListener('visibilitychange',sync);wingMotion?.addEventListener('change',sync);reduce.addEventListener?.('change',sync);
- const observer=new MutationObserver(sync);observer.observe(main,{attributes:true,attributeFilter:['hidden']});for(const d of document.querySelectorAll('dialog'))observer.observe(d,{attributes:true,attributeFilter:['open']});
+ const observer=new MutationObserver(sync);observer.observe(main,{attributes:true,attributeFilter:['hidden']});observer.observe(introPage,{attributes:true,attributeFilter:['hidden']});for(const d of document.querySelectorAll('dialog'))observer.observe(d,{attributes:true,attributeFilter:['open']});
  // Expose only hooks called from the existing floor and render cycle.
  window.jyButterflyFloorChanged=changed;window.jyButterflyRender=renderTick;
  if(renderer&&!main.hidden)changed(current);

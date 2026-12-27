@@ -1,9 +1,9 @@
 {
-  "version": "v236-board-fullbleed",
+  "version": "v242-settings-fixed-art-chime",
   "files": {
     "index.html": {
-      "before": "1bbc03d64930e0fd992f0e1abc890e2b9e7ecbb60308f65c42e38cfe0e695578",
-      "after": "1631f1deee30ee69d2c94aa893f098e95421e2fe2a55d8d87a0822edecba50d2"
+      "before": "1631f1deee30ee69d2c94aa893f098e95421e2fe2a55d8d87a0822edecba50d2",
+      "after": "703a6076888df6f757d2abc4246634740b776a82de12c49ef866f75af195b00a"
     }
   }
 }

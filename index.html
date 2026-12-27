@@ -3693,12 +3693,18 @@ panel.addEventListener('close',()=>{panel.style.removeProperty('--jyMusicKeyboar
   const kind=panel.dataset.jyPaper,bounds=crops[kind];if(!bounds||panel.hidden||!device.open)return;
   const hero=area.querySelector('.jyPaperHero'),heading=area.querySelector('.jySectionLabel');if(!hero||!heading)return;
   hero.classList.add('jyRevisedHero');crop(hero,bounds);hero.removeAttribute('aria-hidden');hero.setAttribute('role','img');hero.setAttribute('aria-label',names[kind]+' · 水彩插画');
-  if(kind==='magazine'){
-    // Match the illustrated bookshelf and its illustrated "往期回顾" label,
-    // without displaying the mock issue or a non-functional "read issue" button.
-    const foot=document.createElement('div');foot.className='jyRevisedMagazineFoot';foot.setAttribute('role','img');foot.setAttribute('aria-label','往期回顾 · 期刊目录');
-    crop(foot,[1223,476,309,46]);heading.replaceWith(foot);
-  }else heading.remove();
+  heading.remove();
+  if(kind==='warriors'){
+    area.querySelector(':scope > .jyNativeNote')?.remove();
+    area.querySelector(':scope > .jySectionLabel')?.remove();
+    area.querySelector('.jyInfoDisclosure')?.classList.add('jyQuietDisclosure');
+  }else if(kind==='apps'||kind==='magazine'){
+    area.querySelector(':scope > .jySectionLabel')?.remove();
+    if(kind==='magazine')area.querySelector('.jyPaperMagazineStatus')?.remove();
+    if(kind==='apps')area.querySelector(':scope > .jyAppEmpty')?.remove();
+    const invitation=Array.from(area.querySelectorAll(':scope > .jyNativeCard')).find(card=>card.querySelector('h3')?.textContent===(kind==='apps'?'欢迎联动':'欢迎投稿'));
+    invitation?.classList.add('jyQuietInvitation');
+  }
  };
 })();
 </script>
@@ -3806,4 +3812,11 @@ panel.addEventListener('close',()=>{panel.style.removeProperty('--jyMusicKeyboar
  list.append(art);scene.replaceChildren(hero,list);
 })();
 </script>
+<style id="jyQuietServiceFooters220">
+#screen #jyInsideApp[data-jy-paper="warriors"] .jyQuietDisclosure{padding:12px 6px;margin:0 8px;border-bottom:0!important}
+#screen #jyInsideApp[data-jy-paper="warriors"] .jyQuietDisclosure summary{text-align:center;list-style-position:inside}
+#screen #jyInsideApp[data-jy-paper] .jyInsideBody .jyQuietInvitation{padding:12px 10px 8px;text-align:center;border-bottom:0!important}
+#screen #jyInsideApp[data-jy-paper] .jyQuietInvitation h3{text-align:center}
+#screen #jyInsideApp[data-jy-paper] .jyQuietInvitation p{text-align:center}
+</style>
 </body></html>

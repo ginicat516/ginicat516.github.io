@@ -1,9 +1,9 @@
 {
-  "version": "v261-five-slim-city-app-banners-and-submit",
+  "version": "v261-five-slim-city-app-banners-optimized",
   "files": {
     "index.html": {
       "before": "a8d46cd51dfbf0d3744d8aa7c076fc209921b7a8b4b30d2fa6bb53d833003b82",
-      "after": "b4c211f0ccf3ad244c229256b7e7c9bd10c8ff292198279f9bc81c114c08e527"
+      "after": "028b8367790741ab9f5800da2f3789ab0db3e571b191b49db589c89d627cfb7e"
     }
   }
 }

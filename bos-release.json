@@ -1,9 +1,9 @@
 {
-  "version": "v248-warriors-artwork-about",
+  "version": "v250-notice-modal-public-oc-card",
   "files": {
     "index.html": {
-      "before": "fbb7d1291269095dbb66800a76b5f4238a2dad1183040f109dbb87323c9b818f",
-      "after": "77beeca80306915cae06e16b080e40ced11aa7af9715588d6acd66695bee45bb"
+      "before": "77beeca80306915cae06e16b080e40ced11aa7af9715588d6acd66695bee45bb",
+      "after": "895caf2642c7c0cc342d049daab5cf55d12a6da38aba94d79f967d0f4b356c03"
     }
   }
 }

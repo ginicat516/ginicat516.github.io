@@ -700,7 +700,7 @@ async function copyCreatorEmail(){
 <div class="jyQualityOptions"><button data-eco="1">节能</button><button data-eco="0">标准</button></div>
 <p role="status" id="bookError"></p></div></div>
 </section>
-<div class="jyFounderCrystals" aria-hidden="true"></div><section id="jyInsideApp" class="jyInsideApp" hidden aria-label="城市应用"><div class="jyInsideHead"><button class="jyInsideClose" type="button" aria-label="返回手机">×</button><div class="jyInsideStars" aria-hidden="true">✧ ◈ ✧</div><h2 id="jyInsideTitle"></h2></div><div class="jyInsideBody" id="jyInsideBody"></div></section></div></dialog>
+<div class="jyFounderCrystals" aria-hidden="true"></div><svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><defs><clipPath id="jyFounderPublicContour" clipPathUnits="objectBoundingBox"><path transform="scale(0.001042752868 0.000536193029)" d="M89 850V422Q63 370 89 302V163Q88 146 120 137L142 113Q155 81 245 69Q279 41 345 54L405 53Q433 29 460 30L479 10 500 30Q535 31 551 53L645 55Q667 4 717 31L735 37 739 0H746L744 34Q812 0 839 57Q847 93 813 108L835 135Q865 141 868 164L869 212Q884 228 869 264V850 v329 V1750 q0 21 -29 23 q-47 5 -58 54 l-11 6 q-204 -25 -290 29 q-80 -50 -286 -28 q-15 2 -20 -17 q-15 -40 -68 -44 q-21 -2 -21 -23 v-65 l-15 -15 15 -16 -18 -48 q-7 -22 19 -37 l-16 -31 18 -6 Z"/></clipPath></defs></svg><section id="jyInsideApp" class="jyInsideApp" hidden aria-label="城市应用"><div class="jyInsideHead"><button class="jyInsideClose" type="button" aria-label="返回手机">×</button><div class="jyInsideStars" aria-hidden="true">✧ ◈ ✧</div><h2 id="jyInsideTitle"></h2></div><div class="jyInsideBody" id="jyInsideBody"></div></section></div></dialog>
 <dialog id="card"><button class="x" onclick="card.close()">×</button><h2></h2><div id="bodycopy"></div></dialog>
 <style>
 /* AUREL: only the bar occupies the full dialog, with a single floating return control. */
@@ -3319,7 +3319,7 @@ function glass(){return el('div','jyNativeCard')}
 function icon(name){const root=Array.from(document.querySelectorAll('#apps button')).find(b=>b.textContent.trim()===name);const orig=root?.querySelector('i');const i=orig?orig.cloneNode(true):el('i');i.className='jyAppIcon';i.setAttribute('aria-hidden','true');return i}
 function empty(label,heading,description){const box=glass();box.classList.add('jyAppEmpty');box.append(icon(label),el('h3','',heading),el('p','',description));return box}
 function resetBack(fn,caption){back.onclick=fn||goHome;back.setAttribute('aria-label',caption||'返回手机')}
-function showListArticle(a,returnToList){title.textContent='公告详情';const detail=a.cloneNode(true);detail.classList.add('jyArticleDetail');area.replaceChildren(detail);area.scrollTop=0;resetBack(returnToList,'返回公告板')}
+function showListArticle(a,returnToList,source){if(window.jyShowBoardModal?.(a,source))return;title.textContent='公告详情';const detail=a.cloneNode(true);detail.classList.add('jyArticleDetail');area.replaceChildren(detail);area.scrollTop=0;resetBack(returnToList,'返回公告板')}
 info=function(n,s='',actions=[]){baseInfo(n,s,actions);if(!device.open||panel.hidden||title.textContent!==n)return;
  resetBack();
  if(n==='勇士榜'){
@@ -3345,7 +3345,7 @@ info=function(n,s='',actions=[]){baseInfo(n,s,actions);if(!device.open||panel.hi
   area.replaceChildren(section('期刊目录'),empty(n,'暂无已出版期刊',''),section('投稿'),box);
  }else if(n==='公告板'){
   const articles=Array.from(area.querySelectorAll('article'));const list=el('div','jyNativeList');
-  for(const a of articles){const r=el('button','jyListRow');r.type='button';const m=el('div','jyRowMain');m.append(el('span','jyDateChip',a.querySelector('small')?.textContent||''),el('strong','',a.querySelector('h3')?.textContent||'公告'));const excerpt=a.querySelector('p')?.textContent||'';m.append(el('small','',excerpt.length>37?excerpt.slice(0,37)+'…':excerpt));r.append(m,el('span','jyChevron','›'));r.onclick=()=>showListArticle(a,()=>info(n,s,actions));list.append(r)}
+  for(const a of articles){const r=el('button','jyListRow');r.type='button';const m=el('div','jyRowMain');m.append(el('span','jyDateChip',a.querySelector('small')?.textContent||''),el('strong','',a.querySelector('h3')?.textContent||'公告'));const excerpt=a.querySelector('p')?.textContent||'';m.append(el('small','',excerpt.length>37?excerpt.slice(0,37)+'…':excerpt));r.append(m,el('span','jyChevron','›'));r.onclick=()=>showListArticle(a,()=>info(n,s,actions),r);list.append(r)}
   area.replaceChildren(section('最新公告'),list);
  }
  area.scrollTop=0;
@@ -3726,7 +3726,7 @@ panel.addEventListener('close',()=>{panel.style.removeProperty('--jyMusicKeyboar
    for(const row of area.querySelectorAll('.jyListRow')){
     let date=row.querySelector('.jyDateChip');
     if(date){const m=date.textContent.match(/(\d+)月(\d+)日/);if(m)date.textContent=String(m[1]).padStart(2,'0')+'月'+String(m[2]).padStart(2,'0')+'日';row.prepend(date)}
-    const handler=row.onclick;row.onclick=()=>{handler?.call(row);title.textContent='公告板';area.append(art('corals','jyPaperCorals'))};
+    const handler=row.onclick;row.onclick=()=>{handler?.call(row);title.textContent='公告板';if(!panel.querySelector('.jy247AboutModal'))area.append(art('corals','jyPaperCorals'))};
    }
    // The existing notice texts and entry handlers are retained. The reference envelope is the real submit entry.
    area.querySelector('.jySectionLabel')?.remove();
@@ -4690,22 +4690,22 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
  border:1px solid #b69a70;border-radius:20px;background:linear-gradient(#fffaf0,#f1e1ca);box-shadow:inset 0 1px 0 #fff9;
  color:#23364c;font-family:inherit;font-weight:600;font-size:clamp(11px,4.5cqw,16px);line-height:1.25;white-space:nowrap;letter-spacing:.035em
 }
-#screen #jyInsideApp[data-jy224-art="warriors"] .jy247AboutModal{
+#screen #jyInsideApp:is([data-jy224-art="warriors"],[data-jy224-art="board"]) .jy247AboutModal{
  position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:12px;background:#09244788;overscroll-behavior:contain;
 }
-#screen #jyInsideApp[data-jy224-art="warriors"] .jy247AboutSheet{
+#screen #jyInsideApp:is([data-jy224-art="warriors"],[data-jy224-art="board"]) .jy247AboutSheet{
  position:relative;width:min(100%,380px);max-height:85%;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;
  padding:16px 14px 18px;margin:0;border:1px solid #d9b97e;border-radius:16px;
  outline:1px solid #fff8e6;outline-offset:-5px;background:linear-gradient(150deg,#fff9ec,#f3e5cf);
  color:#23364c;box-shadow:0 10px 30px #05163366;text-align:left;
 }
-#screen #jyInsideApp[data-jy224-art="warriors"] .jy247AboutSheet h3{
+#screen #jyInsideApp:is([data-jy224-art="warriors"],[data-jy224-art="board"]) .jy247AboutSheet h3{
  margin:0 28px 11px 0;font:700 clamp(14px,5.6cqw,20px)/1.3 "Songti SC","STSong",serif;color:#203957;text-shadow:none;
 }
-#screen #jyInsideApp[data-jy224-art="warriors"] .jy247AboutClose{
+#screen #jyInsideApp:is([data-jy224-art="warriors"],[data-jy224-art="board"]) .jy247AboutClose{
  position:absolute;top:7px;right:7px;width:32px;height:32px;min-height:32px;border:0;padding:0;margin:0;background:transparent;box-shadow:none;color:#203957;font:400 25px/1 system-ui;
 }
-#screen #jyInsideApp[data-jy224-art="warriors"] .jy247AboutSheet .jyDescription{
+#screen #jyInsideApp:is([data-jy224-art="warriors"],[data-jy224-art="board"]) .jy247AboutSheet .jyDescription{
  margin:0;color:#23364c!important;font:400 clamp(11px,4.7cqw,16px)/1.75 system-ui!important;overflow-wrap:anywhere;text-align:left;text-shadow:none!important
 }
 #screen #jyInsideApp[data-jy224-art="warriors"] .jyInsideBody>.jy224Footer{
@@ -4724,6 +4724,22 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
   if(!modal)return;modal.remove();modal=null;area.removeAttribute('inert');head.removeAttribute('inert');
   if(restore&&opener?.isConnected)opener.focus({preventScroll:true});opener=null;
  }
+ function openSheet(label,copy,source,isNotice){
+  if(modal)return;opener=source;modal=document.createElement('div');modal.className='jy247AboutModal';
+  const sheet=document.createElement('div');sheet.className='jy247AboutSheet'+(isNotice?' jy249NoticeSheet':'');sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','jy247AboutTitle');
+  const title=document.createElement('h3');title.id='jy247AboutTitle';title.textContent=label;
+  const x=document.createElement('button');x.type='button';x.className='jy247AboutClose';x.textContent='×';x.setAttribute('aria-label',isNotice?'关闭公告':'关闭说明');x.onclick=()=>close();
+  sheet.append(title,x,copy);modal.append(sheet);panel.append(modal);area.setAttribute('inert','');head.setAttribute('inert','');
+  modal.addEventListener('click',e=>{if(e.target===modal)close()});
+  modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===x&&isNotice?copy:x).focus()}});
+  x.focus({preventScroll:true});
+ }
+ window.jyShowBoardModal=(a,source)=>{
+  if(!device.open||panel.hidden||panel.dataset.jy224Art!=='board')return false;
+  const copy=document.createElement('div');copy.className='jyDescription jy249NoticeCopy';copy.tabIndex=0;
+  for(const child of a.childNodes)if(child.nodeName!=='H3')copy.append(child.cloneNode(true));
+  openSheet(a.querySelector('h3')?.textContent||'公告详情',copy,source,true);return true;
+ };
  device.addEventListener('close',()=>close(false));
  info=function(n,s='',actions=[]){
   close(false);original(n,s,actions);
@@ -4732,17 +4748,28 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
   if(!details||!desc||!foot)return;
   details.remove();
   const btn=document.createElement('button');btn.type='button';btn.className='jy247AboutButton';btn.textContent='关于勇士榜';btn.setAttribute('aria-haspopup','dialog');foot.removeAttribute('aria-hidden');foot.append(btn);
-  btn.onclick=()=>{
-   if(modal)return;opener=btn;modal=document.createElement('div');modal.className='jy247AboutModal';
-   const sheet=document.createElement('div');sheet.className='jy247AboutSheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','jy247AboutTitle');
-   const title=document.createElement('h3');title.id='jy247AboutTitle';title.textContent='关于勇士榜';
-   const x=document.createElement('button');x.type='button';x.className='jy247AboutClose';x.textContent='×';x.setAttribute('aria-label','关闭说明');x.onclick=()=>close();
-   sheet.append(title,x,desc.cloneNode(true));modal.append(sheet);panel.append(modal);area.setAttribute('inert','');head.setAttribute('inert','');
-   modal.addEventListener('click',e=>{if(e.target===modal)close()});
-   modal.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){e.preventDefault();x.focus()}});
-   x.focus({preventScroll:true});
-  };
+  btn.onclick=()=>openSheet('关于勇士榜',desc.cloneNode(true),btn,false);
  };
 })();
 </script>
+<style id="jyBoardModal249">
+#screen #jyInsideApp[data-jy224-art="board"] .jy249NoticeSheet{display:flex;flex-direction:column;max-height:87%;overflow:hidden}
+#screen #jyInsideApp[data-jy224-art="board"] .jy249NoticeSheet h3{flex:none;margin-bottom:9px;font-size:clamp(14px,5.1cqw,19px)}
+#screen #jyInsideApp[data-jy224-art="board"] .jy249NoticeCopy{min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}
+#screen #jyInsideApp[data-jy224-art="board"] .jy249NoticeCopy::-webkit-scrollbar{display:none}
+#screen #jyInsideApp[data-jy224-art="board"] .jy249NoticeCopy :is(p,small,strong,span){color:#23364c!important;text-shadow:none!important;overflow-wrap:anywhere}
+#screen #jyInsideApp[data-jy224-art="board"] .jy249NoticeCopy small{display:block;font-size:.8em;opacity:.72;margin-bottom:10px}
+#screen #jyInsideApp[data-jy224-art="board"] .jy249NoticeCopy p{font:inherit;line-height:1.7;margin:0 0 .85em}
+#screen #jyInsideApp[data-jy224-art="board"] .jy249NoticeCopy p:last-child{margin-bottom:0!important}
+</style>
+<style id="jyPublicOC250">
+#screen:has(>#jyInsideApp[data-jy-paper="founder"]:not([hidden])){
+ background:linear-gradient(180deg,#001b406b,#00163722 42%,#00153452),#042961 url("assets/journal-ocean.jpeg") center/cover no-repeat!important;
+}
+#screen:has(>#jyInsideApp[data-jy-paper="founder"]:not([hidden]))::before{content:none!important}
+#screen:has(>#jyInsideApp[data-jy-paper="founder"]:not([hidden]))>.jyFounderCrystals{display:none!important}
+#screen #jyInsideApp[data-jy-paper="founder"] .jyInsideBody img{
+ clip-path:url(#jyFounderPublicContour);border-radius:0!important;box-shadow:none!important;
+}
+</style>
 </body></html>

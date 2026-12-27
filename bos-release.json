@@ -1,9 +1,9 @@
 {
-  "version": "v246-founder-ocean-full-bleed",
+  "version": "v248-warriors-artwork-about",
   "files": {
     "index.html": {
-      "before": "7b1fb19e5826d962496f351a112b3443849781302e76cabb1ab9ccc400549465",
-      "after": "fbb7d1291269095dbb66800a76b5f4238a2dad1183040f109dbb87323c9b818f"
+      "before": "fbb7d1291269095dbb66800a76b5f4238a2dad1183040f109dbb87323c9b818f",
+      "after": "77beeca80306915cae06e16b080e40ced11aa7af9715588d6acd66695bee45bb"
     }
   }
 }

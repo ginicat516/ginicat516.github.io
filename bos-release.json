@@ -1,9 +1,9 @@
 {
-  "version": "v272-demand-render-performance",
+  "version": "v273-companion-app-store",
   "files": {
     "index.html": {
-      "before": "704093f1e90d2112cb4bfe923cc1b0d0ae0bd52abbd69ba560918c0ae6d284ad",
-      "after": "4d0c253513d72881f7ecf692dd262537d2c29ff6f25c753ad1848d90ff83a642"
+      "before": "4d0c253513d72881f7ecf692dd262537d2c29ff6f25c753ad1848d90ff83a642",
+      "after": "f318060ac46563ffcd41b8b391524a39668c3a722aa6d5a79486a10b21844d2e"
     }
   }
 }

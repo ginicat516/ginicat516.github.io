@@ -1,9 +1,17 @@
 {
-  "version": "v274-catalog-gesture",
+  "version": "v275-catalog-share",
   "files": {
+    "share/companions.jpg": {
+      "before": "absent",
+      "after": "077a8d115c87dd5e2b8c14ad1fb57079c81522f7e8d9eb076b62aa180a005e4d"
+    },
+    "share/companions.html": {
+      "before": "absent",
+      "after": "49d0b975331646f2c6ed5ef2bd416e0d83238ef639e0cd121fcbe68cadb80e8f"
+    },
     "index.html": {
-      "before": "947c76561114428dc19f1b577c2a1372bdf5f31b28bd2d020913222e39fc15bf",
-      "after": "514f5a63273d3c7d864ab5711b4d24e7549752566d467638009626f01f422880"
+      "before": "514f5a63273d3c7d864ab5711b4d24e7549752566d467638009626f01f422880",
+      "after": "8a6a9214f68fe68249cf9211d71e3a4a1aed0aec7268d98de9c79f31c1c789ce"
     }
   }
 }

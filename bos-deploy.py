@@ -9,10 +9,12 @@ MIME = {
     'assets/shell.js': 'application/javascript;charset=utf-8',
     'share/companion-dark-lit.jpg': 'image/jpeg',
     'share/companion-dark-lit.html': 'text/html;charset=utf-8',
+    'share/companions.jpg': 'image/jpeg',
+    'share/companions.html': 'text/html;charset=utf-8',
     'index.html': 'text/html;charset=utf-8',
 }
 ORDER = list(MIME)
-CREATE_ONLY = set()
+CREATE_ONLY = {'share/companions.jpg','share/companions.html'}
 ABSENT = 'absent'
 ROOT = Path(__file__).resolve().parent
 

@@ -5295,6 +5295,30 @@ body:has(#device[open]) #journal[open]:has(.skillShelf)[data-jy233-counter]>head
 #screen #jyInsideApp[data-jy224-art="apps"] .jyStoreShare{display:grid;place-items:center;width:35px;height:35px;min-width:35px;min-height:35px;padding:0!important;margin:0!important;border:0!important;border-radius:10px;background:none!important;box-shadow:none!important;filter:none!important;color:#315b79!important;text-shadow:none;touch-action:manipulation}
 #screen #jyInsideApp[data-jy224-art="apps"] .jyStoreShare svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #screen #jyInsideApp[data-jy224-art="apps"] :is(.jyStoreAppLink,.jyStoreShare,.jyCatalogShare):focus-visible{outline:2px solid #276887!important;outline-offset:2px}
+
+/* V274: block outer horizontal scrolling; only the featured carousel scrolls sideways. */
+html:has(#device[open] #jyInsideApp[data-jy224-art="apps"]:not([hidden])),
+body:has(#device[open] #jyInsideApp[data-jy224-art="apps"]:not([hidden])){
+ overflow:hidden!important;overscroll-behavior:none!important;max-width:100%!important;
+}
+#device[open]:has(#jyInsideApp[data-jy224-art="apps"]:not([hidden])){
+ overflow:hidden!important;max-width:100%!important;box-sizing:border-box;overscroll-behavior:none!important;
+}
+#screen #jyInsideApp[data-jy224-art="apps"]{
+ overflow:hidden!important;min-width:0;box-sizing:border-box;
+}
+#screen #jyInsideApp[data-jy224-art="apps"] .jyInsideBody{
+ overflow:hidden!important;min-width:0;touch-action:auto;
+}
+#screen #jyInsideApp[data-jy224-art="apps"] .jy226Content{
+ min-width:0;overflow-x:hidden!important;overscroll-behavior:none;touch-action:auto!important;
+}
+#screen #jyInsideApp[data-jy224-art="apps"] .jyCompanionStore{
+ min-width:0;max-width:100%;overflow-x:clip;
+}
+#screen #jyInsideApp[data-jy224-art="apps"] .jyStoreCarousel{
+ min-width:0;max-width:100%;width:100%;box-sizing:border-box;overscroll-behavior-x:none;touch-action:pan-x pan-y;
+}
 </style>
 <script id="jyCompanionLink273Logic">
 (()=> {

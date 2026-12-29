@@ -97,7 +97,11 @@ def deploy(client, root, prefix):
                 print('Live verified:',k,entries[k]['after'],flush=True)
             for k in keys:
                 verify(k,entries[k]['after'])
-        except Exception:
+        except Exception as error:
+            safe_code=getattr(error,'code',None)
+            status=getattr(error,'status_code',None)
+            if isinstance(safe_code,bytes): safe_code=safe_code.decode('ascii','replace')
+            print('Release failure:',type(error).__name__,'status',status if isinstance(status,int) else 'unknown','code',safe_code if safe_code in ('AccessDenied','NoSuchKey','NoSuchObject','InvalidArgument','RequestTimeout','RequestExpired','InternalError','ServiceUnavailable','PreconditionFailed') else 'other',flush=True)
             print('Release failed; checking safe rollback',flush=True)
             failed=False
             for k in reversed(attempted):

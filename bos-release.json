@@ -1,13 +1,17 @@
 {
-  "version": "v273-share-card-v2",
+  "version": "v273-fishtank-art-v3",
   "files": {
+    "share/companion-dark-lit.jpg": {
+      "before": "42da785fb5db27cf46a10411cd7060c94bb669316fbc9e5b564cc49de3040534",
+      "after": "9cbf8565f2972487d562d90ad4a0561d09a7c09005be754e6370776451c8e72c"
+    },
     "share/companion-dark-lit.html": {
-      "before": "1aff7aea6ad000b42c3839960017807f37ef1776f159e4c5e32ee50a3e2d92e1",
-      "after": "96b15abe317e06a121c8da2915f743a359c8ad5e3f2c4b22ef26c99be976dc07"
+      "before": "96b15abe317e06a121c8da2915f743a359c8ad5e3f2c4b22ef26c99be976dc07",
+      "after": "4b18a0a5f933cc381bbd760e813fff5b4c6246381e73131093e7a8732441a0c6"
     },
     "index.html": {
-      "before": "d73d9feb90c755faa3f4a493380b1e6894e0a9e6305dbb1fb0247e9207e07a53",
-      "after": "925987a73d994119dc5f2690e6e6c0464ae5444ac480f699aa618916b6734b53"
+      "before": "925987a73d994119dc5f2690e6e6c0464ae5444ac480f699aa618916b6734b53",
+      "after": "947c76561114428dc19f1b577c2a1372bdf5f31b28bd2d020913222e39fc15bf"
     }
   }
 }

@@ -1,9 +1,17 @@
 {
-  "version": "v273-catalog-url",
+  "version": "v273-share-title-authorized",
   "files": {
+    "share/companion-dark-lit.jpg": {
+      "before": "absent",
+      "after": "42da785fb5db27cf46a10411cd7060c94bb669316fbc9e5b564cc49de3040534"
+    },
+    "share/companion-dark-lit.html": {
+      "before": "absent",
+      "after": "1aff7aea6ad000b42c3839960017807f37ef1776f159e4c5e32ee50a3e2d92e1"
+    },
     "index.html": {
-      "before": "e85da9d962f199c62a54884d184412a188090fcc68a42ca29be87d99bc1fed12",
-      "after": "0892a328e4a307efe6967b97c6433ac59f8430a88c6300d944cf9a421f0dabcf"
+      "before": "0892a328e4a307efe6967b97c6433ac59f8430a88c6300d944cf9a421f0dabcf",
+      "after": "d73d9feb90c755faa3f4a493380b1e6894e0a9e6305dbb1fb0247e9207e07a53"
     }
   }
 }

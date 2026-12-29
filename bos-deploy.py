@@ -7,13 +7,9 @@ MIME = {
     'assets/apps.js': 'application/javascript;charset=utf-8',
     'assets/orbits.js': 'application/javascript;charset=utf-8',
     'assets/shell.js': 'application/javascript;charset=utf-8',
-    'share/companion-dark-lit.jpg': 'image/jpeg',
-    'share/companion-dark-lit.html': 'text/html;charset=utf-8',
     'index.html': 'text/html;charset=utf-8',
 }
 ORDER = list(MIME)
-CREATE_ONLY = {'share/companion-dark-lit.jpg', 'share/companion-dark-lit.html'}
-ABSENT = 'absent'
 ROOT = Path(__file__).resolve().parent
 
 class Halt(RuntimeError):
@@ -34,11 +30,8 @@ def manifest(root):
     require(isinstance(files,dict) and files and set(files) <= set(MIME),'Refusing an unauthorized filename')
     for key,item in files.items():
         require(isinstance(item,dict) and set(item) == {'before','after'},'Invalid manifest hashes')
-        require(isinstance(item['after'],str) and re.fullmatch(r'[a-f0-9]{64}',item['after']),'Invalid SHA256')
-        if key in CREATE_ONLY:
-            require(item['before']==ABSENT,'New share assets are create-only')
-        else:
-            require(isinstance(item['before'],str) and re.fullmatch(r'[a-f0-9]{64}',item['before']),'Invalid SHA256')
+        for value in item.values():
+            require(isinstance(value,str) and re.fullmatch(r'[a-f0-9]{64}',value),'Invalid SHA256')
         p = root/key
         require(p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(root.resolve()),'Invalid source path')
         require(0 < p.stat().st_size < 10*1024*1024 and digest(p)==item['after'],'Release file hash mismatch: '+key)
@@ -53,13 +46,7 @@ def deploy(client, root, prefix):
         d=Path(directory)
         def read(key):
             dest=d/'read'
-            try:
-                client.get_object_to_file(BUCKET,key,str(dest))
-            except Exception as e:
-                # Only explicit absence of the two new public share objects is acceptable.
-                if key in CREATE_ONLY and getattr(e,'status_code',None)==404 and getattr(e,'code',None) in ('NoSuchKey','NoSuchObject',b'NoSuchKey',b'NoSuchObject'):
-                    return ABSENT
-                raise
+            client.get_object_to_file(BUCKET,key,str(dest))
             return digest(dest)
 
         def verify(key, expected):
@@ -72,16 +59,13 @@ def deploy(client, root, prefix):
         if all(old[k]==entries[k]['after'] for k in keys):
             print('Already deployed: all live SHA256 match.',flush=True)
             return
-        pending=[k for k in keys if old[k]!=entries[k]['after']]
-        require(all(old[k]==entries[k]['before'] for k in pending),'Live file changed since preparation; stopped before writing')
-        for k in pending:
-            if old[k]==ABSENT:
-                continue
+        require(all(old[k]==entries[k]['before'] for k in keys),'Live file changed since preparation; stopped before writing')
+        for k in keys:
             backup=f'{prefix}/rollback/{k}'
             copy(k,backup)
             verify(backup,old[k])
             print('Verified backup:',backup,flush=True)
-        for k in pending:
+        for k in keys:
             staged=f'{prefix}/staging/{k}'
             client.put_object_from_file(BUCKET,staged,str(root/k),content_type=MIME[k])
             verify(staged,entries[k]['after'])
@@ -89,7 +73,7 @@ def deploy(client, root, prefix):
         require(all(read(k)==old[k] for k in keys),'Live files changed during staging; stopped')
         attempted=[]
         try:
-            for k in pending:
+            for k in keys:
                 require(read(k)==old[k],'Concurrent update detected: '+k)
                 attempted.append(k)
                 copy(f'{prefix}/staging/{k}',k)
@@ -97,21 +81,13 @@ def deploy(client, root, prefix):
                 print('Live verified:',k,entries[k]['after'],flush=True)
             for k in keys:
                 verify(k,entries[k]['after'])
-        except Exception as error:
-            safe_code=getattr(error,'code',None)
-            status=getattr(error,'status_code',None)
-            if isinstance(safe_code,bytes): safe_code=safe_code.decode('ascii','replace')
-            print('Release failure:',type(error).__name__,'status',status if isinstance(status,int) else 'unknown','code',safe_code if safe_code in ('AccessDenied','NoSuchKey','NoSuchObject','InvalidArgument','RequestTimeout','RequestExpired','InternalError','ServiceUnavailable','PreconditionFailed') else 'other',flush=True)
+        except Exception:
             print('Release failed; checking safe rollback',flush=True)
             failed=False
             for k in reversed(attempted):
                 try:
                     current=read(k)
                     if current==entries[k]['after']:
-                        if old[k]==ABSENT:
-                            # No delete granted; leave harmless new, verified share files unlinked.
-                            print('New share asset left intact:',k,flush=True)
-                            continue
                         copy(f'{prefix}/rollback/{k}',k)
                         verify(k,old[k])
                     elif current!=old[k]:

@@ -14,7 +14,7 @@ MIME = {
     'index.html': 'text/html;charset=utf-8',
 }
 ORDER = list(MIME)
-CREATE_ONLY = {'share/companions.jpg','share/companions.html'}
+CREATE_ONLY = set()
 ABSENT = 'absent'
 ROOT = Path(__file__).resolve().parent
 

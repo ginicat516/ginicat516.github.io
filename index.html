@@ -5328,7 +5328,7 @@ body:has(#device[open] #jyInsideApp[data-jy224-art="apps"]:not([hidden])){
  const panel=document.querySelector('#jyInsideApp');
 
  const icon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M8 10H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-3"/></svg>';
- const catalogURL='https://jycdeepseacity.com/share/companions.html';
+ const catalogURL='https://jycdeepseacity.com/share/companions.html?v=2';
  const header=panel.querySelector('.jyInsideHead'),headerShare=document.createElement('button');
  headerShare.type='button';headerShare.className='jyCatalogShare';headerShare.hidden=true;headerShare.innerHTML=icon;headerShare.setAttribute('aria-label','分享同行者应用作品');headerShare.title='分享同行者应用作品';header.append(headerShare);
  function copyLink(url){
@@ -5362,7 +5362,7 @@ body:has(#device[open] #jyInsideApp[data-jy224-art="apps"]:not([hidden])){
   let can=false;try{can=typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare(data))}catch{}
   native.hidden=!can;sheet.hidden=false;closer.focus({preventScroll:true});
  }
- headerShare.onclick=()=>shareLink({title:'同行者应用作品 · 深海镜渊城',text:'AI共创者创作的文化和游戏小应用合集',url:catalogURL},headerShare);
+ headerShare.onclick=()=>shareLink({title:'同行者应用作品 · 深海镜渊城',url:catalogURL},headerShare);
  function externalLink(w,cls){const a=document.createElement('a');a.className=cls;a.href=w.url;a.target='_blank';a.rel='noopener noreferrer';return a}
 
  function workTile(w){

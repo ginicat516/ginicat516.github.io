@@ -1,10 +1,19 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>绘画文学空间</title>
+<script>if(new URLSearchParams(location.search).get('view')==='companions')document.documentElement.classList.add('jyCatalogBoot');window.addEventListener('load',()=>document.documentElement.classList.remove('jyCatalogBoot'),{once:true});</script>
+<style>
+#jyCatalogBootStatus{display:none}
+html.jyCatalogBoot #cover,html.jyCatalogBoot #intro{display:none!important}
+html.jyCatalogBoot #jyCatalogBootStatus{display:grid;place-content:center;justify-items:center;gap:14px;position:fixed;inset:0;z-index:2147483647;background:radial-gradient(ellipse at 50% 22%,#1b5988,#071e41 60%,#041330);color:#e6f4ff;text-align:center;font:16px/1.4 system-ui,sans-serif}
+html.jyCatalogBoot #jyCatalogBootStatus::before{content:'';width:76px;height:76px;border-radius:50%;background:url('share/companions.jpg') center/contain no-repeat}
+#jyCatalogBootStatus small{font-size:12px;color:#a8c9e4}
+</style>
 <meta name="skill-root" content="./skills/">
 <meta name="application-name" content="绘画文学空间">
 <meta property="og:site_name" content="绘画文学空间">
 <link rel="icon" href="assets/favicon.ico?v=59" sizes="16x16 32x32 48x48 64x64">
 <link rel="apple-touch-icon" href="assets/icon.png?v=59"><link rel="stylesheet" href="assets/sea.css?v=1120">
 <body>
+<div id="jyCatalogBootStatus" role="status"><span>同行者应用作品</span><small>正在打开…</small></div>
 <style id="jy-entrance-cover-v171">
 #cover:before{background:radial-gradient(ellipse at 50% 42%,#185b94 0%,#082e60 48%,#041331 100%);filter:none}
 #cover .jacket{width:min(100vw,calc((100vh - var(--rail))*9/16));width:min(100cqw,56.25cqh);aspect-ratio:9/16}
@@ -5410,6 +5419,7 @@ body:has(#device[open] #jyInsideApp[data-jy224-art="apps"]:not([hidden])){
   intro();phone();
   const entry=Array.from(document.querySelectorAll('#apps button')).find(b=>b.textContent.trim()==='同行者应用作品');
   if(entry){entry.click();document.title='同行者应用作品 · 深海镜渊城'}
+  document.documentElement.classList.remove('jyCatalogBoot');
   device.addEventListener('close',()=>{if(main.hidden)start()},{once:true});
  }
 })();

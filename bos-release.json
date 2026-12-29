@@ -1,13 +1,13 @@
 {
-  "version": "v276-catalog-title",
+  "version": "v277-catalog-direct-boot",
   "files": {
-    "share/companions.html": {
-      "before": "49d0b975331646f2c6ed5ef2bd416e0d83238ef639e0cd121fcbe68cadb80e8f",
-      "after": "598fb1f4a28471d9aeb1628c0a4ea0580ff24bf97a776348ca639642f5058cee"
-    },
     "index.html": {
-      "before": "8a6a9214f68fe68249cf9211d71e3a4a1aed0aec7268d98de9c79f31c1c789ce",
-      "after": "f677d6b1e80d6958cf9b76da20f8810d91854a0576e3b3680b58b667d328a4a6"
+      "before": "f677d6b1e80d6958cf9b76da20f8810d91854a0576e3b3680b58b667d328a4a6",
+      "after": "530ecb4e74c29d278582a990c1ecdfa3862f752ab17f868d4eed5111df6c9800"
+    },
+    "share/companions.html": {
+      "before": "598fb1f4a28471d9aeb1628c0a4ea0580ff24bf97a776348ca639642f5058cee",
+      "after": "48d15c140540e798f79579d8abec76c53d1d01f97695ae6bb322681c2c2f0028"
     }
   }
 }

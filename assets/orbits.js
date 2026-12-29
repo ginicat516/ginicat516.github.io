@@ -48,7 +48,7 @@ function mountOrbits(personal,services){
   return icon
  }
  function orbit(title,entries){
-  const n=entries.length
+  let n=entries.length
   const group=document.createElement('div')
   group.className='loop'
   group.setAttribute('role','group')
@@ -56,7 +56,7 @@ function mountOrbits(personal,services){
   group.innerHTML='<div class="section">'+title+'</div><div class="tideRing"></div>'
   home.append(group)
   const ring=group.children[1]
-  const items=entries.map(([label,key,action])=>{
+  let items=entries.map(([label,key,action])=>{
    // Keep navigation unchanged; use a distinct document/checklist for work management.
    const illustratedKeys={"OC与名片":"identity","文化作品集":"culture","作品管理":"manage","深海 Skill":"skill","公告板":"news","交互剧场":"theater","主题合集":"theme","勇士榜":"award","同行者应用作品":"shop","同行者Shell":"companion","镜渊城杂志":"magazine","地图设置":"settings","设置":"settings"}
    if(illustratedKeys[label]) key=illustratedKeys[label]
@@ -73,12 +73,18 @@ function mountOrbits(personal,services){
    }
    return b
   })
+  const builtinItems=items.slice();
   let pos=entries===services?0:n===4?1.5:1,drag=null,blocked=false
   function draw(p){
    items.forEach((b,i)=>{
-    const theta=(i-p)*2*Math.PI/n,x=Math.sin(theta),z=Math.cos(theta)
+    const wide=entries===personal&&n>7;
+    let delta=i-p;if(wide){delta=((delta%n)+n)%n;if(delta>n/2)delta-=n;}
+    b.hidden=wide&&Math.abs(delta)>3.5;
+    if(b.hidden)return;
+    const theta=(wide?delta:i-p)*2*Math.PI/(wide?7:n),x=Math.sin(theta),z=Math.cos(theta)
     const back=n>4&&z<.35
     if(n===4){
+     b.classList.remove('front','rear');
      const slot=(i-p+6)%4-2
      const depth=Math.cos(slot*Math.PI/2)
      b.style.transform='translate(-50%,-50%) translate('+slot*24+'cqw,'+depth*1.5+'cqw) scale('+(.88+.035*depth)+')'
@@ -133,6 +139,20 @@ function mountOrbits(personal,services){
   }
   items.forEach((b,i)=>b.onfocus=()=>{if(b.matches(':focus-visible'))turn(i)})
   draw(pos)
+  if(entries===personal)window.jyRefreshInstalledOrbits=(shortcuts,focusId)=>{
+   for(const item of items.slice(builtinItems.length))item.remove();
+   items=builtinItems.slice();
+   for(const app of shortcuts){
+    const b=button(app.label,()=>window.open(app.url,'_blank','noopener,noreferrer'),ring);
+    b.type='button';b.classList.add('jyInstalledApp');b.dataset.installedApp=app.id;b.title=app.title;b.setAttribute('aria-label','打开原作：'+app.title);
+    const i=document.createElement('i'),img=document.createElement('img');img.alt='';img.decoding='async';if(app.icon)img.src=app.icon;i.append(img);b.prepend(i);items.push(b);
+   }
+   n=items.length;ring.classList.toggle('jyHasInstalled',n>4);
+   items.forEach((b,i)=>b.onfocus=()=>{if(b.matches(':focus-visible'))turn(i)});
+   const newIndex=items.findIndex(b=>b.dataset.installedApp===focusId&&focusId);
+   const target=newIndex>=0?newIndex:n===4?1.5:Math.min(n-1,Math.round(pos));
+   turn(target);
+  };
  }
  orbit('我的镜渊终端',personal)
  orbit('城市服务与设置',services)

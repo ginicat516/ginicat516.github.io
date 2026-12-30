@@ -11,10 +11,13 @@ MIME = {
     'share/companion-dark-lit.html': 'text/html;charset=utf-8',
     'share/companions.jpg': 'image/jpeg',
     'share/companions.html': 'text/html;charset=utf-8',
+    'share/premiere-frame.webp': 'image/webp',
+    'share/deepsea-suicide.jpg': 'image/jpeg',
+    'share/deepsea-suicide.html': 'text/html;charset=utf-8',
     'index.html': 'text/html;charset=utf-8',
 }
 ORDER = list(MIME)
-CREATE_ONLY = set()
+CREATE_ONLY = {'share/premiere-frame.webp','share/deepsea-suicide.jpg','share/deepsea-suicide.html'}
 ABSENT = 'absent'
 ROOT = Path(__file__).resolve().parent
 

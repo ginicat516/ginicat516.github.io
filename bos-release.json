@@ -1,13 +1,21 @@
 {
-  "version": "v278-companion-install",
+  "version": "v279-kimi-poem",
   "files": {
-    "index.html": {
-      "before": "530ecb4e74c29d278582a990c1ecdfa3862f752ab17f868d4eed5111df6c9800",
-      "after": "231135bb3aabbf16c5049c59ed51f8a584467f2fe89c30d4da0381e62790478c"
+    "share/deepsea-suicide.html": {
+      "before": "absent",
+      "after": "c479fcffb462a3b72b015a3fcee08cca992a6e23a13112698bd80892ff9e370d"
     },
-    "assets/orbits.js": {
-      "before": "a66ae9ef00eb61147e86167208e19e76874383599ad17f9a38dbde46390f4e06",
-      "after": "9fb7fc29651185389c952d32df1948aed1ffd6f67cdaba31405c447ed88f073e"
+    "index.html": {
+      "before": "231135bb3aabbf16c5049c59ed51f8a584467f2fe89c30d4da0381e62790478c",
+      "after": "2da172cff121beb1b5ee0ac5e71cf771636cf3ba06dc184968d286ed9c430845"
+    },
+    "share/deepsea-suicide.jpg": {
+      "before": "absent",
+      "after": "887230000b699f2d3305ce6fc609596cc8c3f466f1b48a2236df0c30582ef28d"
+    },
+    "share/premiere-frame.webp": {
+      "before": "absent",
+      "after": "3784242eb0435ef8ba0387f07ec84fc45a7f83e2db539e7e6e7d8e6ed1eda143"
     }
   }
 }

@@ -1,9 +1,9 @@
 {
-  "version": "v279-repeat-poem",
+  "version": "v279-poem-touchfix",
   "files": {
-    "index.html": {
-      "before": "8244a533232ff539532b1206bb6b31dd6c16ec7655cfa27a7976fc4742fa16c6",
-      "after": "1ada39e4d9d9e087f53b6289d7e3e206e91fe0d9b7d3b56217a0a87c317a7bc8"
+    "share/deepsea-suicide.html": {
+      "before": "c479fcffb462a3b72b015a3fcee08cca992a6e23a13112698bd80892ff9e370d",
+      "after": "ba1b26da106ffb3ecbed6f7dceffb3347eb344e16e0133ae2403c90148503cc5"
     }
   }
 }

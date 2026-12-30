@@ -96,13 +96,13 @@ body:has(#cover:not([hidden])),body:has(#intro:not([hidden])){background:#080405
   if(d.open)return;mode=kind;close.hidden=kind==='first';
   close.setAttribute('aria-label',kind==='return'?'关闭交互诗并进入城市':'关闭交互诗');
   frame=document.createElement('iframe');frame.title='深海都市自杀实录';frame.allow='web-share; clipboard-write';
-  frame.src='./share/deepsea-suicide.html'+(kind!=='manual'?'?premiere=1':'');
+  frame.src='./share/deepsea-suicide.html?v=279d'+(kind!=='manual'?'&premiere=1':'');
   d.append(frame);
   try{
    d.showModal();
    if(typeof pauseDiary==='function'){paused=true;pauseDiary(true);}
    if(kind!=='first')close.focus({preventScroll:true});
-  }catch(e){dispose();mode='manual';if(kind!=='manual')start();else location.href='./share/deepsea-suicide.html';}
+  }catch(e){dispose();mode='manual';if(kind!=='manual')start();else location.href='./share/deepsea-suicide.html?v=279d';}
  }
  window.jyOpenPoem=function(){open('manual')};
  window.jyPoemDescend=function(){open(alreadyRead()?'return':'first')};

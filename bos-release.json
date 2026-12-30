@@ -1,9 +1,9 @@
 {
-  "version": "v279-poem-touchfix",
+  "version": "v279-poem-cachefix",
   "files": {
-    "share/deepsea-suicide.html": {
-      "before": "c479fcffb462a3b72b015a3fcee08cca992a6e23a13112698bd80892ff9e370d",
-      "after": "ba1b26da106ffb3ecbed6f7dceffb3347eb344e16e0133ae2403c90148503cc5"
+    "index.html": {
+      "before": "1ada39e4d9d9e087f53b6289d7e3e206e91fe0d9b7d3b56217a0a87c317a7bc8",
+      "after": "b731e286d65b417ef8ab8cb8a5acd45653fdceca80f6db3b0d13ce0b06fe0f9c"
     }
   }
 }

@@ -41,7 +41,7 @@ def manifest(root):
         require(isinstance(item,dict) and set(item) == {'before','after'},'Invalid manifest hashes')
         require(isinstance(item['after'],str) and re.fullmatch(r'[a-f0-9]{64}',item['after']),'Invalid SHA256')
         if key in CREATE_ONLY:
-            require(item['before']==ABSENT or (key=='share/deepsea-suicide.html' and doc['version']=='v279-poem-touchfix' and item['before']=='c479fcffb462a3b72b015a3fcee08cca992a6e23a13112698bd80892ff9e370d' and item['after']=='ba1b26da106ffb3ecbed6f7dceffb3347eb344e16e0133ae2403c90148503cc5'),'New share assets are create-only except the approved exact poem revision')
+            require(item['before']==ABSENT,'New share assets are create-only')
         else:
             require(isinstance(item['before'],str) and re.fullmatch(r'[a-f0-9]{64}',item['before']),'Invalid SHA256')
         p = root/key

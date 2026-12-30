@@ -1,21 +1,9 @@
 {
-  "version": "v279-kimi-poem",
+  "version": "v279-cover-fix",
   "files": {
-    "share/deepsea-suicide.html": {
-      "before": "absent",
-      "after": "c479fcffb462a3b72b015a3fcee08cca992a6e23a13112698bd80892ff9e370d"
-    },
     "index.html": {
-      "before": "231135bb3aabbf16c5049c59ed51f8a584467f2fe89c30d4da0381e62790478c",
-      "after": "2da172cff121beb1b5ee0ac5e71cf771636cf3ba06dc184968d286ed9c430845"
-    },
-    "share/deepsea-suicide.jpg": {
-      "before": "absent",
-      "after": "887230000b699f2d3305ce6fc609596cc8c3f466f1b48a2236df0c30582ef28d"
-    },
-    "share/premiere-frame.webp": {
-      "before": "absent",
-      "after": "3784242eb0435ef8ba0387f07ec84fc45a7f83e2db539e7e6e7d8e6ed1eda143"
+      "before": "2da172cff121beb1b5ee0ac5e71cf771636cf3ba06dc184968d286ed9c430845",
+      "after": "8244a533232ff539532b1206bb6b31dd6c16ec7655cfa27a7976fc4742fa16c6"
     }
   }
 }

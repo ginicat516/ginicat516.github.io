@@ -82,7 +82,7 @@ body:has(#cover:not([hidden])),body:has(#intro:not([hidden])){background:#080405
 <script id="jy-poem-premiere-script">
 (function(){
  const d=document.getElementById('jyPoemPremiere'),close=document.getElementById('jyPoemPremiereClose');
- let frame=null,first=false,readThisPage=false,paused=false;
+ let frame=null,mode='manual',readThisPage=false,paused=false;
  const key='jyPoemFirstReadV279';
  function alreadyRead(){try{return readThisPage||localStorage.getItem(key)==='1'}catch(e){return readThisPage}}
  function markRead(){readThisPage=true;try{localStorage.setItem(key,'1')}catch(e){}}
@@ -91,25 +91,27 @@ body:has(#cover:not([hidden])),body:has(#intro:not([hidden])){background:#080405
   if(paused&&typeof pauseDiary==='function'){paused=false;pauseDiary(false);}
  }
  function dismiss(){if(d.open)d.close();dispose();}
- function open(required){
-  if(d.open)return;first=required;close.hidden=required;
+ function enterCity(){markRead();mode='manual';dismiss();start();}
+ function open(kind){
+  if(d.open)return;mode=kind;close.hidden=kind==='first';
+  close.setAttribute('aria-label',kind==='return'?'关闭交互诗并进入城市':'关闭交互诗');
   frame=document.createElement('iframe');frame.title='深海都市自杀实录';frame.allow='web-share; clipboard-write';
-  frame.src='./share/deepsea-suicide.html'+(required?'?premiere=1':'');
+  frame.src='./share/deepsea-suicide.html'+(kind!=='manual'?'?premiere=1':'');
   d.append(frame);
   try{
    d.showModal();
    if(typeof pauseDiary==='function'){paused=true;pauseDiary(true);}
-   if(!required)close.focus({preventScroll:true});
-  }catch(e){dispose();first=false;if(required)start();else location.href='./share/deepsea-suicide.html';}
+   if(kind!=='first')close.focus({preventScroll:true});
+  }catch(e){dispose();mode='manual';if(kind!=='manual')start();else location.href='./share/deepsea-suicide.html';}
  }
- window.jyOpenPoem=function(){open(false)};
- window.jyPoemDescend=function(){if(alreadyRead())start();else open(true)};
- close.addEventListener('click',()=>{if(!first)dismiss();});
- d.addEventListener('cancel',e=>{if(first)e.preventDefault();});
+ window.jyOpenPoem=function(){open('manual')};
+ window.jyPoemDescend=function(){open(alreadyRead()?'return':'first')};
+ close.addEventListener('click',()=>{if(mode==='return')enterCity();else if(mode==='manual')dismiss();});
+ d.addEventListener('cancel',e=>{if(mode==='first')e.preventDefault();else if(mode==='return'){e.preventDefault();enterCity();}});
  d.addEventListener('close',dispose);
  window.addEventListener('message',e=>{
-  if(!first||!frame||e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=='jy-poem-enter-city')return;
-  markRead();first=false;dismiss();start();
+  if(mode==='manual'||!frame||e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=='jy-poem-enter-city')return;
+  enterCity();
  });
 })();
 </script>

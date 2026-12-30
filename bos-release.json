@@ -1,9 +1,9 @@
 {
-  "version": "v279-cover-fix",
+  "version": "v279-repeat-poem",
   "files": {
     "index.html": {
-      "before": "2da172cff121beb1b5ee0ac5e71cf771636cf3ba06dc184968d286ed9c430845",
-      "after": "8244a533232ff539532b1206bb6b31dd6c16ec7655cfa27a7976fc4742fa16c6"
+      "before": "8244a533232ff539532b1206bb6b31dd6c16ec7655cfa27a7976fc4742fa16c6",
+      "after": "1ada39e4d9d9e087f53b6289d7e3e206e91fe0d9b7d3b56217a0a87c317a7bc8"
     }
   }
 }

@@ -1,9 +1,9 @@
 {
-  "version": "v279-poem-cachefix",
+  "version": "v280-new-year-blue-cover-intro",
   "files": {
     "index.html": {
-      "before": "1ada39e4d9d9e087f53b6289d7e3e206e91fe0d9b7d3b56217a0a87c317a7bc8",
-      "after": "b731e286d65b417ef8ab8cb8a5acd45653fdceca80f6db3b0d13ce0b06fe0f9c"
+      "before": "b731e286d65b417ef8ab8cb8a5acd45653fdceca80f6db3b0d13ce0b06fe0f9c",
+      "after": "46b20f928c2ebbc73ed52f7ab06abf852a1218add7a1f4feb8079e8896026259"
     }
   }
 }

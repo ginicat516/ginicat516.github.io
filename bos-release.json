@@ -1,21 +1,21 @@
 {
-  "version": "v288-pinky-three-compact-apps",
+  "version": "v289-direct-scene-entry",
   "files": {
     "pinkyshell/assets/app-v106.js": {
-      "before": "9ffe742d72962bf4850366ed3b4412b8438fac2f2aeb19ae10e3b924cc37f601",
-      "after": "36e751d80c07ae5990afe963a4892636abdbea5465ec4bddc1e6d0314bec5bbb"
+      "before": "36e751d80c07ae5990afe963a4892636abdbea5465ec4bddc1e6d0314bec5bbb",
+      "after": "cb2eae03b21455a702d96d15cefef82eee9bff586c29386c64d4c7a879a230c3"
     },
     "pinkyshell/runtime-v106.js": {
-      "before": "7e726d90581ce8a0b2b0cefee6342014e141b5f7fe4949a586958904b1cc69d7",
-      "after": "f22c050f481494b852194d8ac027dd740e56b5d6f814987cc73ab17cd1cdfbcc"
+      "before": "f22c050f481494b852194d8ac027dd740e56b5d6f814987cc73ab17cd1cdfbcc",
+      "after": "18487e2cddb30c99b1dee7dbefbd9f5a18cdf4e7e1021074d5f4544237ec884f"
     },
     "pinkyshell/index.html": {
-      "before": "0785031db5f265cb2ac016f7ee7f69d3677111f5480798eb09d063347c83ad0d",
-      "after": "2a915fa80ddb7eb0d0e70d5b06873158d7326db1ce2936397e3cc80852fd78a3"
+      "before": "2a915fa80ddb7eb0d0e70d5b06873158d7326db1ce2936397e3cc80852fd78a3",
+      "after": "c2a957c191e364d2f2be69c5a6341d9799708c26b436cc72e4852b31cd890036"
     },
     "index.html": {
-      "before": "1958d5d89b56854f6f74ed67bceb01193e618f466fdc45fb635aedccaa104afc",
-      "after": "50af94623c9226751fce1fbef56c65608fd2f27c408063997f99fcd64f57e4cc"
+      "before": "50af94623c9226751fce1fbef56c65608fd2f27c408063997f99fcd64f57e4cc",
+      "after": "c37544778e9e3a8da8e32247f29bf150dc0844824d4821706946661709ca3ffb"
     }
   }
 }

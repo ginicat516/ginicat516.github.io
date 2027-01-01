@@ -14,10 +14,11 @@ MIME = {
     'share/premiere-frame.webp': 'image/webp',
     'share/deepsea-suicide.jpg': 'image/jpeg',
     'share/deepsea-suicide.html': 'text/html;charset=utf-8',
+    'pinkyshell/assets/port-v106.css': 'text/css;charset=utf-8',
     'index.html': 'text/html;charset=utf-8',
 }
 ORDER = list(MIME)
-CREATE_ONLY = {'share/premiere-frame.webp','share/deepsea-suicide.jpg','share/deepsea-suicide.html'}
+CREATE_ONLY = {'share/premiere-frame.webp','share/deepsea-suicide.jpg','share/deepsea-suicide.html','pinkyshell/assets/port-v106.css'}
 ABSENT = 'absent'
 ROOT = Path(__file__).resolve().parent
 

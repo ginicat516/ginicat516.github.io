@@ -1,9 +1,9 @@
 {
-  "version": "v281-comic-story-inline",
+  "version": "v282-pinkyshell-preflight",
   "files": {
-    "index.html": {
-      "before": "46b20f928c2ebbc73ed52f7ab06abf852a1218add7a1f4feb8079e8896026259",
-      "after": "d6beb310d981d15f13224420318df9ce82d0c3ce340e84a8939d684d16532c3b"
+    "pinkyshell/assets/port-v106.css": {
+      "before": "absent",
+      "after": "cb17afa59d90455d663d85ce111e128ec980d44528bdf70cf8484524e3922c6d"
     }
   }
 }

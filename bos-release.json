@@ -1,21 +1,21 @@
 {
-  "version": "v304-pinky-pgd-carousel-original-map-shell",
+  "version": "v305-map-fireworks-alternate-carousel-forward",
   "files": {
     "index.html": {
-      "before": "13ac2d45000cb887b654907a7df02e2d699b7f4991de6a3d9b2127d1b10d1471",
-      "after": "8f97e0848c1935035433c7670fbd001006fc7da4cadfffe96707e84d7f6131c3"
+      "before": "8f97e0848c1935035433c7670fbd001006fc7da4cadfffe96707e84d7f6131c3",
+      "after": "048efe201a41294cfd4479f0f8481dd5a2608ac917403df27ad1d93de424884d"
     },
     "pinkyshell/index.html": {
-      "before": "e0b9042018986c61649685146a5112dbf912fd50167654cb06e4e4dea0d19e40",
-      "after": "8b9df2166512ff72986194a04f77cbb81539fcd6cfdbeddb2774cf6e921d19e2"
+      "before": "8b9df2166512ff72986194a04f77cbb81539fcd6cfdbeddb2774cf6e921d19e2",
+      "after": "6ed792e51483ae50a7837a838fc164a8f4acddea3cfc17a2e69cdcaf24901afc"
     },
     "pinkyshell/runtime-v106.js": {
-      "before": "4cb4487ee18c39b80ee99ee69b9e3d1b04cddde8333acd0163186338f1e6c5d5",
-      "after": "918450edaa45e23980c589918aee18843e688839d0dfd491db5baf6a15e39e68"
+      "before": "918450edaa45e23980c589918aee18843e688839d0dfd491db5baf6a15e39e68",
+      "after": "87050da9135a3cf65c5509f7ba94d560da9188909b3612043c21b2125671cd1d"
     },
     "pinkyshell/assets/app-v106.js": {
-      "before": "58e0ab8789463e0a9d6f696f1628943b9dc0a4641490a0578f85cae1d060abd1",
-      "after": "1236dfd60a9b58404d9e8241923d93f69b45af3f5bdc0278ff9c2b4e8b3a48aa"
+      "before": "1236dfd60a9b58404d9e8241923d93f69b45af3f5bdc0278ff9c2b4e8b3a48aa",
+      "after": "f410fe121a1600145a843729305d097a691f2f57ecd9527f347d7b50019e1bea"
     }
   }
 }

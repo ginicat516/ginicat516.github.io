@@ -1,21 +1,21 @@
 {
-  "version": "v296-director-tab-cleanup",
+  "version": "v297-pinky-map-and-phone-polish",
   "files": {
     "index.html": {
-      "before": "70acd8d2851a02fd611cca03c9fc50fdf8351bd1cea64464b85ad3c76e13a5d9",
-      "after": "6c7cc875db53ba09355b2127b30042f4a6747075af3784d70102587aa6975c16"
+      "before": "6c7cc875db53ba09355b2127b30042f4a6747075af3784d70102587aa6975c16",
+      "after": "a020f14afa3969cb76291363998d089ec3e17a0d2f076bb6930057eff83c322f"
     },
     "pinkyshell/index.html": {
-      "before": "675d1c456950be51908c06dc098aa42c04712186500d55559e5ba01bff838359",
-      "after": "5748bf8889f4ac61a3a7dbf2f4fff857552d130fae80cf894db36a4f8f874034"
+      "before": "5748bf8889f4ac61a3a7dbf2f4fff857552d130fae80cf894db36a4f8f874034",
+      "after": "14e4e2422f037366155624906155a992b875c7e713cb194e33baa1b80644401a"
     },
     "pinkyshell/runtime-v106.js": {
-      "before": "f2d996edb63b0fc8d841844dd6fadd41cc096a12a5de4c2441be9862e731b3a8",
-      "after": "371108df06f4b0737988477e671c3a898638acb24b5ce4c706f298bf3a6d61b5"
+      "before": "371108df06f4b0737988477e671c3a898638acb24b5ce4c706f298bf3a6d61b5",
+      "after": "c00dbbfc1c38214c91939cc8d38ffe55b67dd193625dba13e8b1d72482e60333"
     },
     "pinkyshell/assets/app-v106.js": {
-      "before": "8f564201d13b21b6b88bd3ef5594773eb1be70f903516daf24323351f9796d5e",
-      "after": "ef394223cc9fd062510d47fc80aecca1f6c0685594811d18704a61dcf413fa0d"
+      "before": "ef394223cc9fd062510d47fc80aecca1f6c0685594811d18704a61dcf413fa0d",
+      "after": "122f7a5949a7af6c69c16c2967a6804133bc6c02e36e846fc860b88930742696"
     }
   }
 }

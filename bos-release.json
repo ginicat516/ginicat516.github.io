@@ -1,17 +1,21 @@
 {
-  "version": "v291-fullscreen-clean-entry",
+  "version": "v292-whale-song",
   "files": {
-    "pinkyshell/phone-chassis.js": {
-      "before": "56031504d08ae21c4ac96a5550198bfe76825eb9636ce3d7429a52a7cac894da",
-      "after": "eda4750a5295e81fb2ba3b69da775efcd3c0dee5656b7d25203a7e3a2124bb17"
+    "index.html": {
+      "before": "f69dacd4fb3826a798124f02ede9cd2bcfce70b49aeb591f816f6c7f6ee0d33f",
+      "after": "34eef6c0623f6342417f8343c74ec100c4f802ed7a71c11374bfe3b6e18242cb"
     },
     "pinkyshell/index.html": {
-      "before": "8e195f81bd6eea04c9a9c76e94cbdd91df153031c4cd2462de5477863e99a8b4",
-      "after": "c1208a0a6be9d4bec4552112af4a481ca03e112f5fc94955f30c351b66270df4"
+      "before": "c1208a0a6be9d4bec4552112af4a481ca03e112f5fc94955f30c351b66270df4",
+      "after": "e293446c337a94d0bfc1232d69b00ec032a313d840a58e091a7a8e449f135fe2"
     },
-    "index.html": {
-      "before": "2d7828f330afec0e855c56df55a9de4c161de16bf7e3b35ebaa60663bc4678a9",
-      "after": "f69dacd4fb3826a798124f02ede9cd2bcfce70b49aeb591f816f6c7f6ee0d33f"
+    "pinkyshell/runtime-v106.js": {
+      "before": "da5c2a091c962d24855c49bbe454690e508e0b7bc1456c6d3d89a617eb04949d",
+      "after": "7efd05f76c6f69830c3618d75bc96d262a21026d9c94c7bd4f9b2afc8e7058b9"
+    },
+    "pinkyshell/assets/app-v106.js": {
+      "before": "c3cce28e742ee8104aa3f1674713d57bcbc01087c2a5e1fa290e0dab1602649a",
+      "after": "729f0bb103dcc271ccf237de5a9c5fec088ef290d5020af1671499bc0672529f"
     }
   }
 }

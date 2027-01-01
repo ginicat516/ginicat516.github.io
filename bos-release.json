@@ -1,21 +1,25 @@
 {
-  "version": "v289-direct-scene-entry",
+  "version": "v290-theater-edition-export",
   "files": {
     "pinkyshell/assets/app-v106.js": {
-      "before": "36e751d80c07ae5990afe963a4892636abdbea5465ec4bddc1e6d0314bec5bbb",
-      "after": "cb2eae03b21455a702d96d15cefef82eee9bff586c29386c64d4c7a879a230c3"
+      "before": "cb2eae03b21455a702d96d15cefef82eee9bff586c29386c64d4c7a879a230c3",
+      "after": "c3cce28e742ee8104aa3f1674713d57bcbc01087c2a5e1fa290e0dab1602649a"
     },
     "pinkyshell/runtime-v106.js": {
-      "before": "f22c050f481494b852194d8ac027dd740e56b5d6f814987cc73ab17cd1cdfbcc",
-      "after": "18487e2cddb30c99b1dee7dbefbd9f5a18cdf4e7e1021074d5f4544237ec884f"
+      "before": "18487e2cddb30c99b1dee7dbefbd9f5a18cdf4e7e1021074d5f4544237ec884f",
+      "after": "da5c2a091c962d24855c49bbe454690e508e0b7bc1456c6d3d89a617eb04949d"
     },
     "pinkyshell/index.html": {
-      "before": "2a915fa80ddb7eb0d0e70d5b06873158d7326db1ce2936397e3cc80852fd78a3",
-      "after": "c2a957c191e364d2f2be69c5a6341d9799708c26b436cc72e4852b31cd890036"
+      "before": "c2a957c191e364d2f2be69c5a6341d9799708c26b436cc72e4852b31cd890036",
+      "after": "8e195f81bd6eea04c9a9c76e94cbdd91df153031c4cd2462de5477863e99a8b4"
+    },
+    "pinkyshell/public-theater/index.json": {
+      "before": "absent",
+      "after": "e239439fc3eda149832889ac3df8ca12fafeca14f1348ef529f57d563ecfe148"
     },
     "index.html": {
-      "before": "50af94623c9226751fce1fbef56c65608fd2f27c408063997f99fcd64f57e4cc",
-      "after": "c37544778e9e3a8da8e32247f29bf150dc0844824d4821706946661709ca3ffb"
+      "before": "c37544778e9e3a8da8e32247f29bf150dc0844824d4821706946661709ca3ffb",
+      "after": "2d7828f330afec0e855c56df55a9de4c161de16bf7e3b35ebaa60663bc4678a9"
     }
   }
 }

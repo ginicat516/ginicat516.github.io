@@ -66,6 +66,7 @@ MIME = {
     'pinkyshell/remix.js': 'application/javascript;charset=utf-8',
     'pinkyshell/runtime-v106.js': 'application/javascript;charset=utf-8',
     'pinkyshell/share-cover.jpg': 'image/jpeg',
+    'pinkyshell/public-theater/index.json': 'application/json;charset=utf-8',
     'pinkyshell/shared-api.js': 'application/javascript;charset=utf-8',
     'index.html': 'text/html;charset=utf-8',
 }
@@ -75,6 +76,7 @@ CREATE_ONLY |= {'pinkyshell/assets/aigc_1795256407605_Usecasestylizedc-CRYA-BE-.
 # These four previously published files now require exact old SHA256, not creation.
 CREATE_ONLY -= {'pinkyshell/assets/app-v106.js', 'pinkyshell/runtime-v106.js', 'pinkyshell/index.html', 'pinkyshell/phone-chassis.js'}
 CREATE_ONLY -= {'pinkyshell/shared-api.js','pinkyshell/kun-live.js'}
+CREATE_ONLY |= {'pinkyshell/public-theater/index.json'}
 ABSENT = 'absent'
 ROOT = Path(__file__).resolve().parent
 

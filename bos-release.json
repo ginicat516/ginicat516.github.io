@@ -1,21 +1,21 @@
 {
-  "version": "v301-pinky-new-year-fireworks-wood-seat",
+  "version": "v302-pinky-train-new-year-cabin",
   "files": {
     "index.html": {
-      "before": "24b5e0adf1c0f6b9f9984011dc6f59553d51625ce4e1f97c201e5e985d96cfea",
-      "after": "e13f24a5e03dbe00134f5da33226f68bd93aa36e12c84e355495a6745bfd998e"
+      "before": "e13f24a5e03dbe00134f5da33226f68bd93aa36e12c84e355495a6745bfd998e",
+      "after": "72494a36f6c479d8b2e1aa8d0e4c046a71c1ee13743837eb64986f87454d9286"
     },
     "pinkyshell/index.html": {
-      "before": "001ad9946c0c2ac9c4ebf0013b8ef862be0303251f4cc439d72ced2b98e53297",
-      "after": "7343b3957680d670887739824cec8c87dea8605dd16a3f19c65f47744f213f87"
+      "before": "7343b3957680d670887739824cec8c87dea8605dd16a3f19c65f47744f213f87",
+      "after": "40f58f35de37a46132985d7e39f3782e74f264fe542c48dbb5a9e5e031b6e6f3"
     },
     "pinkyshell/runtime-v106.js": {
-      "before": "067f773d67d111e46b83b689cb60421f5f59abf9bd39908822c6e3b1c2133e57",
-      "after": "00c18fc0fc949723944c5d3680c33f57f3829e4ab84ae5ba1e725da7f9d7d040"
+      "before": "00c18fc0fc949723944c5d3680c33f57f3829e4ab84ae5ba1e725da7f9d7d040",
+      "after": "dd15d3d7d7349605c7b191c1a881a3b3ae6e05448087e72799cc98197547fdeb"
     },
     "pinkyshell/assets/app-v106.js": {
-      "before": "be514c02c3ac8b59278f3993196e775471992a3a4d7c485ddbdaaa6431aaa62d",
-      "after": "23c0b856cc5895f0d1f6dae6aad3db30ef55bf6b34a05b6371040fbda906eff5"
+      "before": "23c0b856cc5895f0d1f6dae6aad3db30ef55bf6b34a05b6371040fbda906eff5",
+      "after": "d1f1fe4b1564656dc5e8c1acdbe07b5ab3335f4ee0db698f9836f6f4dbf744fd"
     }
   }
 }

@@ -26,11 +26,11 @@ window.jyAttachPinkyPhysicalPhone=function(host,frame,back){
  @media(prefers-reduced-motion:reduce){.jyPinkPhoneBubbles i{animation:none;will-change:auto}}
  .jyPinkPhoneStage{position:absolute;inset:0;z-index:1;touch-action:none;overflow:hidden}
  .jyPinkPhoneStage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
- .jyPinkPhoneStage[hidden],.jyPinkCharmHit[hidden],.jyPinkExpand[hidden],.jyPinkPhoneKeys [hidden],.jyPinkBrightness[hidden],.jyPinkPhoneSleep[hidden]{display:none!important}
+ .jyPinkyBack[hidden],.jyPinkPhoneStage[hidden],.jyPinkCharmHit[hidden],.jyPinkExpand[hidden],.jyPinkPhoneKeys [hidden],.jyPinkBrightness[hidden],.jyPinkPhoneSleep[hidden]{display:none!important}
  #jyPinkyFrameHost.jyPinkPhoneMode iframe{position:absolute;left:50%;top:50%;max-width:none;max-height:none;transform-origin:center center;z-index:2;border:none;border-radius:13%/7%;overflow:hidden;background:#261a40;box-shadow:0 0 0 1px #f8d3ed80;display:block}
  .jyPinkCharmHit{position:absolute;z-index:6;margin:0!important;padding:0!important;transform:translate(-50%,-50%);border:0!important;box-shadow:none!important;background:transparent!important;touch-action:manipulation;cursor:pointer;border-radius:15px}
  .jyPinkExpand{position:absolute;right:12px;top:max(10px,env(safe-area-inset-top));z-index:9;width:36px;height:36px;display:grid;place-items:center;margin:0!important;padding:6px!important;background:#382348d9!important;border:1px solid #f0c6e6!important;border-radius:12px;color:#ffe7f4;box-shadow:none!important}
- .jyPinkExpand svg{width:22px;height:22px}
+ .jyPinkExpand svg{width:19px;height:19px}#jyPinkyFrameHost.jyPinkPhoneMode:not(.jyPinkPhoneExpanded) .jyPinkExpand{width:30px;height:30px;border-radius:9px;padding:5px!important;background:#795b97c9!important}#jyPinkyFrameHost.jyPinkPhoneExpanded .jyPinkExpand{left:auto!important;right:12px!important;top:10px!important}
  #jyPinkyFrameHost.jyPinkPhoneExpanded iframe{position:absolute!important;top:48px!important;left:0!important;width:100%!important;height:calc(100% - 48px)!important;transform:none!important;filter:none!important;border-radius:0!important;box-shadow:none!important}
  #jyPinkyFrameHost.jyPinkPhoneExpanded .jyPinkyBack{top:10px}
  .jyPinkPhoneKeys{position:absolute;inset:0;pointer-events:none;z-index:5}
@@ -114,6 +114,7 @@ window.jyAttachPinkyPhysicalPhone=function(host,frame,back){
   const sw=5.6*u,sh=9.48*u,yShift=Math.min(20,h*.035);
   const transform='translate(-50%,-50%) translate('+shift+'px,'+yShift+'px) scaleX('+co+')';
   Object.assign(frame.style,{width:sw+'px',height:sh+'px',transform});
+  const screenBox=frame.getBoundingClientRect(),hostBox=host.getBoundingClientRect();Object.assign(expand.style,{left:(screenBox.right-hostBox.left-38)+'px',top:(screenBox.top-hostBox.top+12)+'px',right:'auto'});
   Object.assign(sleep.style,{width:sw+'px',height:sh+'px',transform});
   const fac=brightness<=7?.4+.1*(brightness-1):1+.08*(brightness-7);
   frame.style.filter=brightness===7?'none':'brightness('+fac+')';
@@ -134,7 +135,7 @@ window.jyAttachPinkyPhysicalPhone=function(host,frame,back){
  expand.onclick=()=>setExpanded(!expanded);
  function mode(on){if(closed||phone===on)return;phone=on;host.classList.toggle('jyPinkPhoneMode',on);stage.hidden=!on;bubbles.hidden=!on;expand.hidden=!on;charmHit.hidden=!on;
   if(on){angle=0;build();setExpanded(false)}else{expanded=false;host.classList.remove('jyPinkPhoneExpanded');try{delete frame.contentDocument.documentElement.dataset.pinkyPhysicalPhone}catch{}if(raf)cancelAnimationFrame(raf);raf=0;setSleep(false);hud.hidden=true;clearTimeout(hudTimer);frame.style.removeProperty('width');frame.style.removeProperty('height');frame.style.removeProperty('transform');frame.style.removeProperty('filter');disposeGL();stage.querySelector('.jyPinkFallback')?.remove()}}
- function sync(){try{let r=frame.contentDocument?.querySelector('#container[data-pinky-scene]');if(!r)return;const x=r.dataset.pinkyScene,prev=sceneName;sceneName=x;mode(r.dataset.pinkyPhoneOpen==='1'&&x!=='cover'&&x!=='map3d'&&!x.endsWith('-island'));if(phone&&expanded&&x==='main'&&prev!==x)setExpanded(false)}catch(e){console.warn('Pinky scene view',e)}}
+ function sync(){try{let r=frame.contentDocument?.querySelector('#container[data-pinky-scene]');if(!r)return;const x=r.dataset.pinkyScene,prev=sceneName;sceneName=x;back.hidden=x!=='map3d';mode(r.dataset.pinkyPhoneOpen==='1'&&x!=='cover'&&x!=='map3d'&&!x.endsWith('-island'));if(phone&&expanded&&x==='main'&&prev!==x)setExpanded(false)}catch(e){console.warn('Pinky scene view',e)}}
  function watch(){observer?.disconnect();try{observer=new MutationObserver(sync);observer.observe(frame.contentDocument.documentElement,{attributes:true,attributeFilter:['data-pinky-scene','data-pinky-phone-open'],childList:true,subtree:true});sync()}catch{}}
  frame.addEventListener('load',watch);if(frame.contentDocument?.readyState!=='loading')watch();
  resize=new ResizeObserver(()=>{if(phone)schedule()});resize.observe(host);

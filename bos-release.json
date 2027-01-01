@@ -1,9 +1,9 @@
 {
-  "version": "v285-blue-intro-back",
+  "version": "v286-pink-map-cover-return",
   "files": {
     "index.html": {
-      "before": "d84060a6fe4775b0cecc3820582f8e4f7dcb37f8cfe3e9a76ad6bcf3d5553459",
-      "after": "003c1583057d0c30431cdeec96c94fedf7d8c92dbcb78666152d08773f02c5ae"
+      "before": "003c1583057d0c30431cdeec96c94fedf7d8c92dbcb78666152d08773f02c5ae",
+      "after": "850666324349878f29030c46af935e0681b285b2f30b50a30b19b956f4821e12"
     }
   }
 }

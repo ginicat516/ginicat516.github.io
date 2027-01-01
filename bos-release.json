@@ -1,21 +1,21 @@
 {
-  "version": "v299-pinky-new-year-plaza",
+  "version": "v300-pinky-lantern-festival-refined",
   "files": {
     "index.html": {
-      "before": "eafe293b3c99a5b38d0f84e60d88361d5aa5a10a64df59adf67600babe7fcf32",
-      "after": "d20cbb6c8f6f914e24dd01c7d1d43b51ee2655df3b2b915f810a046d12a323d9"
+      "before": "d20cbb6c8f6f914e24dd01c7d1d43b51ee2655df3b2b915f810a046d12a323d9",
+      "after": "24b5e0adf1c0f6b9f9984011dc6f59553d51625ce4e1f97c201e5e985d96cfea"
     },
     "pinkyshell/index.html": {
-      "before": "ff5a2ae4483ca3afe79c654219d8a5129df45fe0fde2451808b88a8aa1860871",
-      "after": "c0caf7aee5a8078f4051ed918adbc247cdd5779b4efaf2a4be332f66629ae109"
+      "before": "c0caf7aee5a8078f4051ed918adbc247cdd5779b4efaf2a4be332f66629ae109",
+      "after": "001ad9946c0c2ac9c4ebf0013b8ef862be0303251f4cc439d72ced2b98e53297"
     },
     "pinkyshell/runtime-v106.js": {
-      "before": "7d83e00bf904336153c19a78ca3a2f2c425f1afd74aa93779e1275f26cc2ad80",
-      "after": "b9b6e0c15140f994e470b6da21768ef519ff304cc402ed468931c1101eaac8f8"
+      "before": "b9b6e0c15140f994e470b6da21768ef519ff304cc402ed468931c1101eaac8f8",
+      "after": "067f773d67d111e46b83b689cb60421f5f59abf9bd39908822c6e3b1c2133e57"
     },
     "pinkyshell/assets/app-v106.js": {
-      "before": "42242326bc41f1a2bf4beb0e593270681e463c64d4db1e1189986ba46b6134bb",
-      "after": "9af3e21423200e0f41a5992f2cfa24d27fcfc6178a9072ec2dc9bbf482e17586"
+      "before": "9af3e21423200e0f41a5992f2cfa24d27fcfc6178a9072ec2dc9bbf482e17586",
+      "after": "be514c02c3ac8b59278f3993196e775471992a3a4d7c485ddbdaaa6431aaa62d"
     }
   }
 }

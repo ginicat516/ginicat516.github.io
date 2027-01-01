@@ -1,13 +1,21 @@
 {
-  "version": "v295-kun-current-city-persona-retry",
+  "version": "v296-director-tab-cleanup",
   "files": {
     "index.html": {
-      "before": "1f971e9c28741d377632b93e0da5ff7a9e22f67ed40ba24cba7e4e2542696e09",
-      "after": "70acd8d2851a02fd611cca03c9fc50fdf8351bd1cea64464b85ad3c76e13a5d9"
+      "before": "70acd8d2851a02fd611cca03c9fc50fdf8351bd1cea64464b85ad3c76e13a5d9",
+      "after": "6c7cc875db53ba09355b2127b30042f4a6747075af3784d70102587aa6975c16"
     },
-    "pinkyshell/kun-persona.js": {
-      "before": "c784a21057189c61a39c04ef721a2f91f5b1a119482651579bb1ed25fc1fac2d",
-      "after": "f179b1550d2b997bb025f540637272927a378af4853b8f9890989911f34ff744"
+    "pinkyshell/index.html": {
+      "before": "675d1c456950be51908c06dc098aa42c04712186500d55559e5ba01bff838359",
+      "after": "5748bf8889f4ac61a3a7dbf2f4fff857552d130fae80cf894db36a4f8f874034"
+    },
+    "pinkyshell/runtime-v106.js": {
+      "before": "f2d996edb63b0fc8d841844dd6fadd41cc096a12a5de4c2441be9862e731b3a8",
+      "after": "371108df06f4b0737988477e671c3a898638acb24b5ce4c706f298bf3a6d61b5"
+    },
+    "pinkyshell/assets/app-v106.js": {
+      "before": "8f564201d13b21b6b88bd3ef5594773eb1be70f903516daf24323351f9796d5e",
+      "after": "ef394223cc9fd062510d47fc80aecca1f6c0685594811d18704a61dcf413fa0d"
     }
   }
 }

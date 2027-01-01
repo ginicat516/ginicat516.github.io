@@ -76,6 +76,8 @@ CREATE_ONLY |= {'pinkyshell/assets/aigc_1795256407605_Usecasestylizedc-CRYA-BE-.
 # These four previously published files now require exact old SHA256, not creation.
 CREATE_ONLY -= {'pinkyshell/assets/app-v106.js', 'pinkyshell/runtime-v106.js', 'pinkyshell/index.html', 'pinkyshell/phone-chassis.js'}
 CREATE_ONLY -= {'pinkyshell/shared-api.js','pinkyshell/kun-live.js'}
+# Existing Kun persona: user-approved update, require exact baseline SHA and back up.
+CREATE_ONLY -= {'pinkyshell/kun-persona.js'}
 CREATE_ONLY |= {'pinkyshell/public-theater/index.json'}
 ABSENT = 'absent'
 ROOT = Path(__file__).resolve().parent

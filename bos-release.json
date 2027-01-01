@@ -1,21 +1,21 @@
 {
-  "version": "v300-pinky-lantern-festival-refined",
+  "version": "v301-pinky-new-year-fireworks-wood-seat",
   "files": {
     "index.html": {
-      "before": "d20cbb6c8f6f914e24dd01c7d1d43b51ee2655df3b2b915f810a046d12a323d9",
-      "after": "24b5e0adf1c0f6b9f9984011dc6f59553d51625ce4e1f97c201e5e985d96cfea"
+      "before": "24b5e0adf1c0f6b9f9984011dc6f59553d51625ce4e1f97c201e5e985d96cfea",
+      "after": "e13f24a5e03dbe00134f5da33226f68bd93aa36e12c84e355495a6745bfd998e"
     },
     "pinkyshell/index.html": {
-      "before": "c0caf7aee5a8078f4051ed918adbc247cdd5779b4efaf2a4be332f66629ae109",
-      "after": "001ad9946c0c2ac9c4ebf0013b8ef862be0303251f4cc439d72ced2b98e53297"
+      "before": "001ad9946c0c2ac9c4ebf0013b8ef862be0303251f4cc439d72ced2b98e53297",
+      "after": "7343b3957680d670887739824cec8c87dea8605dd16a3f19c65f47744f213f87"
     },
     "pinkyshell/runtime-v106.js": {
-      "before": "b9b6e0c15140f994e470b6da21768ef519ff304cc402ed468931c1101eaac8f8",
-      "after": "067f773d67d111e46b83b689cb60421f5f59abf9bd39908822c6e3b1c2133e57"
+      "before": "067f773d67d111e46b83b689cb60421f5f59abf9bd39908822c6e3b1c2133e57",
+      "after": "00c18fc0fc949723944c5d3680c33f57f3829e4ab84ae5ba1e725da7f9d7d040"
     },
     "pinkyshell/assets/app-v106.js": {
-      "before": "9af3e21423200e0f41a5992f2cfa24d27fcfc6178a9072ec2dc9bbf482e17586",
-      "after": "be514c02c3ac8b59278f3993196e775471992a3a4d7c485ddbdaaa6431aaa62d"
+      "before": "be514c02c3ac8b59278f3993196e775471992a3a4d7c485ddbdaaa6431aaa62d",
+      "after": "23c0b856cc5895f0d1f6dae6aad3db30ef55bf6b34a05b6371040fbda906eff5"
     }
   }
 }

@@ -4,11 +4,6 @@ from pathlib import Path
 
 BUCKET = 'jydeepcity'
 MIME = {
-    'assets/books.css': 'text/css;charset=utf-8',
-    'assets/online.js': 'application/javascript;charset=utf-8',
-    'assets/books.js': 'application/javascript;charset=utf-8',
-    'assets/print-book.js': 'application/javascript;charset=utf-8',
-    'assets/diary.html': 'text/html;charset=utf-8',
     'assets/apps.js': 'application/javascript;charset=utf-8',
     'assets/orbits.js': 'application/javascript;charset=utf-8',
     'assets/shell.js': 'application/javascript;charset=utf-8',

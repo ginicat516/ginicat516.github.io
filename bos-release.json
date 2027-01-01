@@ -1,29 +1,9 @@
 {
-  "version": "v281-comic-story",
+  "version": "v281-comic-story-inline",
   "files": {
     "index.html": {
       "before": "46b20f928c2ebbc73ed52f7ab06abf852a1218add7a1f4feb8079e8896026259",
-      "after": "878ce564de54f8789af072759ec894b4dc0e4fb2df16831de5417f0805ffca30"
-    },
-    "assets/books.js": {
-      "before": "0d1e260c7e37dc80cb4cf0efb5ea09d4ecd1f1b8cf3b1a2699066d001d54fafc",
-      "after": "3588c0a2d1cda5cb692798dd467d02b8530a9e5295f2739e0640ca8b6f35d9c0"
-    },
-    "assets/books.css": {
-      "before": "d48b6076bb12e4d1cbee1988a683b329f02f4530f021f1dd91beeaa2411b0d3f",
-      "after": "5aebdab9044bb7ec2453d4b69e1978f9bab73c1de59713b88a3a0ebca586c4b8"
-    },
-    "assets/online.js": {
-      "before": "979c98517e24a9c5ad615f2d9572327f8b5f719b251c62dcb8ccd3bf3fb36606",
-      "after": "c9ab3fd659b7e5af097ef2b3d5cb2ac14bb9428c140bae40ce15489874f77894"
-    },
-    "assets/diary.html": {
-      "before": "f71e5f512e442ec39b5782b9426661a7fd3932c10e5f730c54a7de4d0cf3f269",
-      "after": "7e06697de46a835fe55cb97f849cd16205c83f0078c726a69ae3665d3b64f2ed"
-    },
-    "assets/print-book.js": {
-      "before": "df8285457512b60852d4330cf8271e4abcc6f8bd8f9309d7fd856ddb38c92972",
-      "after": "e0c93ba704bb7fbc7b08dae528ad3472c1a1a659cb03d714f27e7008f7ac4493"
+      "after": "d6beb310d981d15f13224420318df9ce82d0c3ce340e84a8939d684d16532c3b"
     }
   }
 }

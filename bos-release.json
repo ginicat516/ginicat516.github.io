@@ -1,9 +1,29 @@
 {
-  "version": "v286-pink-map-cover-return",
+  "version": "v287-pinky-local-dialogue-and-opt-in-vault",
   "files": {
+    "pinkyshell/shared-api.js": {
+      "before": "a541872b3c26c6a30779c42d930db9964f133f28e0b868ae98f7489f3194281c",
+      "after": "3ebf1c37a05d84fd0d3bf53a12e164d1538767422c1a13f24c162c3cbc76ba72"
+    },
+    "pinkyshell/kun-live.js": {
+      "before": "3bad36f5f35f0112b7f717090a8365890b71287dd46333b50bb1d1d01985f720",
+      "after": "96bd9cdab7018c4e9bfc943eed73ed1177a6ee26fd6eb693ffa3c85587707af0"
+    },
+    "pinkyshell/assets/app-v106.js": {
+      "before": "bad2cabfca0c0927f7c5cb2a43cd316fe60a61cfa0c579b01dea580fcd59c9ee",
+      "after": "9ffe742d72962bf4850366ed3b4412b8438fac2f2aeb19ae10e3b924cc37f601"
+    },
+    "pinkyshell/runtime-v106.js": {
+      "before": "1ac679472697ff95864e46d4d85cd085ab8b42e0daed01bb6ebc3a7feee07e27",
+      "after": "7e726d90581ce8a0b2b0cefee6342014e141b5f7fe4949a586958904b1cc69d7"
+    },
+    "pinkyshell/index.html": {
+      "before": "181c341a97dfe63cd86b4e25263b8cb358466629656c646e3d2bcac0ea5f0e40",
+      "after": "0785031db5f265cb2ac016f7ee7f69d3677111f5480798eb09d063347c83ad0d"
+    },
     "index.html": {
-      "before": "003c1583057d0c30431cdeec96c94fedf7d8c92dbcb78666152d08773f02c5ae",
-      "after": "850666324349878f29030c46af935e0681b285b2f30b50a30b19b956f4821e12"
+      "before": "850666324349878f29030c46af935e0681b285b2f30b50a30b19b956f4821e12",
+      "after": "1958d5d89b56854f6f74ed67bceb01193e618f466fdc45fb635aedccaa104afc"
     }
   }
 }

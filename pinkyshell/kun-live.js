@@ -9,7 +9,7 @@ let panel=null,active=null,state=null,busy=false,connected=false;
 function load(){
  if(state)return state;
  state={messages:[],daily:{day:'',count:0},greeting:null};
- try{const h=JSON.parse(localStorage.getItem(STORE)||'null');if(h&&Array.isArray(h.messages)){state.messages=h.messages.filter(x=>['user','assistant'].includes(x.role)&&typeof x.content==='string').slice(-60);state.daily=h.daily||state.daily;state.greeting=h.greeting||null}}catch(e){/* local storage unavailable; no network side effects */}
+ try{const h=JSON.parse(localStorage.getItem(STORE)||'null');if(h&&Array.isArray(h.messages)){state.messages=h.messages.filter(x=>['user','assistant'].includes(x.role)&&typeof x.content==='string');state.daily=h.daily||state.daily;state.greeting=h.greeting||null}}catch(e){/* local storage unavailable; no network side effects */}
  return state;
 }
 function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){setStatus('本机存档不可用；这次聊天留在当前页面。')}}
@@ -35,7 +35,7 @@ async function send(){
  displayTide();const {t,now}=getTideInfo();const tidePrompt='【此刻潮汐】北京时间 '+now.getUTCHours()+' 点，'+t.name+'。'+t.persona+'\n按当前潮汐状态回应用户这次主动发来的消息；不另生成寄语、不自行读取作品。用户主动请你读作品或写故事时，仍认真完成所请求的任务。';
  const msg={role:'user',content:text};state.messages.push(msg);renderMessages();input.value='';setStatus('鲲正在倾听…');
  try{const content=await request(trimContext([{role:'assistant',content:KUN_ORIGINAL_WELCOME},...state.messages],KUN_ORIGINAL_PERSONA+'\n'+CURRENT_CITY+'\n'+tidePrompt),1024,.9);
- state.messages.push({role:'assistant',content});state.messages=state.messages.slice(-60);save();setStatus('');}
+ state.messages.push({role:'assistant',content});state.messages=state.messages;save();setStatus('');}
  catch(e){state.messages.pop();input.value=text;setStatus(e.message)}
  renderMessages();
 }

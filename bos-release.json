@@ -1,25 +1,9 @@
 {
-  "version": "v283-pinky-mobile-polish",
+  "version": "v284-cover-shell-icons",
   "files": {
-    "pinkyshell/assets/app-v106.js": {
-      "before": "9114859cb199d16f1c487b9aaa1db6913d8d70a3a7d82a71b790168d9e7c2839",
-      "after": "bad2cabfca0c0927f7c5cb2a43cd316fe60a61cfa0c579b01dea580fcd59c9ee"
-    },
-    "pinkyshell/runtime-v106.js": {
-      "before": "2b321de566c089a8a45390f9ef1e291ef1bf898a4917598378b6a0121d81591a",
-      "after": "1ac679472697ff95864e46d4d85cd085ab8b42e0daed01bb6ebc3a7feee07e27"
-    },
-    "pinkyshell/index.html": {
-      "before": "a06419f4b93e07699f0d91bb8275ac004baed060fb731b218ab1fa3ad67fbf09",
-      "after": "181c341a97dfe63cd86b4e25263b8cb358466629656c646e3d2bcac0ea5f0e40"
-    },
-    "pinkyshell/phone-chassis.js": {
-      "before": "6313bd220e3899bca33ef34377d6721fd044d9fa1eff34c0e17c8c5601b606ec",
-      "after": "56031504d08ae21c4ac96a5550198bfe76825eb9636ce3d7429a52a7cac894da"
-    },
     "index.html": {
-      "before": "20719daedfa1a241ff1e6de23b1e732f427dc8e184d7e5b77f45a227bc32bc57",
-      "after": "a93347cb0a7897fbcb8338339685eaa0313e82f5cfbfd975634a41c976c480e1"
+      "before": "a93347cb0a7897fbcb8338339685eaa0313e82f5cfbfd975634a41c976c480e1",
+      "after": "d84060a6fe4775b0cecc3820582f8e4f7dcb37f8cfe3e9a76ad6bcf3d5553459"
     }
   }
 }

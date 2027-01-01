@@ -1,13 +1,13 @@
 {
-  "version": "v294-kun-city-reading",
+  "version": "v295-kun-current-city-persona",
   "files": {
     "index.html": {
-      "before": "52644304bf02193549743fd063a80cb705107de4d7012a1f12c0e34bec25eb54",
-      "after": "1f971e9c28741d377632b93e0da5ff7a9e22f67ed40ba24cba7e4e2542696e09"
+      "before": "1f971e9c28741d377632b93e0da5ff7a9e22f67ed40ba24cba7e4e2542696e09",
+      "after": "70acd8d2851a02fd611cca03c9fc50fdf8351bd1cea64464b85ad3c76e13a5d9"
     },
-    "pinkyshell/kun-live.js": {
-      "before": "96bd9cdab7018c4e9bfc943eed73ed1177a6ee26fd6eb693ffa3c85587707af0",
-      "after": "211914c998612a917dfce86f3540b99d71e8c9c0dbe0061770dca8604842c018"
+    "pinkyshell/kun-persona.js": {
+      "before": "c784a21057189c61a39c04ef721a2f91f5b1a119482651579bb1ed25fc1fac2d",
+      "after": "f179b1550d2b997bb025f540637272927a378af4853b8f9890989911f34ff744"
     }
   }
 }

@@ -5516,7 +5516,7 @@ body:has(#device[open] #jyInsideApp[data-jy224-art="apps"]:not([hidden])){
 </script>
 <script id="jyKunSharedEntryV3">
 ;(()=>{if(typeof talk!=='function')return;const offline=talk;let loading=null;
-talk=function(){if(!loading){loading=window.jyEnsureOwnAPI().then(()=>{if(!window.JYPinkyAPI?.state().text){loading=null;return offline()}return new Promise((ok,no)=>{const f=document.createElement('script');f.src='./pinkyshell/kun-persona.js?v=5';f.onload=ok;f.onerror=no;document.head.append(f)}).then(()=>new Promise((ok,no)=>{const f=document.createElement('script');f.src='./pinkyshell/kun-live.js?v=294';f.onload=ok;f.onerror=no;document.head.append(f)})).then(()=>{if(talk!==wrapper)talk();else offline()})}).catch(()=>{loading=null;offline()})}else{if(talk!==wrapper)talk()}};
+talk=function(){if(!loading){loading=window.jyEnsureOwnAPI().then(()=>{if(!window.JYPinkyAPI?.state().text){loading=null;return offline()}return new Promise((ok,no)=>{const f=document.createElement('script');f.src='./pinkyshell/kun-persona.js?v=295';f.onload=ok;f.onerror=no;document.head.append(f)}).then(()=>new Promise((ok,no)=>{const f=document.createElement('script');f.src='./pinkyshell/kun-live.js?v=294';f.onload=ok;f.onerror=no;document.head.append(f)})).then(()=>{if(talk!==wrapper)talk();else offline()})}).catch(()=>{loading=null;offline()})}else{if(talk!==wrapper)talk()}};
 const wrapper=talk;
 })();
 </script>

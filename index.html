@@ -5635,15 +5635,60 @@ const wrapper=talk;
 #work:has(>iframe[data-jy-studio])>button{position:absolute;z-index:10001;top:max(14px,env(safe-area-inset-top));left:14px;transform:none;margin:0;width:40px;height:40px;padding:0;border:1px solid #85cce277;border-radius:50%;background:#142c43b8;color:#e6e7ed;font-size:0;box-shadow:none}
 #work:has(>iframe[data-jy-studio])>button::after{content:"←";font-size:23px;line-height:1}
 </style>
-<script id="jyStudioEntryV316">
+<style id="jyBlueFrameHistory317">#jyBlueFrameHistory{position:fixed;background:transparent!important;width:min(88vw,440px)!important;max-width:none!important;height:min(78dvh,650px)!important;max-height:min(78dvh,650px)!important;min-height:0!important;padding:0!important;border:0!important;border-radius:18px!important;overflow:visible!important;box-shadow:none!important;color:#e8d89a}
+#jyBlueFrameHistory::backdrop{background:rgba(4,12,28,.75)}
+#jyBlueFrameHistory .jy-bfh-panel{background-color:#092646;background-position:center;background-size:cover;border:1.5px solid rgba(212,168,50,.60);border-radius:18px;overflow:hidden;display:flex!important;flex-direction:column;height:100%!important;max-height:100%!important;min-height:0;box-sizing:border-box;position:relative!important;inset:auto!important}
+#jyBlueFrameHistory .jy-bfh-header{position:relative!important;inset:auto!important;flex:none;min-height:52px;box-sizing:border-box;display:flex!important;align-items:center;justify-content:space-between;gap:6px;color:#d4aa40;padding:12px 15px;border-bottom:1px solid rgba(212,168,50,.28);background:rgba(5,30,56,.48)}
+#jyBlueFrameHistory .jy-bfh-header strong{font:700 clamp(14px,4.1vw,17px)/1.4 system-ui,sans-serif;letter-spacing:.5px}
+#jyBlueFrameHistory .jy-bfh-header button{width:32px;height:32px;background:transparent!important;padding:0!important;border:0!important;color:#d3e2f2;font:25px/1 system-ui;flex:0 0 32px;box-shadow:none!important;outline:none}
+#jyBlueFrameHistory .jy-bfh-list{position:relative!important;inset:auto!important;padding:14px;display:flex!important;flex-direction:column;gap:11px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;min-height:0;flex:1;color:#d6c78a;outline:none}
+#jyBlueFrameHistory .jy-bfh-list::-webkit-scrollbar{display:none}
+#jyBlueFrameHistory .jy-bfh-card{display:block;width:100%;flex:none;overflow:hidden;border-radius:13px;border:1px solid rgba(212,168,50,.45);background:#05132b;line-height:0;padding:0!important;margin:0!important;box-shadow:none!important}
+#jyBlueFrameHistory .jy-bfh-card img{display:block!important;width:100%!important;height:auto!important;max-width:none!important;aspect-ratio:2.5;object-fit:contain;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#jyBlueFrameHistory .jy-bfh-card:focus-visible{outline:2px solid #f1d78b;outline-offset:2px}
+</style><script id="jyStudioEntryV317">
 ;(()=>{const original=window.launch,dialog=document.getElementById('work');
  if(typeof original!=='function'||!dialog)return;
- let activeFrame=null,tvOpen=false,shelfOpen=false;
+ let activeFrame=null,tvOpen=false,shelfOpen=false,historyModal=null;
+function blueframeHistory(frame,resume){
+ const modal=document.createElement('dialog');modal.id='jyBlueFrameHistory';
+ modal.setAttribute('aria-label','可播放的蓝帧小历史');
+ const panel=document.createElement('section');panel.className='jy-bfh-panel';
+ const heading=document.createElement('header');heading.className='jy-bfh-header';
+ const title=document.createElement('strong');title.textContent='💙 📺可播放的蓝帧小历史';
+ const close=document.createElement('button');close.type='button';close.setAttribute('aria-label','返回生活创作间');close.textContent='×';
+ const list=document.createElement('div');list.className='jy-bfh-list';list.tabIndex=-1;list.textContent='正在读取蓝帧小历史…';
+ heading.append(title,close);panel.append(heading,list);modal.append(panel);document.body.append(modal);
+ const ctl=new AbortController();let finished=false;
+ const cleanup=()=>{if(finished)return;finished=true;ctl.abort();modal.remove();resume();};
+ close.onclick=()=>modal.close();modal.addEventListener('close',cleanup,{once:true});
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+ modal.showModal();list.focus({preventScroll:true});
+ const source='pinkyshell/assets/blueframe-history.json?v=317';
+ const allowed=['https://xhslink.cn/o/7nGagNS7rTe','https://xhslink.cn/o/7sImOSmGTII','https://xhslink.cn/o/1hFx3m1t3CT','https://xhslink.cn/o/6zPVm0GlAgZ','https://xhslink.cn/o/721hpb6LwOs'];
+ const imageOK=s=>typeof s==='string'&&s.length<850000&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(s);
+ fetch(source,{signal:ctl.signal,cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('history');return r.json()}).then(async data=>{
+  if(finished||!modal.open)return;
+  if(!Array.isArray(data.links)||data.links.length!==5||data.links.some((l,i)=>l.url!==allowed[i]||!imageOK(l.image)||typeof l.title!=='string'))throw Error('invalid cards');
+  if(imageOK(data.background))panel.style.backgroundImage='linear-gradient(rgba(4,18,38,.52),rgba(4,18,38,.52)),url("'+data.background+'")';
+  const nodes=data.links.map((l,i)=>{const a=document.createElement('a');a.href=allowed[i];a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',l.title);a.className='jy-bfh-card';
+   const im=new Image();im.src=l.image;im.alt=l.title;im.width=1200;im.height=480;im.loading='eager';im.decoding='sync';a.append(im);return a});
+  await Promise.all(nodes.map(a=>a.firstElementChild.decode().catch(()=>{})));
+  if(!finished&&modal.open)list.replaceChildren(...nodes);
+ }).catch(()=>{if(!finished){list.textContent='暂时未能打开蓝帧小历史，请返回后再试。'}});
+ return modal;
+}
+
  function tvBack(e){if(!activeFrame||!tvOpen)return;e.preventDefault();e.stopImmediatePropagation();activeFrame.contentWindow.postMessage({type:'jy-studio-tv-back'},'*')}
  // Sandbox has opaque origin; accept only messages from the specific active iframe.
  addEventListener('message',e=>{
   if(!activeFrame||e.source!==activeFrame.contentWindow||!dialog.open)return;
   if(e.data?.type==='jy-studio-tv-state'&&typeof e.data.open==='boolean')tvOpen=e.data.open;
+  if(e.data?.type==='jy-studio-blueframe-history'&&!tvOpen&&!shelfOpen&&!historyModal){
+   const frame=activeFrame;shelfOpen=true;frame.contentWindow.postMessage({type:'jy-studio-shelf-state',open:true},'*');
+   const resume=()=>{shelfOpen=false;historyModal=null;if(activeFrame===frame&&frame.isConnected)frame.contentWindow.postMessage({type:'jy-studio-shelf-state',open:false},'*')};
+   try{historyModal=blueframeHistory(frame,resume)}catch(_){resume()}
+  }
   if(e.data?.type==='jy-studio-gini-shell'&&!tvOpen&&!shelfOpen&&!document.getElementById('diaryHost')){
    const frame=activeFrame;shelfOpen=true;frame.contentWindow.postMessage({type:'jy-studio-shelf-state',open:true},'*');
    const resume=()=>{shelfOpen=false;if(activeFrame===frame&&frame.isConnected)frame.contentWindow.postMessage({type:'jy-studio-shelf-state',open:false},'*')};
@@ -5652,10 +5697,10 @@ const wrapper=talk;
  });
  dialog.addEventListener('click',e=>{if(e.target.closest('button')?.parentElement===dialog)tvBack(e)},true);
  dialog.addEventListener('cancel',tvBack,true);
- const marker="/* JY-STUDIO-V14-ARCHIVE-BEGIN\n",end="\nJY-STUDIO-V14-ARCHIVE-END */";
+ const marker="/* JY-STUDIO-V15-ARCHIVE-BEGIN\n",end="\nJY-STUDIO-V15-ARCHIVE-END */";
  const screen=text=>'<meta charset="utf-8"><body style="background:#101c36;color:#dceaff;text-align:center;padding-top:38vh;font:15px system-ui">'+text+'</body>';
  async function load(){
-  const response=await fetch('assets/shell.js?v=316-studio',{headers:{Range:'bytes=9212306-10180287'},cache:'force-cache'});
+  const response=await fetch('assets/shell.js?v=317-studio',{headers:{Range:'bytes=9212306-10180483'},cache:'force-cache'});
   if(!response.ok)throw Error('studio download');
   const t=await response.text(),start=t.lastIndexOf(marker),stop=t.lastIndexOf(end);
   if(start<0||stop<=start)throw Error('studio archive');
@@ -5666,11 +5711,11 @@ const wrapper=talk;
   if(o?.id!=='studio')return original.apply(this,arguments);
   if(dialog.open)return;
   if(card.open)card.close();
-  const frame=document.createElement('iframe');activeFrame=frame;frame.dataset.jyStudio='v316';frame.title='蓝帧写作工坊';frame.setAttribute('sandbox','allow-scripts');
+  const frame=document.createElement('iframe');activeFrame=frame;frame.dataset.jyStudio='v317';frame.title='蓝帧写作工坊';frame.setAttribute('sandbox','allow-scripts');
   frame.srcdoc=screen('正在进入蓝帧写作工坊…');dialog.append(frame);dialog.showModal();
   load().then(html=>{if(activeFrame===frame&&frame.isConnected&&dialog.open)frame.srcdoc=html}).catch(()=>{if(activeFrame===frame&&frame.isConnected)frame.srcdoc=screen('工坊暂时未能打开，请返回后重试。')});
  };
- dialog.addEventListener('close',()=>{activeFrame?.remove();activeFrame=null;tvOpen=false;shelfOpen=false});
+ dialog.addEventListener('close',()=>{if(historyModal?.open)historyModal.close();activeFrame?.remove();activeFrame=null;tvOpen=false;shelfOpen=false});
 })();
 </script>
 </body></html>

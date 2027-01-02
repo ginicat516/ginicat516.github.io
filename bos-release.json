@@ -1,13 +1,17 @@
 {
-  "version": "v316-studio-curtains",
+  "version": "v317-blueframe-history",
   "files": {
     "assets/shell.js": {
-      "before": "f3f4789bcbdc3ee17d49f5ab926c8dd046b565eb46f32d9ad6cea834365f691f",
-      "after": "78d4fe101856078e24cafec11ec13785d42f795892fe24a28fb6fa35a75eb200"
+      "before": "78d4fe101856078e24cafec11ec13785d42f795892fe24a28fb6fa35a75eb200",
+      "after": "fbd77a4eb72111fa2cca0d14df0144714fccd72429ea143ed925f6965ce71b12"
     },
     "index.html": {
-      "before": "d97d4326e036e05d85fb17b519390961b2740ad5dcb9d4d895fadde24d4ce631",
-      "after": "ee0c338aecab9bb427440956df5848caa2433308b7f9eca75a98292886835af1"
+      "before": "ee0c338aecab9bb427440956df5848caa2433308b7f9eca75a98292886835af1",
+      "after": "2b4bc71387229ff061b5eb3d70e985e25dc00a0eb6180e8ed068f04b9723e6fe"
+    },
+    "pinkyshell/assets/blueframe-history.json": {
+      "before": "absent",
+      "after": "7b5af355fb5e07bbce9d761fb475442b72cb5e0ffe3ff582dea72bdd75f6880e"
     }
   }
 }

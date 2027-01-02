@@ -1,17 +1,13 @@
 {
-  "version": "v314-studio-fish-audio",
+  "version": "v315-studio-gini-shell",
   "files": {
     "assets/shell.js": {
-      "before": "4b5fdcfb8fd31b8157b7b1b1203a1ec94a71f4b5f4bffafcdda7312d191deba5",
-      "after": "94e0eac9d8423a66d8337d144574c46ffed6864e2f18f9edd41a4d7e008000cb"
+      "before": "94e0eac9d8423a66d8337d144574c46ffed6864e2f18f9edd41a4d7e008000cb",
+      "after": "f3f4789bcbdc3ee17d49f5ab926c8dd046b565eb46f32d9ad6cea834365f691f"
     },
     "index.html": {
-      "before": "151f69e8c898c48a72183f0c7e5491fe1b65d4fd1445d78b4ef469377f9d94cb",
-      "after": "31b76e0e06380f1751f7b0e2be0b2345cdccc528fb4c9e8540069d8f315c1a79"
-    },
-    "pinkyshell/assets/studio-winter.m4a": {
-      "before": "absent",
-      "after": "be580e7e66e86982f935a450399192617a63245cec6d9ae933e8746d6665de1f"
+      "before": "31b76e0e06380f1751f7b0e2be0b2345cdccc528fb4c9e8540069d8f315c1a79",
+      "after": "d97d4326e036e05d85fb17b519390961b2740ad5dcb9d4d895fadde24d4ce631"
     }
   }
 }

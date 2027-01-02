@@ -2461,7 +2461,8 @@ renderPhone=function(){
 const Culture=(()=>{
 const core=shellCore({prepare:()=>tilt(0)})
 const {view,btn,start,profile}=core
-function diary(route,onReturn){
+function diary(route,onReturn,studioReturn=false){
+ const returnLabel=studioReturn?"返回书房 ‹":"返回同行者 Shell ‹";
  tilt(0)
  const host=document.createElement('dialog'),frame=document.createElement('iframe')
  host.id='diaryHost'
@@ -2488,7 +2489,7 @@ function diary(route,onReturn){
     for(const h of root.querySelectorAll('header.mast h1.brand')){
      if(h.textContent.trim()==='JingYuan collection'||h.textContent.trim()==='主题合集')h.textContent='Gini 的 Shell';
     }
-    for(const b of root.querySelectorAll('header.mast button'))if(b.textContent.trim()==='返回手机 ×')b.textContent='返回同行者 Shell ‹';
+    for(const b of root.querySelectorAll('header.mast button'))if(b.textContent.trim()==='返回手机 ×')b.textContent=returnLabel;
     if(root.querySelector('header.mast h1.brand')&&themeTitleTimer){clearInterval(themeTitleTimer);themeTitleTimer=null;themeTitleObserver=new MutationObserver(brand);themeTitleObserver.observe(root===doc?doc.body:root,{childList:true,subtree:true});}
    }catch(_){}
   };
@@ -2501,18 +2502,18 @@ function diary(route,onReturn){
   pauseDiary(false)
   clearInterval(themeTitleTimer);themeTitleObserver?.disconnect();themeTitleRefreshObserver?.disconnect()
   if(host.dataset.jy229Gini)device.classList.remove('jyPaperExpanded');
-  if(typeof onReturn==='function'&&device.open)onReturn()
+  if(typeof onReturn==='function'&&(device.open||studioReturn))onReturn()
  }
  host.oncancel=e=>e.preventDefault()
  frame.onload=()=>{
-  if(!frame.contentWindow.diaryReady){leave();info('日记暂时无法打开','请检查网络及日记页面文件。');return}
+  if(!frame.contentWindow.diaryReady){leave();if(!studioReturn)info('日记暂时无法打开','请检查网络及日记页面文件。');return}
   if(route==='themes'&&onReturn){
    const doc=frame.contentDocument;
    const refresh=()=>{
     for(const h of doc.querySelectorAll('header.mast h1.brand')){
       if(h.textContent.trim()==='JingYuan collection'||h.textContent.trim()==='主题合集')h.textContent='Gini 的 Shell'
     }
-    for(const b of doc.querySelectorAll('header.mast button'))if(b.textContent.trim()==='返回手机 ×')b.textContent='返回同行者 Shell ‹';
+    for(const b of doc.querySelectorAll('header.mast button'))if(b.textContent.trim()==='返回手机 ×')b.textContent=returnLabel;
    };
    refresh();themeTitleRefreshObserver=new MutationObserver(refresh);themeTitleRefreshObserver.observe(doc.body,{childList:true,subtree:true});
   }
@@ -2531,6 +2532,7 @@ function diary(route,onReturn){
  host.addEventListener('diary-exit',leave,{once:true})
 }
 window.jyOpenSharedStory=()=>diary('themes',null);
+window.jyOpenStudioGiniShell=onReturn=>diary('themes',onReturn,true);
  function publicPage(){
  tilt(0)
  info('同行者Shell','Gini 的 Shell',[['Gini 的 Shell',()=>diary('themes',publicPage)]])
@@ -5633,19 +5635,27 @@ const wrapper=talk;
 #work:has(>iframe[data-jy-studio])>button{position:absolute;z-index:10001;top:max(14px,env(safe-area-inset-top));left:14px;transform:none;margin:0;width:40px;height:40px;padding:0;border:1px solid #85cce277;border-radius:50%;background:#142c43b8;color:#e6e7ed;font-size:0;box-shadow:none}
 #work:has(>iframe[data-jy-studio])>button::after{content:"←";font-size:23px;line-height:1}
 </style>
-<script id="jyStudioEntryV314">
+<script id="jyStudioEntryV315">
 ;(()=>{const original=window.launch,dialog=document.getElementById('work');
  if(typeof original!=='function'||!dialog)return;
- let activeFrame=null,tvOpen=false;
+ let activeFrame=null,tvOpen=false,shelfOpen=false;
  function tvBack(e){if(!activeFrame||!tvOpen)return;e.preventDefault();e.stopImmediatePropagation();activeFrame.contentWindow.postMessage({type:'jy-studio-tv-back'},'*')}
  // Sandbox has opaque origin; accept only messages from the specific active iframe.
- addEventListener('message',e=>{if(activeFrame&&e.source===activeFrame.contentWindow&&e.data?.type==='jy-studio-tv-state'&&typeof e.data.open==='boolean')tvOpen=e.data.open});
+ addEventListener('message',e=>{
+  if(!activeFrame||e.source!==activeFrame.contentWindow||!dialog.open)return;
+  if(e.data?.type==='jy-studio-tv-state'&&typeof e.data.open==='boolean')tvOpen=e.data.open;
+  if(e.data?.type==='jy-studio-gini-shell'&&!tvOpen&&!shelfOpen&&!document.getElementById('diaryHost')){
+   const frame=activeFrame;shelfOpen=true;frame.contentWindow.postMessage({type:'jy-studio-shelf-state',open:true},'*');
+   const resume=()=>{shelfOpen=false;if(activeFrame===frame&&frame.isConnected)frame.contentWindow.postMessage({type:'jy-studio-shelf-state',open:false},'*')};
+   try{window.jyOpenStudioGiniShell(resume)}catch(_){resume()}
+  }
+ });
  dialog.addEventListener('click',e=>{if(e.target.closest('button')?.parentElement===dialog)tvBack(e)},true);
  dialog.addEventListener('cancel',tvBack,true);
- const marker="/* JY-STUDIO-V12-ARCHIVE-BEGIN\n",end="\nJY-STUDIO-V12-ARCHIVE-END */";
+ const marker="/* JY-STUDIO-V13-ARCHIVE-BEGIN\n",end="\nJY-STUDIO-V13-ARCHIVE-END */";
  const screen=text=>'<meta charset="utf-8"><body style="background:#101c36;color:#dceaff;text-align:center;padding-top:38vh;font:15px system-ui">'+text+'</body>';
  async function load(){
-  const response=await fetch('assets/shell.js?v=314-studio',{headers:{Range:'bytes=9212306-10178839'},cache:'force-cache'});
+  const response=await fetch('assets/shell.js?v=315-studio',{headers:{Range:'bytes=9212306-10179071'},cache:'force-cache'});
   if(!response.ok)throw Error('studio download');
   const t=await response.text(),start=t.lastIndexOf(marker),stop=t.lastIndexOf(end);
   if(start<0||stop<=start)throw Error('studio archive');
@@ -5656,11 +5666,11 @@ const wrapper=talk;
   if(o?.id!=='studio')return original.apply(this,arguments);
   if(dialog.open)return;
   if(card.open)card.close();
-  const frame=document.createElement('iframe');activeFrame=frame;frame.dataset.jyStudio='v314';frame.title='蓝帧写作工坊';frame.setAttribute('sandbox','allow-scripts');
+  const frame=document.createElement('iframe');activeFrame=frame;frame.dataset.jyStudio='v315';frame.title='蓝帧写作工坊';frame.setAttribute('sandbox','allow-scripts');
   frame.srcdoc=screen('正在进入蓝帧写作工坊…');dialog.append(frame);dialog.showModal();
   load().then(html=>{if(activeFrame===frame&&frame.isConnected&&dialog.open)frame.srcdoc=html}).catch(()=>{if(activeFrame===frame&&frame.isConnected)frame.srcdoc=screen('工坊暂时未能打开，请返回后重试。')});
  };
- dialog.addEventListener('close',()=>{activeFrame?.remove();activeFrame=null;tvOpen=false});
+ dialog.addEventListener('close',()=>{activeFrame?.remove();activeFrame=null;tvOpen=false;shelfOpen=false});
 })();
 </script>
 </body></html>

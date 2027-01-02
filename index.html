@@ -5646,7 +5646,7 @@ const wrapper=talk;
 #jyBlueFrameHistory .jy-bfh-card{display:block;width:100%;flex:none;overflow:hidden;border-radius:13px;border:1px solid rgba(212,168,50,.45);background:#05132b;line-height:0;padding:0!important;margin:0!important;box-shadow:none!important}
 #jyBlueFrameHistory .jy-bfh-card img{display:block!important;width:100%!important;height:auto!important;max-width:none!important;aspect-ratio:2.5;object-fit:contain;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 #jyBlueFrameHistory .jy-bfh-card:focus-visible{outline:2px solid #f1d78b;outline-offset:2px}
-</style><script id="jyStudioEntryV317">
+</style><script id="jyStudioEntryV318">
 ;(()=>{const original=window.launch,dialog=document.getElementById('work');
  if(typeof original!=='function'||!dialog)return;
  let activeFrame=null,tvOpen=false,shelfOpen=false,historyModal=null;
@@ -5697,10 +5697,10 @@ function blueframeHistory(frame,resume){
  });
  dialog.addEventListener('click',e=>{if(e.target.closest('button')?.parentElement===dialog)tvBack(e)},true);
  dialog.addEventListener('cancel',tvBack,true);
- const marker="/* JY-STUDIO-V15-ARCHIVE-BEGIN\n",end="\nJY-STUDIO-V15-ARCHIVE-END */";
+ const marker="/* JY-STUDIO-V20-ARCHIVE-BEGIN\n",end="\nJY-STUDIO-V20-ARCHIVE-END */";
  const screen=text=>'<meta charset="utf-8"><body style="background:#101c36;color:#dceaff;text-align:center;padding-top:38vh;font:15px system-ui">'+text+'</body>';
  async function load(){
-  const response=await fetch('assets/shell.js?v=317-studio',{headers:{Range:'bytes=9212306-10180483'},cache:'force-cache'});
+  const response=await fetch('assets/shell.js?v=318-studio-octopus',{headers:{Range:'bytes=9212307-10182727'},cache:'force-cache'});
   if(!response.ok)throw Error('studio download');
   const t=await response.text(),start=t.lastIndexOf(marker),stop=t.lastIndexOf(end);
   if(start<0||stop<=start)throw Error('studio archive');
@@ -5711,7 +5711,7 @@ function blueframeHistory(frame,resume){
   if(o?.id!=='studio')return original.apply(this,arguments);
   if(dialog.open)return;
   if(card.open)card.close();
-  const frame=document.createElement('iframe');activeFrame=frame;frame.dataset.jyStudio='v317';frame.title='蓝帧写作工坊';frame.setAttribute('sandbox','allow-scripts');
+  const frame=document.createElement('iframe');activeFrame=frame;frame.dataset.jyStudio='v318';frame.title='蓝帧写作工坊';frame.setAttribute('sandbox','allow-scripts');
   frame.srcdoc=screen('正在进入蓝帧写作工坊…');dialog.append(frame);dialog.showModal();
   load().then(html=>{if(activeFrame===frame&&frame.isConnected&&dialog.open)frame.srcdoc=html}).catch(()=>{if(activeFrame===frame&&frame.isConnected)frame.srcdoc=screen('工坊暂时未能打开，请返回后重试。')});
  };

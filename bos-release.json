@@ -1,17 +1,13 @@
 {
-  "version": "v317-blueframe-history",
+  "version": "v318-studio-octopus",
   "files": {
     "assets/shell.js": {
-      "before": "78d4fe101856078e24cafec11ec13785d42f795892fe24a28fb6fa35a75eb200",
-      "after": "fbd77a4eb72111fa2cca0d14df0144714fccd72429ea143ed925f6965ce71b12"
+      "before": "fbd77a4eb72111fa2cca0d14df0144714fccd72429ea143ed925f6965ce71b12",
+      "after": "bebaeaaa1eb89e5702abaf70cc381f1e7728e496fe7b827c4e987c2ad0ce198c"
     },
     "index.html": {
-      "before": "ee0c338aecab9bb427440956df5848caa2433308b7f9eca75a98292886835af1",
-      "after": "2b4bc71387229ff061b5eb3d70e985e25dc00a0eb6180e8ed068f04b9723e6fe"
-    },
-    "pinkyshell/assets/blueframe-history.json": {
-      "before": "absent",
-      "after": "7b5af355fb5e07bbce9d761fb475442b72cb5e0ffe3ff582dea72bdd75f6880e"
+      "before": "2b4bc71387229ff061b5eb3d70e985e25dc00a0eb6180e8ed068f04b9723e6fe",
+      "after": "984a6f21d03b8f43fecb82606dbbff35de90a1976616f47a2a7e54a09f7d7270"
     }
   }
 }

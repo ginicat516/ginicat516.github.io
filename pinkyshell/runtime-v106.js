@@ -12,7 +12,7 @@ try{
  var nextJSON=JSON.stringify(nextSaved);
  if(store['pinkyshell-my-music']!==nextJSON){store['pinkyshell-my-music']=nextJSON;if(canSave&&!writesDisabled)await persist('kv:pinkyshell-my-music',nextJSON);}
 }catch(e){console.warn('背景音乐初始化失败',e);}
-var script=document.createElement('script');script.src='./assets/app-v106.js?v=305';script.onerror=function(){document.getElementById('root').textContent='梦境岛加载失败，请退出后重试。';};document.body.appendChild(script);}init();})();
+var script=document.createElement('script');script.src='./assets/app-v106.js?v=308';script.onerror=function(){document.getElementById('root').textContent='梦境岛加载失败，请退出后重试。';};document.body.appendChild(script);}init();})();
 /* Main-site theatre: portable public editions, local PDF archive. No API calls. */
 (function(){
 "use strict";

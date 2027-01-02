@@ -1,17 +1,21 @@
 {
-  "version": "v307-pinky-external-editions",
+  "version": "v308-oc-fireworks",
   "files": {
     "index.html": {
-      "before": "c191331b6b4aed01be078d6165ea136b6adb5ea79303a34e6b82123872b9de32",
-      "after": "afbbf087b6ec1e6f2d0d5fb19b8ce61457f41b1692e147fcaab97ce0186c5577"
+      "before": "afbbf087b6ec1e6f2d0d5fb19b8ce61457f41b1692e147fcaab97ce0186c5577",
+      "after": "3b33af502f9cf591fa78e02283f41f383b16d0834b665edd5dcc7936a1196246"
     },
     "pinkyshell/index.html": {
-      "before": "b61091352e4d288808a86439089e1ae128bf952c350b49a5504c7a993813da42",
-      "after": "96e60ae61d56d403aaba10f12261ebf52c0bdfd81f8de5b710426d28052477d3"
+      "before": "96e60ae61d56d403aaba10f12261ebf52c0bdfd81f8de5b710426d28052477d3",
+      "after": "f9efbdd0628a07c081abb049d4368d09a1c77f557889da3915c6095fb7a45e75"
     },
-    "pinkyshell/shared-api.js": {
-      "before": "007c68383fa1797a89bc335482e8bd6950b6022fa5f462006aff0ab07154402e",
-      "after": "c321a52772c426d3e5e2b1d5ec22e40f85692852a3edfafce62d95968c7a4a1c"
+    "pinkyshell/runtime-v106.js": {
+      "before": "87050da9135a3cf65c5509f7ba94d560da9188909b3612043c21b2125671cd1d",
+      "after": "404928a20b7da0b103608fe4eff8e26425cccfffc88dabe464c56221eff31b65"
+    },
+    "pinkyshell/assets/app-v106.js": {
+      "before": "f410fe121a1600145a843729305d097a691f2f57ecd9527f347d7b50019e1bea",
+      "after": "90d3287aa144545debbd76a43f9107879979273095d97ebcdecafc773cd99422"
     }
   }
 }

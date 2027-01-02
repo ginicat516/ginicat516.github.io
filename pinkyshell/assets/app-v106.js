@@ -4240,14 +4240,55 @@ const JYNYBurstSamples=(kind)=>{
 };
 // The overview uses a reduced mesh of the new plaza rather than loading its entire detailed scene.
 const JYNYDigitRGB=[[1,.23,.59],[1,.67,.17],[.72,.35,1],[.23,.73,1]];
+// Paired character fireworks: original point paths, no extra assets or animation loop.
+// Each spark is sampled from a low-resolution multi-colour outline (Gini + 小海人儿).
+const JYNYOCBurstSamples=(mode="pair")=>{
+ let c=document.createElement("canvas");c.width=256;c.height=176;let g=c.getContext("2d");g.lineWidth=2.4;g.lineCap="round";g.lineJoin="round";
+ const stroke=(d,color,w=2.4)=>{g.strokeStyle=color;g.lineWidth=w;g.stroke(new Path2D(d))};
+ const dot=(x,y,r,color)=>{g.fillStyle=color;g.beginPath();g.ellipse(x,y,r,r*1.2,0,0,Math.PI*2);g.fill()};
+ const pink="#ff4fa3",cream="#fff0d5",white="#fff5fa",blue="#268dff",cyan="#35d1ff",gold="#ffb64c";
+ // Gini: sailor beret, sweeping long pink hair, face looking toward the fish, sailor collar and bow.
+ stroke("M35 39 Q24 34 26 25 Q43 12 71 9 Q96 8 100 24 L98 31 Q78 23 51 33 Z",white);
+ stroke("M32 36 Q63 18 98 25",blue,2);
+ stroke("M34 39 Q43 30 69 31 Q94 27 108 45 Q116 55 111 70 Q106 63 101 58 Q97 46 88 39 Q82 55 70 57 Q67 49 61 47 Q58 65 48 70 Q46 79 56 84 Q44 86 37 77 Q25 84 34 93 Q16 107 27 118 Q12 136 28 145 Q28 153 48 150 Q53 158 64 154",pink);
+ stroke("M36 46 Q17 71 25 94 M39 92 Q30 105 36 118 Q24 129 35 141 M56 91 Q42 108 47 125 Q41 140 49 149",pink,1.9);
+ stroke("M99 58 Q109 66 110 79 Q121 86 110 91 Q111 101 92 106 Q74 106 62 96 L57 84",cream);
+ stroke("M92 66 Q98 60 103 67",pink,1.7);dot(98,75,3.5,"#ffb17e");dot(99,90,1.8,pink);
+ stroke("M100 94 Q106 97 110 93",cream,1.6);
+ stroke("M69 105 L66 111 Q57 113 52 126 L46 145 M92 106 L95 112 Q109 114 117 130 L112 151 M52 126 L69 137 L90 121 L107 138",white);
+ stroke("M64 113 L83 128 L98 113 M63 118 L83 134 L101 118",blue,2);
+ stroke("M84 131 L72 125 L72 139 Z M84 131 L97 126 L96 139 Z M84 136 L80 148 M84 136 L88 148",blue,2.2);
+ // 小海人儿: both fin ears, a single curl, expressive blue head and tiny smile.
+ stroke("M150 47 Q151 27 143 16 Q167 18 181 34",cyan);
+ stroke("M151 39 L151 23 L167 36",blue,1.7);
+ stroke("M207 40 Q221 31 241 33 Q231 47 237 55 L229 60 L236 67 L225 71 L230 80 Q219 84 211 75",cyan);
+ stroke("M225 44 L216 56 L229 59 M216 60 L226 72",blue,1.7);
+ stroke("M151 47 Q162 31 183 30 Q174 20 179 12 Q183 4 195 4 Q184 14 192 24 Q204 29 210 39 Q224 50 223 66 Q222 92 200 105 Q182 114 159 103 Q141 95 138 78 Q136 61 151 47",cyan);
+ stroke("M148 68 Q153 61 157 68 M176 67 Q185 58 191 67",white,1.7);dot(153,76,3.5,blue);dot(184,75,5,white);dot(185,76,2.5,blue);
+ stroke("M161 90 Q165 94 170 90 Q175 94 180 90",white,2);
+ stroke("M205 43 Q209 48 214 45 M203 49 Q209 54 215 51 M210 55 Q214 60 218 57",blue,1.6);
+ // Golden cloak and miniature bottle, no feet; one fish tail with V notch.
+ stroke("M159 105 Q149 109 145 123 L140 140 Q155 148 174 145 L193 145 Q210 147 223 139 L215 119 Q211 110 201 106 M156 108 Q175 124 182 116 Q190 124 206 108",gold);
+ stroke("M172 123 L172 117 L180 117 L180 123 Q186 126 185 136 Q177 142 170 136 Q169 127 172 123 Z",cyan,2);
+ stroke("M173 132 L182 132",white,1.4);
+ stroke("M172 146 Q179 158 182 160 Q170 159 161 167 Q159 169 158 171 Q174 170 182 165 Q191 171 207 171 Q204 165 199 162 Q191 158 185 160 Q189 153 193 146",cyan);
+ // Sample sparks by colour; cap to the existing plaza pool.
+ let data=g.getImageData(0,0,256,176).data,pts=[];
+ // Keep the expressive heads and their collars readable as fireworks even on the tiny total map.
+ let left=mode==="sea"?130:2,right=mode==="gini"?125:256,cx=mode==="gini"?70:mode==="sea"?188:128,spacing=mode==="pair"?2:2;
+ for(let y=2;y<120;y+=spacing)for(let x=left;x<right;x+=spacing){let i=(y*256+x)*4;if(data[i+3]>125)pts.push([(x-cx)/27,(60-y)/27,Math.pow(data[i]/255,2.2),Math.pow(data[i+1]/255,2.2),Math.pow(data[i+2]/255,2.2)])}
+ let lim=mode==="pair"?260:190;
+ return pts.length>lim?Array.from({length:lim},(_,i)=>pts[Math.floor(i*pts.length/lim)]):pts;
+};
+
 function JYNYMapFireworks(){
  const ref=N.useRef(null),mat=N.useRef(null),was=N.useRef(false);
- const {geo,arr,colo,groups,digitGroups}=N.useMemo(()=>{let g=new rn(),a=new Float32Array(430*3),c=new Float32Array(430*3),centers=[[-7.5,13.5,-7],[6.8,15,-8],[-2,16.7,-13],[8.8,11.8,-2],[-9.4,12.6,-1]],rgb=[[1,.32,.64],[.4,.75,1],[1,1,1],[1,.75,.25],[.72,.42,1]];
+ const {geo,arr,colo,groups,digitGroups,ocGroups}=N.useMemo(()=>{let g=new rn(),a=new Float32Array(430*3),c=new Float32Array(430*3),centers=[[-7.5,13.5,-7],[6.8,15,-8],[-2,16.7,-13],[8.8,11.8,-2],[-9.4,12.6,-1]],rgb=[[1,.32,.64],[.4,.75,1],[1,1,1],[1,.75,.25],[.72,.42,1]];
  let sets=centers.map((center,i)=>({center,color:rgb[i],delay:i*.25,shape:Array.from({length:60},(_,j)=>{let theta=j%20/20*Math.PI*2,h=.45+Math.floor(j/20)*.55+.2*Math.sin(j*2.5);return [Math.cos(theta)*h,Math.sin(theta)*h]})}));
- g.setAttribute("position",new _n(a,3));g.setAttribute("color",new _n(c,3));g.setDrawRange(0,0);return {geo:g,arr:a,colo:c,groups:sets,digitGroups:[{center:centers[2],color:rgb[2],delay:0,shape:JYNYBurstSamples(2)}]}},[]);
+ g.setAttribute("position",new _n(a,3));g.setAttribute("color",new _n(c,3));g.setDrawRange(0,0);return {geo:g,arr:a,colo:c,groups:sets,digitGroups:[{center:centers[2],color:rgb[2],delay:0,shape:JYNYBurstSamples(2)}],ocGroups:[{center:[-.5,17.2,-9],color:rgb[2],delay:0,shape:JYNYOCBurstSamples()}]}},[]);
  N.useEffect(()=>()=>geo.dispose(),[geo]);
- Et(({clock})=>{let t0=(clock.getElapsedTime()+.65)%19,digit=t0>=5.5&&t0<=8.75,ordinary=t0<4.35;if(!ordinary&&!digit){if(was.current){geo.setDrawRange(0,0);was.current=false}return}was.current=true;let n=0,burstTime=digit?t0-5.5:t0,activeGroups=digit?digitGroups:groups;
- activeGroups.forEach(({center,color,delay,shape},i)=>{let p=burstTime-delay;if(p<.25||p>3.05)return;let q=(p-.25)/2.8,expand=1-Math.pow(1-Math.min(1,q*1.9),3),fade=Math.min(1,q*7+.18)*Math.max(0,1-Math.pow(q,3.5));for(let [x,y] of shape){if(n>=430)break;let rgb=digit?JYNYDigitRGB[Math.max(0,Math.min(3,Math.floor((x+3.3)/1.65)))]:color;arr[n*3]=center[0]+x*expand*(digit?.82:1.1);arr[n*3+1]=center[1]+y*expand*(digit?.82:1.1)-.7*q*q;arr[n*3+2]=center[2];colo[n*3]=rgb[0]*fade;colo[n*3+1]=rgb[1]*fade;colo[n*3+2]=rgb[2]*fade;n++}});
+ Et(({clock})=>{let t0=(clock.getElapsedTime()+.65)%24,digit=t0>=5.5&&t0<=8.75,oc=t0>=10&&t0<=13.25,ordinary=t0<4.35;if(!ordinary&&!digit&&!oc){if(was.current){geo.setDrawRange(0,0);was.current=false}return}was.current=true;if(mat.current){mat.current.blending=oc?1:qr;mat.current.size=oc?.22:.23;mat.current.opacity=oc?.96:.91}let n=0,burstTime=oc?t0-10:digit?t0-5.5:t0,activeGroups=oc?ocGroups:digit?digitGroups:groups;
+ activeGroups.forEach(({center,color,delay,shape},i)=>{let p=burstTime-delay;if(p<.25||p>3.05)return;let q=(p-.25)/2.8,expand=1-Math.pow(1-Math.min(1,q*1.9),3),fade=Math.min(1,q*7+.18)*Math.max(0,1-Math.pow(q,3.5));for(let [x,y,r,g,b] of shape){if(n>=430)break;let rgb=oc?[r,g,b]:digit?JYNYDigitRGB[Math.max(0,Math.min(3,Math.floor((x+3.3)/1.65)))]:color;arr[n*3]=center[0]+x*expand*(oc?.97:digit?.82:1.1);arr[n*3+1]=center[1]+y*expand*(oc?.97:digit?.82:1.1)-.7*q*q;arr[n*3+2]=center[2];if(oc&&mat.current)mat.current.opacity=fade;colo[n*3]=rgb[0]*(oc?1:fade);colo[n*3+1]=rgb[1]*(oc?1:fade);colo[n*3+2]=rgb[2]*(oc?1:fade);n++}});
  geo.setDrawRange(0,n);geo.attributes.position.needsUpdate=!0;geo.attributes.color.needsUpdate=!0;
  });
  return t.jsx("points",{ref,geometry:geo,frustumCulled:!1,children:t.jsx("pointsMaterial",{ref:mat,size:.23,vertexColors:!0,transparent:!0,opacity:.91,blending:qr,depthWrite:!1})});
@@ -4256,14 +4297,14 @@ function JYNYFireworkAnimated({position,scale=1,phase=0,color="#ffd5ed"}){
  const pointRef=N.useRef(null),materialRef=N.useRef(null),last=N.useRef(-1);
  const {geo,arr,patterns}=N.useMemo(()=>{let a=new Float32Array(270*3),g=new rn(),c=new Float32Array(270*3).fill(1);g.setAttribute("position",new _n(a,3));g.setAttribute("color",new _n(c,3));g.setDrawRange(0,0);
  let normal=Array.from({length:182},(_,i)=>{let ray=i%42,level=Math.floor(i/42),theta=ray/42*Math.PI*2+.07*Math.sin(ray*17),rad=.57+level*.62+.22*Math.sin(ray*3.1),v=rad*(.89+.11*Math.cos(i*1.2));return [Math.cos(theta)*v,Math.sin(theta)*v]});
- return {geo:g,arr:a,patterns:[normal,JYNYBurstSamples(1),JYNYBurstSamples(2)]}},[]);
+ return {geo:g,arr:a,patterns:[normal,JYNYBurstSamples(1),JYNYBurstSamples(2),JYNYOCBurstSamples(phase<1?"gini":"sea")]}},[]);
  N.useEffect(()=>()=>geo.dispose(),[geo]);
- Et(({clock})=>{let elapsed=clock.getElapsedTime()+phase,len=4.7,serial=Math.floor(elapsed/len),p=elapsed%len,kind=(serial+Math.floor(phase))%3,pts=patterns[kind],mat=materialRef.current,ref=pointRef.current;if(!mat||!ref)return;
- if(serial!==last.current){last.current=serial;mat.color.set(kind===1?"#ffdc9c":kind===2?"#ffffff":color);const c=geo.attributes.color;for(let i=0;i<c.count;i++){let rgb=kind===2&&pts[i]?JYNYDigitRGB[Math.max(0,Math.min(3,Math.floor((pts[i][0]+3.3)/1.65)))]:[1,1,1];c.setXYZ(i,...rgb)}c.needsUpdate=!0}
- if(p<.68){let q=p/.68;geo.setDrawRange(0,1);arr[0]=0;arr[1]=-3.7+3.7*q;arr[2]=0;mat.opacity=.65+q*.3;mat.size=.27;}
+ Et(({clock})=>{let elapsed=clock.getElapsedTime()+phase,len=4.7,serial=Math.floor(elapsed/len),p=elapsed%len,kind=serial%4===3?3:(serial+Math.floor(phase))%3,pts=patterns[kind],mat=materialRef.current,ref=pointRef.current;if(!mat||!ref)return;
+ if(serial!==last.current){last.current=serial;mat.blending=kind===3?1:qr;mat.color.set(kind===1?"#ffdc9c":kind>=2?"#ffffff":color);const c=geo.attributes.color;for(let i=0;i<c.count;i++){let rgb=kind===3&&pts[i]?pts[i].slice(2,5):kind===2&&pts[i]?JYNYDigitRGB[Math.max(0,Math.min(3,Math.floor((pts[i][0]+3.3)/1.65)))]:[1,1,1];c.setXYZ(i,...rgb)}c.needsUpdate=!0}
+ if(ref.parent){let pos=ref.parent.position;pos.set(kind===3?(phase<1?-9.9:8.1):position[0],kind===3?(phase<1?9.45:12.9):position[1],position[2]);ref.parent.scale.setScalar(kind===3?scale*1.16:scale)}if(p<.68){let q=p/.68;geo.setDrawRange(0,1);arr[0]=0;arr[1]=-3.7+3.7*q;arr[2]=0;mat.opacity=.65+q*.3;mat.size=.27;}
  else if(p<3.65){let q=(p-.68)/2.97,k=1-Math.pow(1-Math.min(1,q*(kind===0?1.37:2.1)),3);let drop=kind===0?1.15*q*q:.35*Math.max(0,q-.55)**2;geo.setDrawRange(0,pts.length);
  for(let i=0;i<pts.length;i++){let [x,y]=pts[i];let drift=Math.max(0,q-.55)*Math.sin(i*17.31)*.24;arr[i*3]=x*k+drift;arr[i*3+1]=y*k-drop;arr[i*3+2]=.06*Math.sin(i*5.21);}
- mat.opacity=Math.min(1,q*9+0.24)*Math.max(0,1-Math.pow(q,kind===0?2.9:5));mat.size=kind===0?.29:.31;
+ mat.opacity=Math.min(1,q*9+0.24)*Math.max(0,1-Math.pow(q,kind===0?2.9:5));mat.size=kind===0?.29:kind===3?.28:.31;
  }else{geo.setDrawRange(0,0);mat.opacity=0}
  geo.attributes.position.needsUpdate=!0;
  });

@@ -1,21 +1,13 @@
 {
-  "version": "v312-winter-limited-compact-diy",
+  "version": "v313-studio-seasonal-tv",
   "files": {
+    "assets/shell.js": {
+      "before": "b673a56dfc51cf6a8b710ffa8882f65bc3cfe668185362dfb3b3837073a0d46b",
+      "after": "4b5fdcfb8fd31b8157b7b1b1203a1ec94a71f4b5f4bffafcdda7312d191deba5"
+    },
     "index.html": {
-      "before": "294fa901829603e781e4987d6f565402131a61f2543266ca40e6f8ad8db6a043",
-      "after": "52db45ae45fd8517b10ab1dcdec8f172a16f9c45a0c4bcca2b18dece9e24d099"
-    },
-    "pinkyshell/index.html": {
-      "before": "e1ffdac2e29ac0f518bcbe45da74d525916f301eba0228148afcc561776d31fe",
-      "after": "dc85bdbe784b2daf9b62ae33a079b618c72265b76d9f3ee8c1d4750e05edece8"
-    },
-    "pinkyshell/runtime-v106.js": {
-      "before": "5c802d855b5b7533afc0192a62e3b2c85378882f852ff2df7da045653f264e4b",
-      "after": "60ad684c541a48157008e921ad18caaf7bba677fbd18c296e82c6d38e1bfe9ee"
-    },
-    "pinkyshell/assets/app-v106.js": {
-      "before": "6f049622598d2cb5f9e5efd301fea2409ddd5fe381eadb1492f17bba6d8d0cbb",
-      "after": "215ea359dacce35e7cea96d88e29c21e33a9e143fe78dde357af7322ad929793"
+      "before": "52db45ae45fd8517b10ab1dcdec8f172a16f9c45a0c4bcca2b18dece9e24d099",
+      "after": "151f69e8c898c48a72183f0c7e5491fe1b65d4fd1445d78b4ef469377f9d94cb"
     }
   }
 }

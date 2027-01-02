@@ -780,7 +780,114 @@ document.getElementById('work').addEventListener('load',function(e){
  }catch(err){/* A cross-origin page cannot be styled; the host return button still works. */}
 },true);
 </script>
-<script src="assets/gallery/three.js"></script><script src="assets/places.js?v=44-memorial-credit-date"></script><script src="assets/renderer101.js"></script><script src="assets/common.js"></script><script src="assets/strata.js?v=1223-memorial"></script><script src="assets/town.js"></script><script src="assets/town-rebuild-v5.js?v=1222-crystal-noaxis"></script><script src="assets/floors.js?v=1223-memorial-rounded"></script><script src="assets/kun.js"></script><script src="assets/apps.js?v=138-companion"></script><script src="assets/phone.js?v=85"></script><script>
+<script src="assets/gallery/three.js"></script><script src="assets/places.js?v=44-memorial-credit-date"></script><script src="assets/renderer101.js"></script><script src="assets/common.js"></script><script src="assets/strata.js?v=1223-memorial"></script><script src="assets/town.js"></script><script src="assets/town-rebuild-v5.js?v=1222-crystal-noaxis"></script><script id="jyStudioMapV313">(()=>{
+const T=THREE,V=(...a)=>new T.Vector3(...a),tau=Math.PI*2;
+const materials=new Map();
+function material(c,luminous=false){
+ if(c&&c.isMaterial)return c;const k=c+':'+luminous;
+ if(!materials.has(k))materials.set(k,new T.MeshStandardMaterial({color:c,roughness:.82,metalness:0,emissive:c,emissiveIntensity:luminous?.72:.035}));
+ return materials.get(k)
+}
+function lit(c){return material(c,true)}
+function group(p,x=0,y=0,z=0){let o=new T.Group();o.position.set(x,y,z);p.add(o);return o}
+function mesh(p,geo,c,x=0,y=0,z=0){let o=new T.Mesh(geo,material(c));o.position.set(x,y,z);p.add(o);return o}
+function box(p,c,x,y,z,w,h,d){return mesh(p,new T.BoxGeometry(w,h,d),c,x,y,z)}
+function col(p,c,x,y,z,r,h,t=r,n=24){return mesh(p,new T.CylinderGeometry(t,r,h,n),c,x,y,z)}
+function ball(p,c,x,y,z,w,h=w,d=w){let o=mesh(p,new T.SphereGeometry(1,10,7),c,x,y,z);o.scale.set(w,h,d);return o}
+function bar(p,c,a,b,r,t=r){let u=b.clone().sub(a),o=col(p,c,...a.clone().lerp(b,.5).toArray(),r,u.length(),t,7);o.quaternion.setFromUnitVectors(V(0,1,0),u.normalize());return o}
+function ring(p,c,r,y,t=.025){let o=mesh(p,new T.TorusGeometry(r,t,6,48),c,0,y,0);o.rotation.x=Math.PI/2;return o}
+function line(p,c,pts,r){return mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts),Math.max(8,pts.length*3),r,6,false),c)}
+function slab(p,c,x,y,z,w,h,d,a=0){let m=box(p,c,x,y,z,w,h,d);m.rotation.y=a;return m}
+let seed=104;function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
+const C={ivory:0xf3d9bc,cream:0xffe9d2,wall:0xe0c3af,rose:0xcd6e84,red:0xb85b50,redDark:0x88403d,blue:0x577ca8,blueDark:0x365681,night:0x29223c,night2:0x3e344e,nightRoof:0x25233f,nightLine:0x514761,wood:0x81534a,brass:0xcb9258,warm:lit(0xffcd78),window:lit(0xffc371),pave:0xd9bcc1};
+const locations=[],pianoKeys=[];
+function mark(id,name,p,height,desc){locations.push({id,name,node:p,height,desc});p.userData.place=id;return p}
+function rounded(p,c,x,y,z,w,h,d,r=.08){const s=new T.Shape();let a=w/2,b=d/2;
+ s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);let geo=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:5});geo.rotateX(-Math.PI/2);return mesh(p,geo,c,x,y,z)}
+function arch(p,x,y,z,w,h,frame,glass=C.warm,divider=true){
+ let r=w/2,s=new T.Shape();s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,h-r);s.absarc(0,h-r,r,0,Math.PI,false);s.lineTo(-r,0);
+ let geo=new T.ExtrudeGeometry(s,{depth:.022,bevelEnabled:false,curveSegments:9});mesh(p,geo,frame,x,y,z);
+ let inner=geo.clone();inner.scale(.79,.88,.6);mesh(p,inner,glass,x,y+.026,z+.024);
+ if(divider){box(p,frame,x,y+h*.43,z+.044,.025,h*.8,.018);box(p,frame,x,y+h*.48,z+.044,w*.76,.024,.018)}
+}
+function win(p,x,y,z,w,h,frame,glass=C.window){box(p,frame,x,y,z,w+.043,h+.043,.038);box(p,glass,x,y,z+.026,w,h,.024);box(p,frame,x,y,z+.044,.022,h,.016);box(p,frame,x,y,z+.044,w,.021,.018)}
+function roof(p,w,d,h,peak,roofc,edge,wall){
+ let W=w/2+.09,D=d/2+.085;
+ let s=new T.Shape();s.moveTo(-W,0);s.lineTo(0,peak);s.lineTo(W,0);s.closePath();
+ mesh(p,new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}),wall,0,h,-d/2);
+ for(const sign of [-1,1]){
+   let m=box(p,roofc,sign*W/2,h+peak/2,0,Math.hypot(W,peak)+.07,.066,D*2);m.rotation.z=-sign*Math.atan2(peak,W);
+   for(let j=0;j<=5;j++){let z=-D+j*D*2/5;bar(p,edge,V(0,h+peak+.035,z),V(sign*W,h+.035,z),.009)}
+   for(let j=1;j<4;j++){let k=j/4,x=sign*k*W,y=h+(1-k)*peak+.041;bar(p,edge,V(x,y,-D),V(x,y,D),.007)}
+ }
+ bar(p,edge,V(0,h+peak+.032,-D-.025),V(0,h+peak+.032,D+.025),.028);
+}
+
+window.createStudioExterior=function(){const root=new T.Group();
+ let studio=group(root,0,0,0);studio.rotation.y=0;
+ rounded(studio,0xcab2ab,0,0,0,1.99,.12,1.80,.24);
+ box(studio,0x607891,-.38,.60,-.20,.85,1.06,1.28);let annexRoof=group(studio,-.38,0,-.20);roof(annexRoof,.85,1.28,1.15,.35,0x253d63,0x19314e,0x607891);let side=group(studio,-.818,0,-.20);side.rotation.y=-Math.PI/2;for(let xx of [-.32,.31])arch(side,xx,.28,.02,.28,.63,0x2b455e,C.window);arch(studio,-.52,.28,.455,.27,.63,0x2b455e,C.window);
+ const rot=group(studio,.25,.10,.12);col(rot,0x536c87,0,.56,0,.66,1.12,.66,64);
+ col(rot,0x8ca5b9,0,.04,0,.69,.10,.69,40);col(rot,0x839bb1,0,1.12,0,.72,.10,.72,40);
+ for(let i=0;i<6;i++){const a=i*tau/6,f=group(rot);f.rotation.y=a;if(i!==0)arch(f,0,.24,.672,.30,.65,0x263f57,C.window);col(f,0x8ca3b8,.28,.56,.64,.026,1.01,.026,8)}
+ let dome=mesh(rot,new T.SphereGeometry(.70,64,32,0,tau,0,Math.PI/2),0x273f68,0,1.20,0);dome.scale.y=.74;
+ for(let j=0;j<10;j++){let a=tau*j/10,pts=Array.from({length:9},(_,k)=>{let t=k*Math.PI/16;return V(Math.cos(a)*.704*Math.cos(t),1.20+Math.sin(t)*.525,Math.sin(a)*.704*Math.cos(t))});line(rot,0x779abf,pts,.014)}
+ ball(rot,C.brass,0,1.74,0,.041);
+ // Narrow terrace and a rose-covered climbing stem.
+ rounded(studio,0x8295ad,.26,.045,.81,.99,.14,.42,.05);
+ // Reference apartment entrance: double-leaf arched metal door, warm glass, cyan lamps.
+ const entry=group(rot,0,0,.66);
+ arch(entry,0,.09,.015,.48,.86,0x20374e,lit(0xe9ba7b),false);
+ arch(entry,0,.106,.042,.415,.812,0x1a2d45,lit(0x927e63),false);
+ for(const x of [-.19,-.095,0,.095,.19])box(entry,0x142538,x,.44,.093,.018,.65,.025);
+ for(const y of [.23,.49,.66])box(entry,0x142538,0,y,.093,.39,.015,.025);
+ for(let x of [-.135,.135]){let sl=box(entry,0x182b43,x,.51,.098,.014,.22,.018);sl.rotation.z=.50*Math.sign(x);let sr=box(entry,0x182b43,x,.51,.098,.014,.22,.018);sr.rotation.z=-.50*Math.sign(x)}
+ for(const x of [-.035,.035])ball(entry,C.brass,x,.40,.112,.014);
+ let lamps=group(entry);for(const x of [-.315,.315]){rounded(lamps,0x243b55,x,.40,0,.075,.12,.065,.02);let l=box(lamps,lit(0x35e4ff),x,.47,.075,.022,.21,.027);l.material.emissiveIntensity=1.5}
+ let neon=box(entry,lit(0x37d9ff),0,1.005,.046,.43,.026,.037);neon.material.emissiveIntensity=1.5;
+ for(const x of [-.13,.66]){col(studio,0x203b50,x,.22,1.0,.025,.21,.025,8)}
+ // short iron side rails instead of a fence blocking the doorway
+ for(const x of [-.14,.66]){box(studio,0x233e58,x,.33,.875,.035,.035,.29);for(let k=0;k<3;k++)col(studio,0x233e58,x,.225,.76+k*.11,.012,.19,.012,8)}
+ // small coral garden beside the stoop
+ const coral=group(studio,.78,.13,.73);
+ const coralCol=lit(0xd883b9);for(let j=0;j<7;j++){const a=(j-3)*.32,v=V(Math.sin(a)*.12,.14,0),u=V(Math.sin(a)*.20,.30+Math.cos(a)*.10,.04*Math.sin(j));bar(coral,coralCol,V(),v,.018);bar(coral,coralCol,v,u,.012);for(let k=0;k<2;k++)bar(coral,coralCol,v.clone().lerp(u,.42+k*.25),u.clone().add(V((k?-.05:.05),-.06,.02)),.009)}
+ line(studio,0x638660,[V(-.60,.13,.61),V(-.57,.48,.59),V(-.67,.78,.43),V(-.46,1.08,.32),V(-.35,1.29,.11)],.026);
+ for(let i=0;i<15;i++){let y=.20+i*.067,x=-.6+.18*Math.sin(i*.48),z=.55-.026*i;ball(studio,0x658458,x,y,z,.09,.067,.065);if(i%3===0)ball(studio,0xe29ab1,x+.05,y+.026,z+.035,.046)}
+
+return root;}
+})();
+;(()=>{const T=THREE;const previous=window.musicTown;
+function pack(node){
+ // Group static meshes by lit/solid using vertex colors. Keep geometry and material colors.
+ // This removes dozens of draw calls on the ten-floor map without changing shape.
+ node.updateWorldMatrix(true,true);const inv=node.matrixWorld.clone().invert(),sets=new Map();
+ node.traverse(o=>{
+  if(!o.isMesh)return;const g=o.geometry.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld));
+  const a=g.attributes.position,n=g.attributes.normal,c=o.material.color,vc=g.attributes.color,lit=o.material.isMeshBasicMaterial||o.material.emissiveIntensity>.15;
+  let s=sets.get(lit);if(!s)sets.set(lit,s={p:[],n:[],c:[],i:[]});
+  const base=s.p.length/3;
+  for(let i=0;i<a.count;i++){s.p.push(a.getX(i),a.getY(i),a.getZ(i));s.n.push(n.getX(i),n.getY(i),n.getZ(i));s.c.push(vc?vc.getX(i):c.r,vc?vc.getY(i):c.g,vc?vc.getZ(i):c.b)}
+  for(let i=0;i<(g.index?g.index.count:a.count);i++)s.i.push(base+(g.index?g.index.getX(i):i));
+  g.dispose();
+ });
+ node.clear();
+ for(const [l,s] of sets){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(s.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(s.n,3));g.setAttribute('color',new T.Float32BufferAttribute(s.c,3));g.setIndex(s.i);
+  const m=l?new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}):new T.MeshPhongMaterial({vertexColors:true,shininess:18,side:T.DoubleSide});
+  node.add(new T.Mesh(g,m));
+ }
+}
+
+window.musicTown=function(root,f,ground){
+ const result=previous.apply(this,arguments);
+ const loc=f.townLocations?.find(o=>o.id==='studio');
+ if(loc?.node&&window.createStudioExterior){
+  const approved=window.createStudioExterior();pack(approved);
+  const old=loc.node;old.traverse(m=>{if(m!==old&&m.isMesh)m.geometry?.dispose()});old.clear();for(const m of approved.children.slice())old.add(m);
+  loc.desc='蓝帧写作工坊 · 深海公寓';const p=f.places.find(o=>o.id==='studio');if(p)p.desc=loc.desc;
+ }
+ return result;
+};
+})();</script><script src="assets/floors.js?v=1223-memorial-rounded"></script><script src="assets/kun.js"></script><script src="assets/apps.js?v=138-companion"></script><script src="assets/phone.js?v=85"></script><script>
 // Overview only. The two pick roots remain in transit order.
 function boneTransit(world){
  const lift=group(world,6.28),stair=group(world),bone=0xe6deca,ink=0x657486
@@ -5518,6 +5625,37 @@ body:has(#device[open] #jyInsideApp[data-jy224-art="apps"]:not([hidden])){
 ;(()=>{if(typeof talk!=='function')return;const offline=talk;let loading=null;
 talk=function(){if(!loading){loading=window.jyEnsureOwnAPI().then(()=>{if(!window.JYPinkyAPI?.state().text){loading=null;return offline()}return new Promise((ok,no)=>{const f=document.createElement('script');f.src='./pinkyshell/kun-persona.js?v=295';f.onload=ok;f.onerror=no;document.head.append(f)}).then(()=>new Promise((ok,no)=>{const f=document.createElement('script');f.src='./pinkyshell/kun-live.js?v=294';f.onload=ok;f.onerror=no;document.head.append(f)})).then(()=>{if(talk!==wrapper)talk();else offline()})}).catch(()=>{loading=null;offline()})}else{if(talk!==wrapper)talk()}};
 const wrapper=talk;
+})();
+</script>
+<style id="jyStudioHostV313">
+#work:has(>iframe[data-jy-studio]){background:#101c36;box-shadow:none;overflow:hidden}
+#work>iframe[data-jy-studio]{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#101c36}
+#work:has(>iframe[data-jy-studio])>button{position:absolute;z-index:10001;top:max(14px,env(safe-area-inset-top));left:14px;transform:none;margin:0;width:40px;height:40px;padding:0;border:1px solid #85cce277;border-radius:50%;background:#142c43b8;color:#e6e7ed;font-size:0;box-shadow:none}
+#work:has(>iframe[data-jy-studio])>button::after{content:"←";font-size:23px;line-height:1}
+</style>
+<script id="jyStudioEntryV313">
+;(()=>{const original=window.launch,dialog=document.getElementById('work');
+ if(typeof original!=='function'||!dialog)return;
+ let activeFrame=null;
+ const marker="/* JY-STUDIO-V9-ARCHIVE-BEGIN\n",end="\nJY-STUDIO-V9-ARCHIVE-END */";
+ const screen=text=>'<meta charset="utf-8"><body style="background:#101c36;color:#dceaff;text-align:center;padding-top:38vh;font:15px system-ui">'+text+'</body>';
+ async function load(){
+  const response=await fetch('assets/shell.js?v=313-studio',{headers:{Range:'bytes=9212306-10171597'},cache:'force-cache'});
+  if(!response.ok)throw Error('studio download');
+  const t=await response.text(),start=t.lastIndexOf(marker),stop=t.lastIndexOf(end);
+  if(start<0||stop<=start)throw Error('studio archive');
+  const data=Uint8Array.from(atob(t.slice(start+marker.length,stop)),c=>c.charCodeAt(0));
+  return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ }
+ window.launch=function(o){
+  if(o?.id!=='studio')return original.apply(this,arguments);
+  if(dialog.open)return;
+  if(card.open)card.close();
+  const frame=document.createElement('iframe');activeFrame=frame;frame.dataset.jyStudio='v313';frame.title='蓝帧写作工坊';frame.setAttribute('sandbox','allow-scripts');
+  frame.srcdoc=screen('正在进入蓝帧写作工坊…');dialog.append(frame);dialog.showModal();
+  load().then(html=>{if(activeFrame===frame&&frame.isConnected&&dialog.open)frame.srcdoc=html}).catch(()=>{if(activeFrame===frame&&frame.isConnected)frame.srcdoc=screen('工坊暂时未能打开，请返回后重试。')});
+ };
+ dialog.addEventListener('close',()=>{activeFrame?.remove();activeFrame=null});
 })();
 </script>
 </body></html>

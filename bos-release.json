@@ -1,13 +1,17 @@
 {
-  "version": "v313-studio-seasonal-tv",
+  "version": "v314-studio-fish-audio",
   "files": {
     "assets/shell.js": {
-      "before": "b673a56dfc51cf6a8b710ffa8882f65bc3cfe668185362dfb3b3837073a0d46b",
-      "after": "4b5fdcfb8fd31b8157b7b1b1203a1ec94a71f4b5f4bffafcdda7312d191deba5"
+      "before": "4b5fdcfb8fd31b8157b7b1b1203a1ec94a71f4b5f4bffafcdda7312d191deba5",
+      "after": "94e0eac9d8423a66d8337d144574c46ffed6864e2f18f9edd41a4d7e008000cb"
     },
     "index.html": {
-      "before": "52db45ae45fd8517b10ab1dcdec8f172a16f9c45a0c4bcca2b18dece9e24d099",
-      "after": "151f69e8c898c48a72183f0c7e5491fe1b65d4fd1445d78b4ef469377f9d94cb"
+      "before": "151f69e8c898c48a72183f0c7e5491fe1b65d4fd1445d78b4ef469377f9d94cb",
+      "after": "31b76e0e06380f1751f7b0e2be0b2345cdccc528fb4c9e8540069d8f315c1a79"
+    },
+    "pinkyshell/assets/studio-winter.m4a": {
+      "before": "absent",
+      "after": "be580e7e66e86982f935a450399192617a63245cec6d9ae933e8746d6665de1f"
     }
   }
 }

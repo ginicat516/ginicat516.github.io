@@ -4,6 +4,7 @@ from pathlib import Path
 
 BUCKET = 'jydeepcity'
 MIME = {
+    'pinkyshell/assets/studio-winter.m4a': 'audio/mp4',
     'assets/apps.js': 'application/javascript;charset=utf-8',
     'assets/orbits.js': 'application/javascript;charset=utf-8',
     'assets/shell.js': 'application/javascript;charset=utf-8',
@@ -79,6 +80,7 @@ CREATE_ONLY -= {'pinkyshell/shared-api.js','pinkyshell/kun-live.js'}
 # Existing Kun persona: user-approved update, require exact baseline SHA and back up.
 CREATE_ONLY -= {'pinkyshell/kun-persona.js'}
 CREATE_ONLY |= {'pinkyshell/public-theater/index.json'}
+CREATE_ONLY |= {'pinkyshell/assets/studio-winter.m4a'}
 ABSENT = 'absent'
 ROOT = Path(__file__).resolve().parent
 
@@ -218,3 +220,4 @@ if __name__=='__main__':
         # Never include exception details or signed URLs in public logs.
         print('BOS operation failed:',type(e).__name__,file=sys.stderr)
         sys.exit(1)
+

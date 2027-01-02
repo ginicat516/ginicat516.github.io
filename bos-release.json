@@ -1,17 +1,17 @@
 {
-  "version": "v306-stage1-budget-layout",
+  "version": "v307-pinky-external-editions",
   "files": {
     "index.html": {
-      "before": "944f8010b607ca705244d856a5f704c7eb7c0af0a2d2e2bf0ec73b4217d3c3a9",
-      "after": "c191331b6b4aed01be078d6165ea136b6adb5ea79303a34e6b82123872b9de32"
+      "before": "c191331b6b4aed01be078d6165ea136b6adb5ea79303a34e6b82123872b9de32",
+      "after": "afbbf087b6ec1e6f2d0d5fb19b8ce61457f41b1692e147fcaab97ce0186c5577"
     },
     "pinkyshell/index.html": {
-      "before": "fbfb61f53fba5bb5dc4fef5cc2e60241ae1d10af63c17a8fc51fe1b73e7d859b",
-      "after": "b61091352e4d288808a86439089e1ae128bf952c350b49a5504c7a993813da42"
+      "before": "b61091352e4d288808a86439089e1ae128bf952c350b49a5504c7a993813da42",
+      "after": "96e60ae61d56d403aaba10f12261ebf52c0bdfd81f8de5b710426d28052477d3"
     },
     "pinkyshell/shared-api.js": {
-      "before": "52453433d98980d9c65191e12d37e0e2a8d929df704c66624788b81066347ed0",
-      "after": "007c68383fa1797a89bc335482e8bd6950b6022fa5f462006aff0ab07154402e"
+      "before": "007c68383fa1797a89bc335482e8bd6950b6022fa5f462006aff0ab07154402e",
+      "after": "c321a52772c426d3e5e2b1d5ec22e40f85692852a3edfafce62d95968c7a4a1c"
     }
   }
 }

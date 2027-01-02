@@ -5635,7 +5635,7 @@ const wrapper=talk;
 #work:has(>iframe[data-jy-studio])>button{position:absolute;z-index:10001;top:max(14px,env(safe-area-inset-top));left:14px;transform:none;margin:0;width:40px;height:40px;padding:0;border:1px solid #85cce277;border-radius:50%;background:#142c43b8;color:#e6e7ed;font-size:0;box-shadow:none}
 #work:has(>iframe[data-jy-studio])>button::after{content:"←";font-size:23px;line-height:1}
 </style>
-<script id="jyStudioEntryV315">
+<script id="jyStudioEntryV316">
 ;(()=>{const original=window.launch,dialog=document.getElementById('work');
  if(typeof original!=='function'||!dialog)return;
  let activeFrame=null,tvOpen=false,shelfOpen=false;
@@ -5652,10 +5652,10 @@ const wrapper=talk;
  });
  dialog.addEventListener('click',e=>{if(e.target.closest('button')?.parentElement===dialog)tvBack(e)},true);
  dialog.addEventListener('cancel',tvBack,true);
- const marker="/* JY-STUDIO-V13-ARCHIVE-BEGIN\n",end="\nJY-STUDIO-V13-ARCHIVE-END */";
+ const marker="/* JY-STUDIO-V14-ARCHIVE-BEGIN\n",end="\nJY-STUDIO-V14-ARCHIVE-END */";
  const screen=text=>'<meta charset="utf-8"><body style="background:#101c36;color:#dceaff;text-align:center;padding-top:38vh;font:15px system-ui">'+text+'</body>';
  async function load(){
-  const response=await fetch('assets/shell.js?v=315-studio',{headers:{Range:'bytes=9212306-10179071'},cache:'force-cache'});
+  const response=await fetch('assets/shell.js?v=316-studio',{headers:{Range:'bytes=9212306-10180287'},cache:'force-cache'});
   if(!response.ok)throw Error('studio download');
   const t=await response.text(),start=t.lastIndexOf(marker),stop=t.lastIndexOf(end);
   if(start<0||stop<=start)throw Error('studio archive');
@@ -5666,7 +5666,7 @@ const wrapper=talk;
   if(o?.id!=='studio')return original.apply(this,arguments);
   if(dialog.open)return;
   if(card.open)card.close();
-  const frame=document.createElement('iframe');activeFrame=frame;frame.dataset.jyStudio='v315';frame.title='蓝帧写作工坊';frame.setAttribute('sandbox','allow-scripts');
+  const frame=document.createElement('iframe');activeFrame=frame;frame.dataset.jyStudio='v316';frame.title='蓝帧写作工坊';frame.setAttribute('sandbox','allow-scripts');
   frame.srcdoc=screen('正在进入蓝帧写作工坊…');dialog.append(frame);dialog.showModal();
   load().then(html=>{if(activeFrame===frame&&frame.isConnected&&dialog.open)frame.srcdoc=html}).catch(()=>{if(activeFrame===frame&&frame.isConnected)frame.srcdoc=screen('工坊暂时未能打开，请返回后重试。')});
  };

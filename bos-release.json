@@ -1,13 +1,13 @@
 {
-  "version": "v315-studio-gini-shell",
+  "version": "v316-studio-curtains",
   "files": {
     "assets/shell.js": {
-      "before": "94e0eac9d8423a66d8337d144574c46ffed6864e2f18f9edd41a4d7e008000cb",
-      "after": "f3f4789bcbdc3ee17d49f5ab926c8dd046b565eb46f32d9ad6cea834365f691f"
+      "before": "f3f4789bcbdc3ee17d49f5ab926c8dd046b565eb46f32d9ad6cea834365f691f",
+      "after": "78d4fe101856078e24cafec11ec13785d42f795892fe24a28fb6fa35a75eb200"
     },
     "index.html": {
-      "before": "31b76e0e06380f1751f7b0e2be0b2345cdccc528fb4c9e8540069d8f315c1a79",
-      "after": "d97d4326e036e05d85fb17b519390961b2740ad5dcb9d4d895fadde24d4ce631"
+      "before": "d97d4326e036e05d85fb17b519390961b2740ad5dcb9d4d895fadde24d4ce631",
+      "after": "ee0c338aecab9bb427440956df5848caa2433308b7f9eca75a98292886835af1"
     }
   }
 }

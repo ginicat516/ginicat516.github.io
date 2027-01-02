@@ -1,21 +1,21 @@
 {
-  "version": "v310-plaza-balance",
+  "version": "v311-snow-writing",
   "files": {
     "index.html": {
-      "before": "46409f493ff0336430880ffce0bc9ebc2906708932d964651ef57b3ee47f9964",
-      "after": "8ddf33f73aff30ae43fbea7738ecabb94c6034f3d77b400176ed35acd7b6e5c7"
+      "before": "8ddf33f73aff30ae43fbea7738ecabb94c6034f3d77b400176ed35acd7b6e5c7",
+      "after": "294fa901829603e781e4987d6f565402131a61f2543266ca40e6f8ad8db6a043"
     },
     "pinkyshell/index.html": {
-      "before": "a7c11abf397e9684a67cdde803db5c852f4c4433005a5b5f6a3a07c43122cd0e",
-      "after": "efbcbda22e427fad1373500a8ae616c897e1c334cf6a5ad4bf8122d2afff1e60"
+      "before": "efbcbda22e427fad1373500a8ae616c897e1c334cf6a5ad4bf8122d2afff1e60",
+      "after": "e1ffdac2e29ac0f518bcbe45da74d525916f301eba0228148afcc561776d31fe"
     },
     "pinkyshell/runtime-v106.js": {
-      "before": "a6e20fc488cb41bb43866b542104a312b9d12c93bace572a74936d1a77d8ff58",
-      "after": "9588e524ac839b975ecb9457ba11e743a87c2e4a5af80de7a8cc5bba3e22d6e5"
+      "before": "9588e524ac839b975ecb9457ba11e743a87c2e4a5af80de7a8cc5bba3e22d6e5",
+      "after": "5c802d855b5b7533afc0192a62e3b2c85378882f852ff2df7da045653f264e4b"
     },
     "pinkyshell/assets/app-v106.js": {
-      "before": "6af70e0738dabd74864236c76e847206bdc55371dd60d32d143332e88da24f20",
-      "after": "ed4ca7df259a1d054b00432d4fda30cf72bf9c204046294652da166710dbde07"
+      "before": "ed4ca7df259a1d054b00432d4fda30cf72bf9c204046294652da166710dbde07",
+      "after": "6f049622598d2cb5f9e5efd301fea2409ddd5fe381eadb1492f17bba6d8d0cbb"
     }
   }
 }

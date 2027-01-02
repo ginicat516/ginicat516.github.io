@@ -1,21 +1,21 @@
 {
-  "version": "v309-plaza-house",
+  "version": "v310-plaza-balance",
   "files": {
     "index.html": {
-      "before": "3b33af502f9cf591fa78e02283f41f383b16d0834b665edd5dcc7936a1196246",
-      "after": "46409f493ff0336430880ffce0bc9ebc2906708932d964651ef57b3ee47f9964"
+      "before": "46409f493ff0336430880ffce0bc9ebc2906708932d964651ef57b3ee47f9964",
+      "after": "8ddf33f73aff30ae43fbea7738ecabb94c6034f3d77b400176ed35acd7b6e5c7"
     },
     "pinkyshell/index.html": {
-      "before": "f9efbdd0628a07c081abb049d4368d09a1c77f557889da3915c6095fb7a45e75",
-      "after": "a7c11abf397e9684a67cdde803db5c852f4c4433005a5b5f6a3a07c43122cd0e"
+      "before": "a7c11abf397e9684a67cdde803db5c852f4c4433005a5b5f6a3a07c43122cd0e",
+      "after": "efbcbda22e427fad1373500a8ae616c897e1c334cf6a5ad4bf8122d2afff1e60"
     },
     "pinkyshell/runtime-v106.js": {
-      "before": "404928a20b7da0b103608fe4eff8e26425cccfffc88dabe464c56221eff31b65",
-      "after": "a6e20fc488cb41bb43866b542104a312b9d12c93bace572a74936d1a77d8ff58"
+      "before": "a6e20fc488cb41bb43866b542104a312b9d12c93bace572a74936d1a77d8ff58",
+      "after": "9588e524ac839b975ecb9457ba11e743a87c2e4a5af80de7a8cc5bba3e22d6e5"
     },
     "pinkyshell/assets/app-v106.js": {
-      "before": "90d3287aa144545debbd76a43f9107879979273095d97ebcdecafc773cd99422",
-      "after": "6af70e0738dabd74864236c76e847206bdc55371dd60d32d143332e88da24f20"
+      "before": "6af70e0738dabd74864236c76e847206bdc55371dd60d32d143332e88da24f20",
+      "after": "ed4ca7df259a1d054b00432d4fda30cf72bf9c204046294652da166710dbde07"
     }
   }
 }
